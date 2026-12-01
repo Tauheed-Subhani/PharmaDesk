@@ -1,0 +1,11 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Your cart";
+}
+
+<h1 class="page-title">Your cart</h1>
+
+@* The body is replaced by jQuery after every change (see cart.js) *@
+<div id="cartBody" data-items-url="@Url.Action("Items", "Cart")">
+    <partial name="_CartBody" model="Model" />
+</div>
