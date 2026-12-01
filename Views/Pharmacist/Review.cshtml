@@ -1,0 +1,113 @@
+@model ReviewPageViewModel
+@{
+    ViewData["Title"] = "Review order #" + Model.Order.Id;
+    var order = Model.Order;
+    var prescriptionUrl = Url.Action("Show", "Prescriptions", new { orderId = order.Id });
+}
+
+<p class="mb-4">
+    <a asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to the queue</a>
+</p>
+
+<h1 class="page-title">Order #@order.Id</h1>
+<p class="page-lead">
+    <partial name="_StatusBadge" model="order.Status" />
+    &nbsp;Placed @order.CreatedAt.ToLocalTime().ToString("d MMM yyyy, h:mm tt") by @order.ShipFullName
+</p>
+
+<div class="row g-5">
+    @* ---------- The prescription ---------- *@
+    <div class="col-12 col-lg-7">
+        <h2>Prescription</h2>
+        <div class="prescription-viewer mt-3">
+            @if (Model.PrescriptionIsPdf)
+            {
+                <iframe src="@prescriptionUrl" title="Prescription PDF for order @order.Id"></iframe>
+            }
+            else
+            {
+                <img src="@prescriptionUrl" alt="Prescription for order @order.Id" />
+            }
+        </div>
+        <p class="small-text mt-2">
+            <a href="@prescriptionUrl" target="_blank" rel="noopener">Open the prescription in a new tab</a>
+        </p>
+    </div>
+
+    @* ---------- The order and the decision ---------- *@
+    <div class="col-12 col-lg-5">
+        <h2>Medicines ordered</h2>
+        <div class="table-wrap mt-3">
+            <table class="data-table">
+                <tbody>
+                    @foreach (var item in order.Items)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.Medicine?.Name</strong>
+                                <div class="muted">@item.Medicine?.Strength</div>
+                                @if (item.Medicine?.RequiresPrescription == true)
+                                {
+                                    <div class="mt-1"><partial name="_PrescriptionBadge" /></div>
+                                }
+                            </td>
+                            <td class="num">&times; @item.Quantity</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="mt-5">Your decision</h2>
+
+        @if (!Model.CanDecide)
+        {
+            <div class="notice mt-3" role="note">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                <span>This order has already been reviewed. It is now <strong>@order.Status</strong>. No further decision is possible.</span>
+            </div>
+        }
+        else
+        {
+            <form asp-action="Approve" asp-route-id="@order.Id" method="post" class="mt-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-check2" aria-hidden="true"></i>Approve
+                </button>
+            </form>
+
+            <hr class="my-4" />
+
+            <form id="rejectForm" asp-action="Reject" asp-route-id="@order.Id" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
+                @Html.ValidationMessage("Reject", new { @class = "text-danger" })
+
+                <div class="mb-3">
+                    <label for="reasonCategory" class="form-label">Reason for rejecting</label>
+                    <select id="reasonCategory" name="reasonCategory" class="form-select">
+                        <option value="">Choose a reason</option>
+                        @foreach (var reason in RejectionReasons.All)
+                        {
+                            <option value="@reason" selected="@(Model.Reject.ReasonCategory == reason)">@reason</option>
+                        }
+                    </select>
+                    <span class="text-danger">@Html.ValidationMessage("ReasonCategory")</span>
+                </div>
+
+                <div class="mb-3" id="reasonNoteBox" hidden>
+                    <label for="reasonNote" class="form-label">Please explain</label>
+                    <textarea id="reasonNote" name="reasonNote" class="form-control" rows="3" maxlength="500">@Model.Reject.ReasonNote</textarea>
+                    <span class="text-danger">@Html.ValidationMessage("ReasonNote")</span>
+                </div>
+
+                <button type="submit" class="btn btn-outline-danger w-100">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>Reject
+                </button>
+                <p class="small-text muted mt-2 mb-0">Rejecting stops the whole order, including medicines that need no prescription. The customer can place a new order.</p>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/review.js" asp-append-version="true"></script>
+}

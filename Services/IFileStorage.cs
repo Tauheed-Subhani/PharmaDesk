@@ -24,4 +24,8 @@ public interface IFileStorage
 
     // Deletes a saved prescription file. Does nothing if the name is empty or the file is missing.
     void DeletePrescription(string? fileName);
+
+    // The full path of a saved prescription on disk, or null if it is missing.
+    // Only an authorised action may use this to send the file to someone.
+    string? GetPrescriptionPath(string? fileName);
 }

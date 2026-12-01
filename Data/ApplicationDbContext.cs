@@ -18,6 +18,7 @@ namespace PharmaDesk.Data
         public DbSet<Address> Addresses => Set<Address>();
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+        public DbSet<PrescriptionReview> PrescriptionReviews => Set<PrescriptionReview>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -42,6 +43,25 @@ namespace PharmaDesk.Data
                 .WithMany(o => o.Items)
                 .HasForeignKey(i => i.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // One review per order. The unique index is a second safety net:
+            // even if two pharmacists clicked at the same moment, only one row can exist.
+            builder.Entity<PrescriptionReview>()
+                .HasIndex(r => r.OrderId)
+                .IsUnique();
+
+            builder.Entity<PrescriptionReview>()
+                .HasOne(r => r.Order)
+                .WithMany()
+                .HasForeignKey(r => r.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Keep the review history even if a pharmacist account is ever removed
+            builder.Entity<PrescriptionReview>()
+                .HasOne<IdentityUser>()
+                .WithMany()
+                .HasForeignKey(r => r.PharmacistId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Old orders point to medicines, so a medicine row can never be deleted
             builder.Entity<OrderItem>()

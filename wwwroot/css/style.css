@@ -598,6 +598,21 @@ h3 { font-size: 16px; }
 }
 .summary-line .num { white-space: nowrap; font-weight: 600; }
 
+/* ---------- Pharmacist review ---------- */
+.stat-row { display: flex; flex-wrap: wrap; gap: var(--s6); margin-bottom: var(--s6); }
+.stat { min-width: 120px; }
+.stat__number { font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--text); }
+.stat__label { color: var(--muted); font-size: 14px; }
+
+.prescription-viewer {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.prescription-viewer img { display: block; width: 100%; height: auto; }
+.prescription-viewer iframe { display: block; width: 100%; height: 70vh; border: 0; }
+
 /* ---------- Admin medicines ---------- */
 .thumb { width: 72px; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); }
 .thumb .med-img--empty { font-size: 10px; padding: var(--s1); line-height: 1.2; }
