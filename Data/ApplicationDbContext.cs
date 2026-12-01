@@ -19,6 +19,7 @@ namespace PharmaDesk.Data
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<PrescriptionReview> PrescriptionReviews => Set<PrescriptionReview>();
+        public DbSet<PasswordResetOtp> PasswordResetOtps => Set<PasswordResetOtp>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -42,6 +43,13 @@ namespace PharmaDesk.Data
                 .HasOne(i => i.Order)
                 .WithMany(o => o.Items)
                 .HasForeignKey(i => i.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Codes belong to a user and go away with the user
+            builder.Entity<PasswordResetOtp>()
+                .HasOne<IdentityUser>()
+                .WithMany()
+                .HasForeignKey(o => o.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             // One review per order. The unique index is a second safety net:

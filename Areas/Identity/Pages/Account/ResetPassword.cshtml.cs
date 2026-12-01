@@ -1,19 +1,12 @@
-// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
-
-using System;
 using System.ComponentModel.DataAnnotations;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
-using PharmaDesk.Data;
 
 namespace PharmaDesk.Areas.Identity.Pages.Account;
 
+// Step 3 of "forgot password": choose a new password.
+// You only get here after typing a correct code (VerifyOtp).
 public class ResetPasswordModel : PageModel
 {
     private readonly UserManager<IdentityUser> _userManager;
@@ -23,68 +16,43 @@ public class ResetPasswordModel : PageModel
         _userManager = userManager;
     }
 
-    /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
-    /// </summary>
     [BindProperty]
-    public InputModel Input { get; set; } = default!;
+    public InputModel Input { get; set; } = new();
 
-    /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
-    /// </summary>
     public class InputModel
     {
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [Required]
         [EmailAddress]
-        public string Email { get; set; } = default!;
+        public string Email { get; set; } = string.Empty;
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [Required(ErrorMessage = "Choose a new password.")]
         [DataType(DataType.Password)]
-        public string Password { get; set; } = default!;
+        [Display(Name = "New password")]
+        public string Password { get; set; } = string.Empty;
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [DataType(DataType.Password)]
-        [Display(Name = "Confirm password")]
-        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        [Display(Name = "Confirm new password")]
+        [Compare("Password", ErrorMessage = "The two passwords do not match.")]
         public string? ConfirmPassword { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
+        // The one-time Identity reset token from VerifyOtp
         [Required]
-        public string Code { get; set; } = default!;
-
+        public string Code { get; set; } = string.Empty;
     }
 
-    public IActionResult OnGet(string? code = null)
+    public IActionResult OnGet()
     {
-        if (code == null)
+        var email = TempData["ResetEmail"] as string;
+        var token = TempData["ResetToken"] as string;
+
+        // Nobody can open this page without a correct code
+        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(token))
         {
-            return BadRequest("A code must be supplied for password reset.");
+            return RedirectToPage("./ForgotPassword");
         }
-        else
-        {
-            Input = new InputModel
-            {
-                Code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code))
-            };
-            return Page();
-        }
+
+        Input = new InputModel { Email = email, Code = token };
+        return Page();
     }
 
     public async Task<IActionResult> OnPostAsync()
@@ -97,16 +65,18 @@ public class ResetPasswordModel : PageModel
         var user = await _userManager.FindByEmailAsync(Input.Email);
         if (user == null)
         {
-            // Don't reveal that the user does not exist
+            // Do not reveal that the user does not exist
             return RedirectToPage("./ResetPasswordConfirmation");
         }
 
+        // Identity checks the token and the normal password rules
         var result = await _userManager.ResetPasswordAsync(user, Input.Code, Input.Password);
         if (result.Succeeded)
         {
             return RedirectToPage("./ResetPasswordConfirmation");
         }
 
+        // For example "Passwords must have at least one digit". The page is shown again, token kept.
         foreach (var error in result.Errors)
         {
             ModelState.AddModelError(string.Empty, error.Description);

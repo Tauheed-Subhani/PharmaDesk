@@ -1,3 +1,5 @@
+using System.Net;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PharmaDesk.Models;
 using PharmaDesk.Repositories.Interfaces;
@@ -15,19 +17,28 @@ public class OrderService : IOrderService
     private readonly IOrderRepository _orders;
     private readonly IRepository<PrescriptionReview> _reviews;
     private readonly IFileStorage _fileStorage;
+    private readonly IEmailService _emailService;
+    private readonly UserManager<IdentityUser> _users;
+    private readonly ILogger<OrderService> _logger;
 
     public OrderService(
         ICartService cartService,
         IAddressService addressService,
         IOrderRepository orders,
         IRepository<PrescriptionReview> reviews,
-        IFileStorage fileStorage)
+        IFileStorage fileStorage,
+        IEmailService emailService,
+        UserManager<IdentityUser> users,
+        ILogger<OrderService> logger)
     {
         _cartService = cartService;
         _addressService = addressService;
         _orders = orders;
         _reviews = reviews;
         _fileStorage = fileStorage;
+        _emailService = emailService;
+        _users = users;
+        _logger = logger;
     }
 
     // ==================== Customer ====================
@@ -192,7 +203,7 @@ public class OrderService : IOrderService
         }
 
         // Enough of everything: take the stock out and set the new status, saved as one
-        return await ChangeStatusAsync(order, OrderStatus.OnTheWay, () =>
+        var result = await ChangeStatusAsync(order, OrderStatus.OnTheWay, () =>
         {
             foreach (var item in order.Items)
             {
@@ -200,6 +211,14 @@ public class OrderService : IOrderService
             }
             return Task.CompletedTask;
         });
+
+        // Tell the customer (only after the change was saved)
+        if (result.Success)
+        {
+            await SendOnTheWayEmailAsync(order);
+        }
+
+        return result;
     }
 
     public async Task<ServiceResult> MarkDeliveredAsync(int orderId)
@@ -284,7 +303,15 @@ public class OrderService : IOrderService
         var newStatus = approve ? OrderStatus.Processing : OrderStatus.Rejected;
 
         // The status change and the review row are saved together, in ONE transaction
-        return await ChangeStatusAsync(order, newStatus, async () => await _reviews.AddAsync(review));
+        var result = await ChangeStatusAsync(order, newStatus, async () => await _reviews.AddAsync(review));
+
+        // Tell the customer about a rejection (approving sends no email)
+        if (result.Success && !approve)
+        {
+            await SendRejectedEmailAsync(order, review);
+        }
+
+        return result;
     }
 
     // ==================== Prescription files ====================
@@ -313,6 +340,73 @@ public class OrderService : IOrderService
         };
 
         return new PrescriptionDownload { Access = PrescriptionAccess.Allowed, FullPath = path, ContentType = contentType };
+    }
+
+    // ==================== Emails (only Rejected and On the Way) ====================
+
+    // The customer is told when their prescription was rejected, with the reason.
+    private async Task SendRejectedEmailAsync(Order order, PrescriptionReview review)
+    {
+        try
+        {
+            var email = await GetCustomerEmailAsync(order);
+            if (email == null) return;
+
+            // HtmlEncode: the pharmacist's note is text, never HTML
+            var reason = WebUtility.HtmlEncode(review.ReasonCategory ?? "");
+            var note = string.IsNullOrWhiteSpace(review.ReasonNote)
+                ? ""
+                : "<p>Note from the pharmacist: " + WebUtility.HtmlEncode(review.ReasonNote) + "</p>";
+
+            await _emailService.SendAsync(
+                email,
+                "Your PharmaDesk order #" + order.Id + " could not be processed",
+                "<p>Hello,</p>" +
+                "<p>The pharmacist could not accept the prescription for your order <strong>#" + order.Id + "</strong>, " +
+                "so the order was stopped.</p>" +
+                "<p><strong>Reason:</strong> " + reason + "</p>" + note +
+                "<p>Nothing was charged and no stock was used. " +
+                "You can place a new order with a valid prescription.</p>" +
+                "<p>PharmaDesk</p>");
+        }
+        catch (Exception ex)
+        {
+            // An email problem must never break the request
+            _logger.LogError(ex, "Could not send the rejection email for order {OrderId}", order.Id);
+        }
+    }
+
+    // The customer is told when their order leaves the pharmacy.
+    private async Task SendOnTheWayEmailAsync(Order order)
+    {
+        try
+        {
+            var email = await GetCustomerEmailAsync(order);
+            if (email == null) return;
+
+            var rows = string.Concat(order.Items.Select(i =>
+                "<li>" + WebUtility.HtmlEncode(i.Medicine?.Name ?? "Medicine") + " " +
+                WebUtility.HtmlEncode(i.Medicine?.Strength ?? "") + " &times; " + i.Quantity + "</li>"));
+
+            await _emailService.SendAsync(
+                email,
+                "Your PharmaDesk order #" + order.Id + " is on the way",
+                "<p>Hello,</p>" +
+                "<p>Good news: your order <strong>#" + order.Id + "</strong> is on the way.</p>" +
+                "<ul>" + rows + "</ul>" +
+                "<p><strong>Total: " + MoneyFormat.Rs(order.Total) + "</strong>. Please pay in cash when it arrives.</p>" +
+                "<p>PharmaDesk</p>");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not send the on-the-way email for order {OrderId}", order.Id);
+        }
+    }
+
+    private async Task<string?> GetCustomerEmailAsync(Order order)
+    {
+        var user = await _users.FindByIdAsync(order.UserId);
+        return user?.Email;
     }
 
     // ==================== The ONE place a status changes ====================

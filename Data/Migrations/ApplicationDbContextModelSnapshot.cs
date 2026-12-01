@@ -486,6 +486,39 @@ namespace PharmaDesk.Data.Migrations
                     b.ToTable("OrderItems");
                 });
 
+            modelBuilder.Entity("PharmaDesk.Models.PasswordResetOtp", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OtpHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResetOtps");
+                });
+
             modelBuilder.Entity("PharmaDesk.Models.PrescriptionReview", b =>
                 {
                     b.Property<int>("Id")
@@ -624,6 +657,15 @@ namespace PharmaDesk.Data.Migrations
                     b.Navigation("Medicine");
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("PharmaDesk.Models.PasswordResetOtp", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PharmaDesk.Models.PrescriptionReview", b =>

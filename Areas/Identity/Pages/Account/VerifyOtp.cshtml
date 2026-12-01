@@ -1,0 +1,40 @@
+@page
+@model VerifyOtpModel
+@{
+    ViewData["Title"] = "Enter your code";
+}
+
+<div class="auth-panel">
+    <h1 class="page-title">Enter your code</h1>
+    <p class="page-lead">
+        If an account exists for that email, we sent a 6-digit code. It is valid for @Model.ValidMinutes @(Model.ValidMinutes == 1 ? "minute" : "minutes").
+    </p>
+
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Email" class="form-label">Email</label>
+            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" />
+            <span asp-validation-for="Input.Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Input.Code" class="form-label">6-digit code</label>
+            <input asp-for="Input.Code" class="form-control code-input" inputmode="numeric" maxlength="6"
+                   autocomplete="one-time-code" aria-required="true" />
+            <span asp-validation-for="Input.Code" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Check code</button>
+    </form>
+
+    <p class="auth-links">
+        Did not get a code? <a asp-page="./ForgotPassword">Ask for a new one</a><br />
+        <a asp-page="./Login">Back to log in</a>
+    </p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
