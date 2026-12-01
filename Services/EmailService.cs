@@ -1,3 +1,4 @@
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
@@ -37,7 +38,8 @@ public class EmailService : IEmailService
                 await client.AuthenticateAsync(_settings.UserName, _settings.Password);
             }
 
-            await client.SendAsync(message);
+            // MailKit 5 sends a SendRequest that wraps the message
+            await client.SendAsync(new SendRequest(message));
             await client.DisconnectAsync(true);
             return true;
         }
