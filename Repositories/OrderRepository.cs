@@ -1,0 +1,22 @@
+using Microsoft.EntityFrameworkCore;
+using PharmaDesk.Data;
+using PharmaDesk.Models;
+using PharmaDesk.Repositories.Interfaces;
+
+namespace PharmaDesk.Repositories;
+
+public class OrderRepository : Repository<Order>, IOrderRepository
+{
+    public OrderRepository(ApplicationDbContext context) : base(context)
+    {
+    }
+
+    public async Task<Order?> GetWithItemsAsync(int id)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Include(o => o.Items)
+                .ThenInclude(i => i.Medicine)
+            .FirstOrDefaultAsync(o => o.Id == id);
+    }
+}
