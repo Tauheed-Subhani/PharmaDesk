@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PharmaDesk.Data;
 using PharmaDesk.Models;
+using PharmaDesk.Repositories;
+using PharmaDesk.Repositories.Interfaces;
 using PharmaDesk.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +25,12 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ILoginHistoryService, LoginHistoryService>();
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailService, EmailService>();
+
+// Repositories (data access) and services (business rules)
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+builder.Services.AddScoped<IMedicineRepository, MedicineRepository>();
+builder.Services.AddScoped<IFileStorage, FileStorage>();
+builder.Services.AddScoped<IMedicineService, MedicineService>();
 
 var app = builder.Build();
 

@@ -440,6 +440,55 @@ h3 { font-size: 16px; }
 .steps strong { display: block; }
 .steps span { color: var(--muted); }
 
+/* ---------- Catalog ---------- */
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+  margin-bottom: var(--s5);
+}
+.catalog-toolbar__search { flex: 1 1 260px; max-width: 420px; }
+.catalog-toolbar__category { flex: 0 1 240px; min-width: 180px; }
+
+/* While a search request is running, fade the old results */
+#medicineGrid { transition: opacity 0.15s ease; }
+#medicineGrid.is-loading { opacity: 0.45; pointer-events: none; }
+
+/* The picture is wrapped in a link: no underline on the "No image available" text */
+.med-card > a { display: block; text-decoration: none; color: inherit; }
+.med-card__link { color: var(--text); text-decoration: none; }
+.med-card__link:hover { color: var(--brand); text-decoration: underline; }
+
+/* Grey "Out of stock" label */
+.badge-stock {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px var(--s2);
+  border-radius: var(--radius-sm);
+  background: var(--border);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.details-image {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.details-price { font-size: 28px; font-weight: 700; margin-bottom: var(--s2); }
+
+/* ---------- Admin medicines ---------- */
+.thumb { width: 72px; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); }
+.thumb .med-img--empty { font-size: 10px; padding: var(--s1); line-height: 1.2; }
+.actions-cell { white-space: nowrap; }
+.actions-cell .btn + form { margin-left: var(--s1); }
+
+.medicine-form { max-width: 720px; }
+.form-image-preview { width: 200px; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: var(--s2); }
+
 /* ---------- Login, register and other account pages ---------- */
 .auth-panel {
   max-width: 440px;

@@ -1,0 +1,32 @@
+@* One medicine card. Model = a Medicine (with its Category loaded). *@
+@model Medicine
+
+<article class="med-card">
+    <a asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id" tabindex="-1" aria-hidden="true">
+        <partial name="_MedicineImage" model="@(Model.ImagePath ?? string.Empty)"
+                 view-data='new ViewDataDictionary(ViewData) { { "Alt", Model.Name } }' />
+    </a>
+    <div class="med-card__body">
+        <h3 class="med-card__name">
+            <a class="med-card__link" asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        </h3>
+        <p class="med-card__meta">@Model.Strength &middot; @Model.Category?.Name</p>
+        <div class="med-card__tags">
+            @if (Model.RequiresPrescription)
+            {
+                <partial name="_PrescriptionBadge" />
+            }
+        </div>
+        <div class="med-card__footer">
+            <span class="med-card__price">@MoneyFormat.Rs(Model.Price)</span>
+            @if (Model.Stock <= 0)
+            {
+                <span class="badge-stock">Out of stock</span>
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id">View details</a>
+            }
+        </div>
+    </div>
+</article>

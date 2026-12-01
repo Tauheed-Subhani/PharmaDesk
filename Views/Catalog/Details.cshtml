@@ -1,0 +1,46 @@
+@model Medicine
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<p class="mb-4">
+    <a asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> All medicines</a>
+</p>
+
+<div class="row g-5">
+    <div class="col-12 col-md-5">
+        <div class="details-image">
+            <partial name="_MedicineImage" model="@(Model.ImagePath ?? string.Empty)"
+                     view-data='new ViewDataDictionary(ViewData) { { "Alt", Model.Name } }' />
+        </div>
+    </div>
+
+    <div class="col-12 col-md-7">
+        <h1 class="page-title">@Model.Name</h1>
+        <p class="page-lead mb-3">@Model.Strength &middot; @Model.Category?.Name</p>
+
+        @if (Model.RequiresPrescription)
+        {
+            <div class="mb-3"><partial name="_PrescriptionBadge" /></div>
+        }
+
+        <p class="details-price">@MoneyFormat.Rs(Model.Price)</p>
+
+        @if (Model.Stock <= 0)
+        {
+            <p><span class="badge-stock">Out of stock</span></p>
+        }
+        else
+        {
+            <p class="muted">In stock. @(Model.Stock <= 10 ? "Only " + Model.Stock + " left." : "")</p>
+        }
+
+        @if (Model.RequiresPrescription)
+        {
+            <p class="muted" style="max-width: 52ch;">
+                This medicine needs a prescription. You will upload a photo or PDF of it at checkout,
+                and a pharmacist will check it before your order is sent.
+            </p>
+        }
+    </div>
+</div>

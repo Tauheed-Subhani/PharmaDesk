@@ -1,0 +1,24 @@
+@* The grid of cards. Used by the full page and by the AJAX search. *@
+@model List<Medicine>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <h3>No medicines found</h3>
+        <p>Try a different name, or choose another category.</p>
+        <button type="button" class="btn btn-outline-secondary" id="clearFilters">Clear search</button>
+    </div>
+}
+else
+{
+    <p class="small-text muted mb-3" aria-live="polite">@Model.Count @(Model.Count == 1 ? "medicine" : "medicines")</p>
+    <div class="row g-4">
+        @foreach (var medicine in Model)
+        {
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <partial name="_MedicineCard" model="medicine" />
+            </div>
+        }
+    </div>
+}

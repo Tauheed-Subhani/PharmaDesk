@@ -1,0 +1,82 @@
+@model List<Medicine>
+@{
+    ViewData["Title"] = "Manage medicines";
+}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="page-title mb-1">Medicines</h1>
+        <p class="page-lead mb-0">Add medicines, change prices and stock, and set pictures.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add medicine</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="table-wrap">
+        <div class="empty-state">
+            <i class="bi bi-capsule" aria-hidden="true"></i>
+            <h3>No medicines yet</h3>
+            <p>Add the first medicine and it will appear in the catalog.</p>
+            <a class="btn btn-primary" asp-action="Create">Add medicine</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Picture</th>
+                    <th>Medicine</th>
+                    <th>Category</th>
+                    <th class="num">Price</th>
+                    <th class="num">Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var medicine in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="thumb">
+                                <partial name="_MedicineImage" model="@(medicine.ImagePath ?? string.Empty)"
+                                         view-data='new ViewDataDictionary(ViewData) { { "Alt", medicine.Name } }' />
+                            </div>
+                        </td>
+                        <td>
+                            <strong>@medicine.Name</strong>
+                            <div class="muted">@medicine.Strength</div>
+                            @if (medicine.RequiresPrescription)
+                            {
+                                <div class="mt-1"><partial name="_PrescriptionBadge" /></div>
+                            }
+                        </td>
+                        <td>@medicine.Category?.Name</td>
+                        <td class="num">@MoneyFormat.Rs(medicine.Price)</td>
+                        <td class="num">
+                            @if (medicine.Stock <= 0)
+                            {
+                                <span class="badge-stock">Out of stock</span>
+                            }
+                            else
+                            {
+                                @medicine.Stock
+                            }
+                        </td>
+                        <td class="actions-cell">
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@medicine.Id">Edit</a>
+                            <form asp-action="Remove" asp-route-id="@medicine.Id" method="post" class="d-inline"
+                                  data-name="@medicine.Name"
+                                  onsubmit="return confirm('Remove ' + this.dataset.name + ' from the shop? Customers will no longer see it.');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
