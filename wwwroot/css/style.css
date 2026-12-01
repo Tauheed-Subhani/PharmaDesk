@@ -580,7 +580,6 @@ h3 { font-size: 16px; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--s4);
-  height: 100%;
 }
 
 .empty-state--inline {
@@ -597,6 +596,52 @@ h3 { font-size: 16px; }
   border-bottom: 1px solid var(--border);
 }
 .summary-line .num { white-space: nowrap; font-weight: 600; }
+
+/* ---------- Order timeline and staff ---------- */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline__step {
+  position: relative;
+  padding: 0 0 var(--s5) var(--s6);
+  color: var(--muted);
+}
+/* the vertical line between the dots */
+.timeline__step::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 18px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.timeline__step:last-child { padding-bottom: 0; }
+.timeline__step:last-child::before { display: none; }
+/* the dot */
+.timeline__step::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+.timeline__label { display: block; font-weight: 600; }
+.timeline__time { display: block; font-size: 14px; }
+
+.timeline__step--done { color: var(--text); }
+.timeline__step--done::after { background: var(--brand); border-color: var(--brand); }
+.timeline__step--done::before { background: var(--brand); }
+
+.timeline__step--current { color: var(--text); }
+.timeline__step--current::after { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft); }
+
+.timeline__step--rejected { color: var(--danger); }
+.timeline__step--rejected::after { background: var(--danger); border-color: var(--danger); }
+
+.stock-short { color: var(--danger); font-weight: 600; }
 
 /* ---------- Pharmacist review ---------- */
 .stat-row { display: flex; flex-wrap: wrap; gap: var(--s6); margin-bottom: var(--s6); }

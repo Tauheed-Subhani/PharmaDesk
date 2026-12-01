@@ -1,0 +1,66 @@
+@* The status timeline. Model = the Order.
+   A step is "done", "current" or "upcoming". A rejected order stops at the review step. *@
+@model Order
+@{
+    var hasPrescription = Model.PrescriptionFile != null;
+
+    // The steps an order passes through, in order (the review step only exists for prescription orders)
+    var path = new List<string>();
+    if (hasPrescription) path.Add(OrderStatus.PendingReview);
+    path.Add(OrderStatus.Processing);
+    path.Add(OrderStatus.OnTheWay);
+    path.Add(OrderStatus.Delivered);
+
+    var labels = new Dictionary<string, string>
+    {
+        { OrderStatus.PendingReview, "Prescription review" },
+        { OrderStatus.Processing, "Preparing your order" },
+        { OrderStatus.OnTheWay, "On the way" },
+        { OrderStatus.Delivered, "Delivered" }
+    };
+
+    var rejected = Model.Status == OrderStatus.Rejected;
+    var currentIndex = path.IndexOf(Model.Status);
+    // A rejected order was stopped at the review step
+    if (rejected) currentIndex = 0;
+}
+
+<ol class="timeline" aria-label="Order progress">
+    <li class="timeline__step timeline__step--done">
+        <span class="timeline__label">Order placed</span>
+        <span class="timeline__time">@Model.CreatedAt.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</span>
+    </li>
+
+    @for (var i = 0; i < path.Count; i++)
+    {
+        var step = path[i];
+        string state;
+        string label = labels[step];
+
+        if (rejected && i == 0)
+        {
+            state = "rejected";
+            label = "Prescription rejected";
+        }
+        else if (rejected)
+        {
+            state = "upcoming";
+        }
+        else if (Model.Status == OrderStatus.Delivered || i < currentIndex)
+        {
+            state = "done";
+        }
+        else if (i == currentIndex)
+        {
+            state = "current";
+        }
+        else
+        {
+            state = "upcoming";
+        }
+
+        <li class="timeline__step timeline__step--@state" @(state == "current" ? "aria-current=step" : "")>
+            <span class="timeline__label">@label</span>
+        </li>
+    }
+</ol>

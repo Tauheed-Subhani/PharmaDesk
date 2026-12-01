@@ -1,0 +1,9 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "My orders";
+}
+
+<h1 class="page-title">My orders</h1>
+<p class="page-lead">Follow each order from review to delivery.</p>
+
+<partial name="_OrdersTable" model="Model" />

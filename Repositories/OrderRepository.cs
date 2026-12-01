@@ -20,6 +20,16 @@ public class OrderRepository : Repository<Order>, IOrderRepository
             .FirstOrDefaultAsync(o => o.Id == id);
     }
 
+    public async Task<Order?> GetForUpdateWithItemsAsync(int id)
+    {
+        // No AsNoTracking: EF watches these objects, so changes to the order
+        // and to each medicine's stock are saved together in one transaction.
+        return await _context.Orders
+            .Include(o => o.Items)
+                .ThenInclude(i => i.Medicine)
+            .FirstOrDefaultAsync(o => o.Id == id);
+    }
+
     public async Task<List<Order>> GetByStatusAsync(string status)
     {
         return await _context.Orders
@@ -27,6 +37,16 @@ public class OrderRepository : Repository<Order>, IOrderRepository
             .Include(o => o.Items)
             .Where(o => o.Status == status)
             .OrderBy(o => o.CreatedAt)
+            .ToListAsync();
+    }
+
+    public async Task<List<Order>> GetForCustomerAsync(string userId)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Include(o => o.Items)
+            .Where(o => o.UserId == userId)
+            .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();
     }
 

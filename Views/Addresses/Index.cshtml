@@ -28,7 +28,7 @@ else
         @foreach (var address in Model)
         {
             <div class="col-12 col-md-6">
-                <div class="address-card">
+                <div class="address-card h-100">
                     <partial name="_AddressText" model="address" />
                     <div class="d-flex flex-wrap gap-2 mt-3">
                         <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@address.Id">Edit</a>
