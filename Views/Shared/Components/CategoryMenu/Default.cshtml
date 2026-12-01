@@ -1,0 +1,20 @@
+@model List<Category>
+
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="categoryMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        Medicines
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="categoryMenu">
+        <li><a class="dropdown-item" asp-controller="Catalog" asp-action="Index">All medicines</a></li>
+        @if (Model.Any())
+        {
+            <li><hr class="dropdown-divider" /></li>
+            @foreach (var category in Model)
+            {
+                <li>
+                    <a class="dropdown-item" asp-controller="Catalog" asp-action="Index" asp-route-categoryId="@category.Id">@category.Name</a>
+                </li>
+            }
+        }
+    </ul>
+</li>

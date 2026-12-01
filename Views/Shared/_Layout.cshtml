@@ -32,6 +32,7 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
+                        <vc:category-menu />
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
@@ -64,6 +65,23 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/toast.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @* Messages saved by a controller (TempData) show as toasts on the next page *@
+    @if (TempData["Success"] != null || TempData["Error"] != null)
+    {
+        <script>
+            $(function () {
+                @if (TempData["Success"] != null)
+                {
+                    <text>showToast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"]!.ToString())), "success");</text>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <text>showToast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"]!.ToString())), "danger");</text>
+                }
+            });
+        </script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

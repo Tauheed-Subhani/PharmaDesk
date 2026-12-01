@@ -1,0 +1,32 @@
+@model CatalogViewModel
+@{
+    ViewData["Title"] = "Medicines";
+}
+
+<h1 class="page-title">Medicines</h1>
+<p class="page-lead">Search by name or choose a category. Prices are in rupees and you pay in cash when your order arrives.</p>
+
+<form id="catalogFilters" class="catalog-toolbar" onsubmit="return false;" role="search">
+    <div class="catalog-toolbar__search">
+        <label for="searchBox" class="form-label">Search</label>
+        <input id="searchBox" type="search" class="form-control" placeholder="For example Panadol" value="@Model.Search" autocomplete="off" />
+    </div>
+    <div class="catalog-toolbar__category">
+        <label for="categoryFilter" class="form-label">Category</label>
+        <select id="categoryFilter" class="form-select">
+            <option value="">All categories</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+            }
+        </select>
+    </div>
+</form>
+
+<div id="medicineGrid" data-search-url="@Url.Action("Search", "Catalog")" aria-live="polite">
+    <partial name="_MedicineGrid" model="Model.Medicines" />
+</div>
+
+@section Scripts {
+    <script src="~/js/catalog.js" asp-append-version="true"></script>
+}

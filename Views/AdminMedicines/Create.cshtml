@@ -1,0 +1,13 @@
+@model MedicineFormViewModel
+@{
+    ViewData["Title"] = "Add medicine";
+}
+
+<h1 class="page-title">Add medicine</h1>
+<p class="page-lead">New medicines show in the catalog straight away.</p>
+
+<partial name="_MedicineForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

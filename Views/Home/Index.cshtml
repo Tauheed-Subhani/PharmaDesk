@@ -6,13 +6,14 @@
     <h1 class="hero-title">Your pharmacy, ordered from home.</h1>
     <p>Browse medicines with clear prices, order in a few steps and pay in cash when your order arrives.</p>
 
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <div class="hero-actions">
-            <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Create account</a>
+    <div class="hero-actions">
+        <a class="btn btn-primary" asp-controller="Catalog" asp-action="Index">Browse medicines</a>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Create account</a>
             <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Login">Log in</a>
-        </div>
-    }
+        }
+    </div>
 </section>
 
 <section>

@@ -12,5 +12,7 @@ namespace PharmaDesk.Data
         }
 
         public DbSet<LoginHistory> LoginHistories => Set<LoginHistory>();
+        public DbSet<Category> Categories => Set<Category>();
+        public DbSet<Medicine> Medicines => Set<Medicine>();
     }
 }
