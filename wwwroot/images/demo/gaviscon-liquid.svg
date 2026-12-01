@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Gaviscon bottle (demo picture)">
+  <rect width="800" height="600" fill="#f3effb"/>
+  <ellipse cx="400" cy="522" rx="170" ry="16" fill="#000" opacity="0.06"/>
+  <rect x="345" y="70" width="110" height="64" rx="10" fill="#6d28d9"/>
+  <rect x="365" y="134" width="70" height="36" fill="#e6ecea"/>
+  <rect x="285" y="166" width="230" height="350" rx="40" fill="#ffffff" stroke="#d3dcd9" stroke-width="2"/>
+  <rect x="285" y="268" width="230" height="170" fill="#6d28d9" opacity="0.14"/>
+  <text x="400" y="338" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="36" font-weight="700" fill="#1c2b2a">Gaviscon</text>
+  <text x="400" y="384" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="26" font-weight="600" fill="#6d28d9">Liquid 150 ml</text>
+  <rect x="345" y="470" width="110" height="10" rx="5" fill="#c8d3d0"/>
+</svg>

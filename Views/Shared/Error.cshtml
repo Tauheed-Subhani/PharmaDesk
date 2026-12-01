@@ -3,12 +3,15 @@
     ViewData["Title"] = "Something went wrong";
 }
 
-<h1 class="page-title">Something went wrong</h1>
-<p class="page-lead">We could not complete your request. Please try again, or go back to the home page.</p>
+<div class="status-page">
+    <p class="status-page__code">Oops</p>
+    <h1 class="page-title">Something went wrong</h1>
+    <p class="page-lead">We could not complete your request. Nothing you did caused this. Please try again, or go back to the home page.</p>
 
-@if (Model.ShowRequestId)
-{
-    <p class="small-text muted">Request ID: <code>@Model.RequestId</code></p>
-}
+    @if (Model.ShowRequestId)
+    {
+        <p class="small-text muted">If you contact the pharmacy, mention this reference: <code>@Model.RequestId</code></p>
+    }
 
-<a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+    <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+</div>
