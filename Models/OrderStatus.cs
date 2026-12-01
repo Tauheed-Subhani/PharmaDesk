@@ -16,6 +16,23 @@ public static class OrderStatus
         PendingReview, Processing, Rejected, OnTheWay, Delivered
     };
 
+    // The ONLY allowed status changes. Anything else is refused.
+    //   Pending Review -> Processing   (pharmacist approves)
+    //   Pending Review -> Rejected     (pharmacist rejects, final)
+    //   Processing     -> On the Way   (staff send it out)
+    //   On the Way     -> Delivered    (staff hand it over)
+    public static bool CanChange(string from, string to)
+    {
+        return (from, to) switch
+        {
+            (PendingReview, Processing) => true,
+            (PendingReview, Rejected) => true,
+            (Processing, OnTheWay) => true,
+            (OnTheWay, Delivered) => true,
+            _ => false
+        };
+    }
+
     // CSS classes for the coloured status badge (styles are in style.css)
     public static string BadgeClass(string status)
     {

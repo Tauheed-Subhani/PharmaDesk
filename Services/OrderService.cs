@@ -1,28 +1,36 @@
+using Microsoft.EntityFrameworkCore;
 using PharmaDesk.Models;
 using PharmaDesk.Repositories.Interfaces;
+using PharmaDesk.ViewModels;
 
 namespace PharmaDesk.Services;
 
 // Business rules for orders.
-// Order.Status is set ONLY in this class.
+// Order.Status is set ONLY in this class: when an order is placed (PlaceOrderAsync)
+// and in ChangeStatusAsync (every later change).
 public class OrderService : IOrderService
 {
     private readonly ICartService _cartService;
     private readonly IAddressService _addressService;
     private readonly IOrderRepository _orders;
+    private readonly IRepository<PrescriptionReview> _reviews;
     private readonly IFileStorage _fileStorage;
 
     public OrderService(
         ICartService cartService,
         IAddressService addressService,
         IOrderRepository orders,
+        IRepository<PrescriptionReview> reviews,
         IFileStorage fileStorage)
     {
         _cartService = cartService;
         _addressService = addressService;
         _orders = orders;
+        _reviews = reviews;
         _fileStorage = fileStorage;
     }
+
+    // ==================== Customer ====================
 
     public async Task<PlaceOrderResult> PlaceOrderAsync(string userId, int? addressId, IFormFile? prescription)
     {
@@ -126,5 +134,141 @@ public class OrderService : IOrderService
         // Someone else's order looks exactly like a missing one
         if (order == null || order.UserId != userId) return null;
         return order;
+    }
+
+    // ==================== Pharmacist ====================
+
+    public Task<List<Order>> GetPendingReviewAsync()
+    {
+        return _orders.GetByStatusAsync(OrderStatus.PendingReview);
+    }
+
+    public async Task<ReviewCounters> GetReviewCountersAsync()
+    {
+        var startOfToday = DateTime.UtcNow.Date;
+        var todays = await _reviews.FindAsync(r => r.DecidedAt >= startOfToday);
+
+        return new ReviewCounters
+        {
+            WaitingForReview = await _orders.CountByStatusAsync(OrderStatus.PendingReview),
+            ApprovedToday = todays.Count(r => r.Decision == ReviewDecision.Approved),
+            RejectedToday = todays.Count(r => r.Decision == ReviewDecision.Rejected)
+        };
+    }
+
+    public async Task<Order?> GetOrderForReviewAsync(int orderId)
+    {
+        var order = await _orders.GetWithItemsAsync(orderId);
+
+        // A pharmacist only deals with orders that have a prescription
+        if (order == null || order.PrescriptionFile == null) return null;
+        return order;
+    }
+
+    public async Task<ServiceResult> ReviewAsync(
+        int orderId, string pharmacistId, bool approve, string? reasonCategory, string? reasonNote)
+    {
+        // Load the order (tracked, so EF remembers its RowVersion for the concurrency check)
+        var order = await _orders.GetByIdAsync(orderId);
+        if (order == null || order.PrescriptionFile == null)
+            return ServiceResult.Fail("This order could not be found.");
+
+        // Check the CURRENT status first
+        if (order.Status != OrderStatus.PendingReview)
+            return ServiceResult.Fail("This order has already been reviewed.");
+
+        var review = new PrescriptionReview
+        {
+            OrderId = order.Id,
+            PharmacistId = pharmacistId,
+            DecidedAt = DateTime.UtcNow
+        };
+
+        if (approve)
+        {
+            review.Decision = ReviewDecision.Approved;
+        }
+        else
+        {
+            // Rejecting needs a reason from the fixed list (checked here, never trust the browser)
+            if (string.IsNullOrWhiteSpace(reasonCategory) || !RejectionReasons.All.Contains(reasonCategory))
+                return ServiceResult.Fail("Choose a reason for rejecting this prescription.", "ReasonCategory");
+
+            // "Other" needs a written explanation
+            if (reasonCategory == RejectionReasons.Other && string.IsNullOrWhiteSpace(reasonNote))
+                return ServiceResult.Fail("Please explain the reason.", "ReasonNote");
+
+            review.Decision = ReviewDecision.Rejected;
+            review.ReasonCategory = reasonCategory;
+            review.ReasonNote = reasonCategory == RejectionReasons.Other ? reasonNote!.Trim() : null;
+        }
+
+        var newStatus = approve ? OrderStatus.Processing : OrderStatus.Rejected;
+
+        // The status change and the review row are saved together, in ONE transaction
+        return await ChangeStatusAsync(order, newStatus, async () => await _reviews.AddAsync(review));
+    }
+
+    // ==================== Prescription files ====================
+
+    public async Task<PrescriptionDownload> GetPrescriptionAsync(
+        int orderId, string userId, bool isPharmacist, bool isCustomer)
+    {
+        var order = await _orders.GetByIdAsync(orderId);
+        if (order == null || order.PrescriptionFile == null)
+            return new PrescriptionDownload { Access = PrescriptionAccess.NotFound };
+
+        // Only the pharmacist, or the customer who owns the order
+        var allowed = isPharmacist || (isCustomer && order.UserId == userId);
+        if (!allowed)
+            return new PrescriptionDownload { Access = PrescriptionAccess.Forbidden };
+
+        var path = _fileStorage.GetPrescriptionPath(order.PrescriptionFile);
+        if (path == null)
+            return new PrescriptionDownload { Access = PrescriptionAccess.NotFound };
+
+        var contentType = Path.GetExtension(path).ToLowerInvariant() switch
+        {
+            ".pdf" => "application/pdf",
+            ".png" => "image/png",
+            _ => "image/jpeg"
+        };
+
+        return new PrescriptionDownload { Access = PrescriptionAccess.Allowed, FullPath = path, ContentType = contentType };
+    }
+
+    // ==================== The ONE place a status changes ====================
+
+    // Every status change after an order is placed goes through this method.
+    //  1. It checks the order's CURRENT status against the allowed changes.
+    //  2. It lets the caller add other changes (like a review row) to the same save.
+    //  3. It saves everything in one transaction. The order's RowVersion (concurrency token)
+    //     makes the save fail if somebody else changed the order after we read it.
+    private async Task<ServiceResult> ChangeStatusAsync(Order order, string newStatus, Func<Task>? stageOtherChanges = null)
+    {
+        if (!OrderStatus.CanChange(order.Status, newStatus))
+            return ServiceResult.Fail("This order has already been reviewed.");
+
+        order.Status = newStatus;
+
+        if (stageOtherChanges != null)
+            await stageOtherChanges();
+
+        try
+        {
+            await _orders.SaveAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Someone else changed this order at the same moment
+            return ServiceResult.Fail("This order was just changed by someone else. Please refresh the page.");
+        }
+        catch (DbUpdateException)
+        {
+            // For example the unique index on reviews: a decision already exists
+            return ServiceResult.Fail("This order has already been reviewed.");
+        }
+
+        return ServiceResult.Ok();
     }
 }

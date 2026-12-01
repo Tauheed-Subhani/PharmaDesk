@@ -111,6 +111,16 @@ public class FileStorage : IFileStorage
             File.Delete(fullPath);
     }
 
+    public string? GetPrescriptionPath(string? fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName))
+            return null;
+
+        // Use only the name part, so a "../" can never escape the folder
+        var fullPath = Path.Combine(PrescriptionFolder, Path.GetFileName(fileName));
+        return File.Exists(fullPath) ? fullPath : null;
+    }
+
     // ==================== Shared helpers ====================
 
     // Copies the upload into the folder under a random name. Returns the file name.

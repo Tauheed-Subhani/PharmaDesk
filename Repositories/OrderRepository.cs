@@ -19,4 +19,19 @@ public class OrderRepository : Repository<Order>, IOrderRepository
                 .ThenInclude(i => i.Medicine)
             .FirstOrDefaultAsync(o => o.Id == id);
     }
+
+    public async Task<List<Order>> GetByStatusAsync(string status)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Include(o => o.Items)
+            .Where(o => o.Status == status)
+            .OrderBy(o => o.CreatedAt)
+            .ToListAsync();
+    }
+
+    public async Task<int> CountByStatusAsync(string status)
+    {
+        return await _context.Orders.CountAsync(o => o.Status == status);
+    }
 }
