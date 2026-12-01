@@ -1,0 +1,19 @@
+@* The list items inside the bell. Model = the latest notifications (newest first). *@
+@model List<Notification>
+
+@if (!Model.Any())
+{
+    <li class="notif-empty">No notifications yet.</li>
+}
+else
+{
+    @foreach (var n in Model)
+    {
+        <li class="notif-item @(n.IsRead ? "" : "notif-item--unread")" data-id="@n.Id">
+            <a class="notif-link" href="@(string.IsNullOrEmpty(n.Link) ? "#" : n.Link)" data-id="@n.Id">
+                <span class="notif-text">@n.Message</span>
+                <span class="notif-time">@TimeFormat.Ago(n.CreatedAt)</span>
+            </a>
+        </li>
+    }
+}

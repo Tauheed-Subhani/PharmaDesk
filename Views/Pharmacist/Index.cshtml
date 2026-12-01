@@ -4,63 +4,9 @@
 }
 
 <h1 class="page-title">Prescription review</h1>
-<p class="page-lead">Orders that contain a prescription medicine wait here for your decision. Oldest first.</p>
+<p class="page-lead">Orders that contain a prescription medicine wait here for your decision. Oldest first. This page updates by itself.</p>
 
-<div class="stat-row">
-    <div class="stat">
-        <div class="stat__number">@Model.Counters.WaitingForReview</div>
-        <div class="stat__label">Waiting for review</div>
-    </div>
-    <div class="stat">
-        <div class="stat__number">@Model.Counters.ApprovedToday</div>
-        <div class="stat__label">Approved today</div>
-    </div>
-    <div class="stat">
-        <div class="stat__number">@Model.Counters.RejectedToday</div>
-        <div class="stat__label">Rejected today</div>
-    </div>
+@* data-live-url: notifications.js reloads this area when the queue changes *@
+<div id="liveQueue" data-live-url="@Url.Action("QueueBody", "Pharmacist")">
+    <partial name="_QueueBody" model="Model" />
 </div>
-
-<h2>Waiting for review</h2>
-@if (!Model.Orders.Any())
-{
-    <div class="table-wrap mt-3">
-        <div class="empty-state">
-            <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
-            <h3>Nothing to review</h3>
-            <p>New prescription orders will show up here as soon as customers place them.</p>
-        </div>
-    </div>
-}
-else
-{
-    <div class="table-wrap mt-3">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Order</th>
-                    <th>Customer</th>
-                    <th>Placed</th>
-                    <th class="num">Items</th>
-                    <th class="num">Total</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var order in Model.Orders)
-                {
-                    <tr>
-                        <td><strong>#@order.Id</strong></td>
-                        <td>@order.ShipFullName</td>
-                        <td>@order.CreatedAt.ToLocalTime().ToString("d MMM, h:mm tt")</td>
-                        <td class="num">@order.Items.Sum(i => i.Quantity)</td>
-                        <td class="num">@MoneyFormat.Rs(order.Total)</td>
-                        <td class="actions-cell">
-                            <a class="btn btn-primary btn-sm" asp-action="Review" asp-route-id="@order.Id">Review</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}

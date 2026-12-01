@@ -3,6 +3,17 @@ namespace PharmaDesk.Models;
 // Shows a length of time in words, the same way everywhere
 public static class TimeFormat
 {
+    // "just now", "5 min ago", "3 h ago", "2 d ago" (for a UTC time in the past)
+    public static string Ago(DateTime utcTime)
+    {
+        var span = DateTime.UtcNow - utcTime;
+
+        if (span.TotalMinutes < 1) return "just now";
+        if (span.TotalHours < 1) return (int)span.TotalMinutes + " min ago";
+        if (span.TotalDays < 1) return (int)span.TotalHours + " h ago";
+        return (int)span.TotalDays + " d ago";
+    }
+
     // 45 s, 12 min 5 s, 3 h 20 min, 2 d 4 h
     public static string Duration(TimeSpan span)
     {

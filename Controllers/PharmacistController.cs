@@ -25,12 +25,22 @@ namespace PharmaDesk.Controllers
         // The queue: orders waiting for review
         public async Task<IActionResult> Index()
         {
-            var model = new PharmacistQueueViewModel
+            return View(await BuildQueueAsync());
+        }
+
+        // Only the counters and the table. jQuery asks for this when a live message says the queue changed.
+        public async Task<IActionResult> QueueBody()
+        {
+            return PartialView("_QueueBody", await BuildQueueAsync());
+        }
+
+        private async Task<PharmacistQueueViewModel> BuildQueueAsync()
+        {
+            return new PharmacistQueueViewModel
             {
                 Counters = await _orderService.GetReviewCountersAsync(),
                 Orders = await _orderService.GetPendingReviewAsync()
             };
-            return View(model);
         }
 
         // One order with its prescription and the Approve / Reject buttons

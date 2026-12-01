@@ -20,6 +20,7 @@ namespace PharmaDesk.Data
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<PrescriptionReview> PrescriptionReviews => Set<PrescriptionReview>();
         public DbSet<PasswordResetOtp> PasswordResetOtps => Set<PasswordResetOtp>();
+        public DbSet<Notification> Notifications => Set<Notification>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -44,6 +45,17 @@ namespace PharmaDesk.Data
                 .WithMany(o => o.Items)
                 .HasForeignKey(i => i.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Notifications belong to a user and go away with the user.
+            // The index makes "this user's unread / latest notifications" fast.
+            builder.Entity<Notification>()
+                .HasOne<IdentityUser>()
+                .WithMany()
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Notification>()
+                .HasIndex(n => new { n.UserId, n.IsRead });
 
             // Codes belong to a user and go away with the user
             builder.Entity<PasswordResetOtp>()

@@ -24,6 +24,13 @@ namespace PharmaDesk.Controllers
             return View(queue);
         }
 
+        // Only the counters and the lists. jQuery asks for this when a live message says a queue changed.
+        public async Task<IActionResult> QueueBody()
+        {
+            var queue = await _orderService.GetStaffQueueAsync();
+            return PartialView("_StaffQueueBody", queue);
+        }
+
         // One order with the address, the items and the stock
         [HttpGet]
         public async Task<IActionResult> Details(int id)

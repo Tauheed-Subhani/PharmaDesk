@@ -1,0 +1,111 @@
+// Live notifications for logged-in users (SignalR).
+// - a new notification: the bell count goes up, the item is added and a toast appears
+// - "queueChanged": the pharmacist and staff queues reload themselves
+// The page works without this file: the bell is also filled when the page loads.
+// Needs jQuery, toast.js, cart.js (for antiForgeryToken) and the SignalR script.
+$(function () {
+    var $bell = $("#notificationBell");
+
+    // No bell means the visitor is not logged in. No SignalR means the script did not load.
+    if ($bell.length === 0 || typeof signalR === "undefined") {
+        return;
+    }
+
+    var $list = $("#notifList");
+
+    function setCount(count) {
+        $("#bellCount").text(count).toggleClass("d-none", count === 0);
+    }
+
+    // Reload the latest 5 and the count from the server
+    function refreshBell() {
+        $.get("/Notifications/Latest").done(function (html, status, xhr) {
+            $list.html(html);
+            setCount(parseInt(xhr.getResponseHeader("X-Unread-Count") || "0", 10));
+        });
+    }
+
+    // Put a new notification at the top of the list
+    function addToBell(n) {
+        $list.find(".notif-empty").remove();
+
+        var $item = $('<li class="notif-item notif-item--unread"></li>').attr("data-id", n.id);
+        var $link = $('<a class="notif-link"></a>')
+            .attr("href", n.link || "#")
+            .attr("data-id", n.id)
+            .append($('<span class="notif-text"></span>').text(n.message))   // .text(): no HTML can sneak in
+            .append($('<span class="notif-time"></span>').text("just now"));
+        $item.append($link);
+        $list.prepend($item);
+
+        // The bell only shows the latest 5
+        $list.find(".notif-item").slice(5).remove();
+
+        setCount(n.unreadCount);
+    }
+
+    // Clicking a notification marks it as read, then opens its page
+    $list.on("click", ".notif-link", function (event) {
+        event.preventDefault();
+
+        var $link = $(this);
+        var href = $link.attr("href");
+        var go = function () {
+            if (href && href !== "#") {
+                window.location.href = href;
+            }
+        };
+
+        $.post("/Notifications/MarkRead", { id: $link.data("id"), __RequestVerificationToken: antiForgeryToken() })
+            .done(function (result) {
+                $link.closest("li").removeClass("notif-item--unread");
+                setCount(result.unreadCount);
+            })
+            .always(go);
+    });
+
+    $("#markAllRead").on("click", function () {
+        $.post("/Notifications/MarkAllRead", { __RequestVerificationToken: antiForgeryToken() })
+            .done(function () {
+                $list.find(".notif-item").removeClass("notif-item--unread");
+                setCount(0);
+            });
+    });
+
+    // Areas that reload themselves when a queue changes (they carry data-live-url)
+    var refreshTimer = null;
+    function refreshLiveAreas() {
+        clearTimeout(refreshTimer);
+        // Wait a moment, so several quick changes cause only one reload
+        refreshTimer = setTimeout(function () {
+            $("[data-live-url]").each(function () {
+                var $area = $(this);
+                $.get($area.data("live-url")).done(function (html) {
+                    $area.html(html);
+                });
+            });
+        }, 300);
+    }
+
+    var connection = new signalR.HubConnectionBuilder()
+        .withUrl("/hubs/notifications")
+        .withAutomaticReconnect()
+        .build();
+
+    connection.on("notificationReceived", function (n) {
+        addToBell(n);
+        showToast(n.message, "info");
+    });
+
+    connection.on("queueChanged", refreshLiveAreas);
+
+    // After a lost connection comes back, catch up with anything missed
+    connection.onreconnected(function () {
+        refreshBell();
+        refreshLiveAreas();
+    });
+
+    connection.start().catch(function () {
+        // The page still works. The bell is filled from the database when a page loads.
+    });
+});

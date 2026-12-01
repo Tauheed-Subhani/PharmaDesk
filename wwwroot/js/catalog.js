@@ -42,4 +42,30 @@ $(function () {
         $category.val("");
         loadMedicines();
     });
+
+    // ----- Live updates (SignalR) -----
+    // When the admin adds, edits or removes a medicine, or stock changes, the server pushes a
+    // tiny message (id + what happened). We then reload the grid with the CURRENT search and
+    // category, so the visitor keeps their filters. Guests get this too: the hub is public.
+    if (typeof signalR !== "undefined") {
+        var liveTimer = null;
+
+        var catalogHub = new signalR.HubConnectionBuilder()
+            .withUrl("/hubs/catalog")
+            .withAutomaticReconnect()
+            .build();
+
+        catalogHub.on("catalogChanged", function () {
+            // Wait a moment so several quick changes cause only one reload
+            clearTimeout(liveTimer);
+            liveTimer = setTimeout(loadMedicines, 300);
+        });
+
+        // After a lost connection comes back, catch up
+        catalogHub.onreconnected(loadMedicines);
+
+        catalogHub.start().catch(function () {
+            // The catalog still works without live updates
+        });
+    }
 });

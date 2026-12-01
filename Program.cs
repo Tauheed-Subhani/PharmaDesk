@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PharmaDesk.Data;
+using PharmaDesk.Hubs;
 using PharmaDesk.Models;
 using PharmaDesk.Repositories;
 using PharmaDesk.Repositories.Interfaces;
@@ -32,6 +33,10 @@ builder.Services.AddScoped<IMedicineRepository, MedicineRepository>();
 builder.Services.AddScoped<IFileStorage, FileStorage>();
 builder.Services.AddScoped<IMedicineService, MedicineService>();
 builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddSignalR();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<ICatalogBroadcaster, CatalogBroadcaster>();
 builder.Services.AddScoped<IPrescriptionReviewRepository, PrescriptionReviewRepository>();
 builder.Services.AddScoped<ILoginHistoryRepository, LoginHistoryRepository>();
 builder.Services.AddScoped<IAdminService, AdminService>();
@@ -89,5 +94,9 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+// The two live-message hubs
+app.MapHub<NotificationHub>("/hubs/notifications");   // logged-in users only
+app.MapHub<CatalogHub>("/hubs/catalog");              // open to everyone
 
 app.Run();

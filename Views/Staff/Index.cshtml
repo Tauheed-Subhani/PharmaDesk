@@ -4,25 +4,9 @@
 }
 
 <h1 class="page-title">Orders to send out</h1>
-<p class="page-lead">Approved orders and orders without a prescription wait here. Stock is taken out when you send an order.</p>
+<p class="page-lead">Approved orders and orders without a prescription wait here. Stock is taken out when you send an order. This page updates by itself.</p>
 
-<div class="stat-row">
-    <div class="stat">
-        <div class="stat__number">@Model.Processing.Count</div>
-        <div class="stat__label">Ready to send out</div>
-    </div>
-    <div class="stat">
-        <div class="stat__number">@Model.OnTheWay.Count</div>
-        <div class="stat__label">On the way</div>
-    </div>
-</div>
-
-<h2>Ready to send out</h2>
-<div class="mt-3">
-    <partial name="_StaffOrderTable" model="Model.Processing" view-data='new ViewDataDictionary(ViewData) { { "Empty", "No orders waiting" }, { "EmptyText", "When an order is ready to go out you will see it in this list." } }' />
-</div>
-
-<h2 class="mt-5">On the way</h2>
-<div class="mt-3">
-    <partial name="_StaffOrderTable" model="Model.OnTheWay" view-data='new ViewDataDictionary(ViewData) { { "Empty", "Nothing on the way" }, { "EmptyText", "Orders you send out will show here until you mark them as delivered." } }' />
+@* data-live-url: notifications.js reloads this area when a queue changes *@
+<div id="liveQueue" data-live-url="@Url.Action("QueueBody", "Staff")">
+    <partial name="_StaffQueueBody" model="Model" />
 </div>
