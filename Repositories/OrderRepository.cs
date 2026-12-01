@@ -50,6 +50,20 @@ public class OrderRepository : Repository<Order>, IOrderRepository
             .ToListAsync();
     }
 
+    public async Task<List<Order>> SearchAsync(string? status, DateTime? fromUtc, DateTime? toUtcExclusive)
+    {
+        var query = _context.Orders.AsNoTracking().Include(o => o.Items).AsQueryable();
+
+        if (!string.IsNullOrEmpty(status))
+            query = query.Where(o => o.Status == status);
+        if (fromUtc.HasValue)
+            query = query.Where(o => o.CreatedAt >= fromUtc.Value);
+        if (toUtcExclusive.HasValue)
+            query = query.Where(o => o.CreatedAt < toUtcExclusive.Value);
+
+        return await query.OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id).ToListAsync();
+    }
+
     public async Task<int> CountByStatusAsync(string status)
     {
         return await _context.Orders.CountAsync(o => o.Status == status);

@@ -34,6 +34,13 @@ public class Repository<T> : IRepository<T> where T : class
         return await _set.AsNoTracking().Where(condition).ToListAsync();
     }
 
+    public async Task<int> CountAsync(Expression<Func<T, bool>>? condition = null)
+    {
+        return condition == null
+            ? await _set.CountAsync()
+            : await _set.CountAsync(condition);
+    }
+
     public async Task AddAsync(T entity)
     {
         await _set.AddAsync(entity);

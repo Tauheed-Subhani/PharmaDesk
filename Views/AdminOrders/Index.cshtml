@@ -1,0 +1,86 @@
+@model AdminOrdersViewModel
+@{
+    ViewData["Title"] = "Orders";
+    ViewData["AdminTab"] = "orders";
+}
+
+<partial name="_AdminNav" />
+
+<h1 class="page-title">Orders</h1>
+<p class="page-lead">Every order, newest first. You can look but not change: only the pharmacist and the pharmacy staff move orders along.</p>
+
+<form method="get" class="filter-bar" role="search">
+    <div>
+        <label for="status" class="form-label">Status</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">All statuses</option>
+            @foreach (var status in OrderStatus.All)
+            {
+                <option value="@status" selected="@(Model.Status == status)">@status</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="from" class="form-label">From</label>
+        <input id="from" name="from" type="date" class="form-control" value="@Model.From?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div>
+        <label for="to" class="form-label">To</label>
+        <input id="to" name="to" type="date" class="form-control" value="@Model.To?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="filter-bar__buttons">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+<p class="small-text muted mb-2" aria-live="polite">@Model.Rows.Count @(Model.Rows.Count == 1 ? "order" : "orders")</p>
+
+@if (!Model.Rows.Any())
+{
+    <div class="table-wrap">
+        <div class="empty-state">
+            <i class="bi bi-box-seam" aria-hidden="true"></i>
+            <h3>No orders found</h3>
+            <p>Try a different status or date range.</p>
+            <a class="btn btn-outline-secondary" asp-action="Index">Clear filters</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Placed</th>
+                    <th>Status</th>
+                    <th class="num">Items</th>
+                    <th class="num">Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td><strong>#@row.Order.Id</strong></td>
+                        <td>
+                            @row.Order.ShipFullName
+                            <div class="muted small-text">@row.CustomerEmail</div>
+                        </td>
+                        <td>@row.Order.CreatedAt.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</td>
+                        <td><partial name="_StatusBadge" model="row.Order.Status" /></td>
+                        <td class="num">@row.Order.Items.Sum(i => i.Quantity)</td>
+                        <td class="num">@MoneyFormat.Rs(row.Order.Total)</td>
+                        <td class="actions-cell">
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Details" asp-route-id="@row.Order.Id">View</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
