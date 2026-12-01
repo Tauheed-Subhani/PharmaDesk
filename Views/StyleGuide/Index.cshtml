@@ -1,0 +1,242 @@
+@{
+    ViewData["Title"] = "Style guide";
+}
+
+<h1 class="page-title">Style guide</h1>
+<p class="page-lead">Every component PharmaDesk uses. Later pages reuse these, so nothing here is one-off. Visible in development only.</p>
+
+@* ---------------- Colours ---------------- *@
+<section class="sg-section" style="margin-top: var(--s6);">
+    <h2>Colours</h2>
+    <p class="page-lead">Teal for actions and links, neutrals for everything else. Status colours are for status only.</p>
+    <div class="sg-row">
+        @foreach (var c in new[] { "brand", "brand-dark", "brand-soft", "bg", "surface", "text", "muted", "border", "danger", "warning", "success", "info" })
+        {
+            <div class="swatch">
+                <div class="swatch__chip" style="background: var(--@c);"></div>
+                <div class="swatch__name">--@c</div>
+            </div>
+        }
+    </div>
+</section>
+
+@* ---------------- Type ---------------- *@
+<section class="sg-section">
+    <h2>Type</h2>
+    <p class="page-lead">Fraunces for page titles and the hero. Figtree for everything else.</p>
+    <p class="hero-title mb-2">Your pharmacy, ordered from home.</p>
+    <p class="page-title">Page title</p>
+    <h2>Section heading (20)</h2>
+    <p>Body text at 16 px. Panadol 500 mg tablets, pack of 20, Rs. 45.</p>
+    <p class="small-text muted">Small and muted text at 14 px, for details and hints.</p>
+</section>
+
+@* ---------------- Buttons ---------------- *@
+<section class="sg-section">
+    <h2>Buttons</h2>
+    <p class="page-lead">One primary action per screen. Hover, focus (use Tab) and disabled states are all visible.</p>
+    <div class="sg-row mb-3">
+        <button type="button" class="btn btn-primary">Add to cart</button>
+        <button type="button" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i>Approve</button>
+        <button type="button" class="btn btn-outline-secondary">Cancel</button>
+        <button type="button" class="btn btn-danger">Reject</button>
+        <button type="button" class="btn btn-outline-danger">Remove</button>
+        <button type="button" class="btn btn-link">Link button</button>
+    </div>
+    <div class="sg-row">
+        <button type="button" class="btn btn-primary btn-sm">Small</button>
+        <button type="button" class="btn btn-primary" disabled>Disabled</button>
+        <button type="button" class="btn btn-primary" id="loadingDemo">
+            <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+            <span class="label">Loading state (click)</span>
+        </button>
+    </div>
+</section>
+
+@* ---------------- Forms ---------------- *@
+<section class="sg-section">
+    <h2>Form inputs</h2>
+    <p class="page-lead">Every input has a label. Errors show next to the field.</p>
+    <div class="row g-3" style="max-width: 720px;">
+        <div class="col-12 col-md-6">
+            <label for="sgName" class="form-label">Full name</label>
+            <input id="sgName" type="text" class="form-control" placeholder="Ali Raza" />
+        </div>
+        <div class="col-12 col-md-6">
+            <label for="sgPhone" class="form-label">Phone</label>
+            <input id="sgPhone" type="tel" class="form-control is-invalid" value="0300" aria-describedby="sgPhoneError" />
+            <div id="sgPhoneError" class="invalid-feedback d-block">Enter a full phone number.</div>
+        </div>
+        <div class="col-12 col-md-6">
+            <label for="sgCity" class="form-label">City</label>
+            <select id="sgCity" class="form-select">
+                <option>Karachi</option>
+                <option>Lahore</option>
+                <option>Islamabad</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-6">
+            <label for="sgDisabled" class="form-label">Disabled</label>
+            <input id="sgDisabled" type="text" class="form-control" value="Cannot be changed" disabled />
+        </div>
+        <div class="col-12">
+            <label for="sgNote" class="form-label">Note</label>
+            <textarea id="sgNote" class="form-control" rows="3" placeholder="Anything the rider should know"></textarea>
+            <div class="form-text">Optional.</div>
+        </div>
+    </div>
+</section>
+
+@* ---------------- Medicine cards ---------------- *@
+<section class="sg-section">
+    <h2>Medicine cards</h2>
+    <p class="page-lead">Both cards are the same size. The picture is always 4:3. With no picture, a grey box takes its place.</p>
+    <div class="row g-4" style="max-width: 720px;">
+        <div class="col-12 col-sm-6">
+            <article class="med-card">
+                <partial name="_MedicineImage" model='"/images/styleguide/sample-medicine.svg"' view-data='new ViewDataDictionary(ViewData) { { "Alt", "Panadol 500 mg tablets" } }' />
+                <div class="med-card__body">
+                    <h3 class="med-card__name">Panadol 500 mg</h3>
+                    <p class="med-card__meta">Pain relief &middot; Tablets, pack of 20</p>
+                    <div class="med-card__tags"></div>
+                    <div class="med-card__footer">
+                        <span class="med-card__price">Rs. 45</span>
+                        <button type="button" class="btn btn-primary btn-sm">Add to cart</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-sm-6">
+            <article class="med-card">
+                <partial name="_MedicineImage" model='""' />
+                <div class="med-card__body">
+                    <h3 class="med-card__name">Augmentin 625 mg</h3>
+                    <p class="med-card__meta">Antibiotic &middot; Tablets, pack of 14</p>
+                    <div class="med-card__tags"><partial name="_PrescriptionBadge" /></div>
+                    <div class="med-card__footer">
+                        <span class="med-card__price">Rs. 560</span>
+                        <button type="button" class="btn btn-primary btn-sm">Add to cart</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+@* ---------------- Badges ---------------- *@
+<section class="sg-section">
+    <h2>Badges</h2>
+    <p class="page-lead">The red badge appears only on prescription medicines. Status badges use <code>OrderStatus.BadgeClass</code>.</p>
+    <div class="sg-row mb-3">
+        <partial name="_PrescriptionBadge" />
+    </div>
+    <div class="sg-row">
+        @foreach (var status in OrderStatus.All)
+        {
+            <partial name="_StatusBadge" model="status" />
+        }
+    </div>
+</section>
+
+@* ---------------- Table ---------------- *@
+<section class="sg-section">
+    <h2>Table</h2>
+    <p class="page-lead">Left-aligned text, numbers on the right. On a phone the table scrolls inside its box.</p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Placed</th>
+                    <th>Status</th>
+                    <th class="num">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>#1042</td>
+                    <td>Ali Raza</td>
+                    <td>12 Nov 2026</td>
+                    <td><partial name="_StatusBadge" model="OrderStatus.PendingReview" /></td>
+                    <td class="num">Rs. 1,240</td>
+                </tr>
+                <tr>
+                    <td>#1041</td>
+                    <td>Sara Khan</td>
+                    <td>11 Nov 2026</td>
+                    <td><partial name="_StatusBadge" model="OrderStatus.Processing" /></td>
+                    <td class="num">Rs. 385</td>
+                </tr>
+                <tr>
+                    <td>#1040</td>
+                    <td>Zara Ahmed</td>
+                    <td>10 Nov 2026</td>
+                    <td><partial name="_StatusBadge" model="OrderStatus.OnTheWay" /></td>
+                    <td class="num">Rs. 2,015</td>
+                </tr>
+                <tr>
+                    <td>#1039</td>
+                    <td>Ali Raza</td>
+                    <td>9 Nov 2026</td>
+                    <td><partial name="_StatusBadge" model="OrderStatus.Delivered" /></td>
+                    <td class="num">Rs. 720</td>
+                </tr>
+                <tr>
+                    <td>#1038</td>
+                    <td>Sara Khan</td>
+                    <td>8 Nov 2026</td>
+                    <td><partial name="_StatusBadge" model="OrderStatus.Rejected" /></td>
+                    <td class="num">Rs. 1,860</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@* ---------------- Empty state ---------------- *@
+<section class="sg-section">
+    <h2>Empty state</h2>
+    <p class="page-lead">Every list says what is missing and what to do next.</p>
+    <div class="table-wrap">
+        <div class="empty-state">
+            <i class="bi bi-bag" aria-hidden="true"></i>
+            <h3>Your cart is empty</h3>
+            <p>Add a medicine from the catalog and it will show up here.</p>
+            <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Browse medicines</a>
+        </div>
+    </div>
+</section>
+
+@* ---------------- Toast ---------------- *@
+<section class="sg-section">
+    <h2>Toast</h2>
+    <p class="page-lead">Short feedback after an action. It disappears after four seconds.</p>
+    <div class="sg-row">
+        <button type="button" class="btn btn-outline-secondary toast-demo" data-type="success" data-message="Added to cart.">Success toast</button>
+        <button type="button" class="btn btn-outline-secondary toast-demo" data-type="danger" data-message="Could not save. Please try again.">Error toast</button>
+        <button type="button" class="btn btn-outline-secondary toast-demo" data-type="info" data-message="Your order is on the way.">Info toast</button>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Toast demo buttons
+        $(".toast-demo").on("click", function () {
+            showToast($(this).data("message"), $(this).data("type"));
+        });
+
+        // Loading state demo: show the spinner for 1.5 seconds
+        $("#loadingDemo").on("click", function () {
+            var $btn = $(this);
+            $btn.prop("disabled", true);
+            $btn.find(".spinner-border").removeClass("d-none");
+            $btn.find(".label").text("Saving...");
+            setTimeout(function () {
+                $btn.prop("disabled", false);
+                $btn.find(".spinner-border").addClass("d-none");
+                $btn.find(".label").text("Loading state (click)");
+            }, 1500);
+        });
+    </script>
+}

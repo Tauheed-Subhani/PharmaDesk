@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="pharmadesk-er" name="PharmaDesk data model">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Identity tables -->
+        <mxCell id="roles" value="&lt;b style=&quot;color:#0f766e&quot;&gt;AspNetRoles (Identity)&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;Name (Customer, Pharmacist, PharmacyStaff, Admin)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="380" y="40" width="260" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="userroles" value="&lt;b style=&quot;color:#0f766e&quot;&gt;AspNetUserRoles (Identity)&lt;/b&gt;&lt;hr&gt;PK, FK UserId&lt;br&gt;PK, FK RoleId" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="380" y="170" width="260" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="users" value="&lt;b style=&quot;color:#0f766e&quot;&gt;AspNetUsers (Identity)&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;Email&lt;br&gt;UserName&lt;br&gt;PasswordHash" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="380" y="300" width="260" height="114" as="geometry" />
+        </mxCell>
+
+        <!-- Tables linked to the user -->
+        <mxCell id="loginhistory" value="&lt;b style=&quot;color:#0f766e&quot;&gt;LoginHistory&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK UserId (null if unknown email)&lt;br&gt;Email&lt;br&gt;Time&lt;br&gt;Success&lt;br&gt;IpAddress&lt;br&gt;UserAgent" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="260" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="notification" value="&lt;b style=&quot;color:#0f766e&quot;&gt;Notification&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK UserId&lt;br&gt;Message&lt;br&gt;Link&lt;br&gt;IsRead&lt;br&gt;CreatedAt" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="260" height="154" as="geometry" />
+        </mxCell>
+        <mxCell id="otp" value="&lt;b style=&quot;color:#0f766e&quot;&gt;PasswordResetOtp&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK UserId&lt;br&gt;OtpHash (never the plain code)&lt;br&gt;ExpiresAt&lt;br&gt;Attempts&lt;br&gt;UsedAt" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="40" y="460" width="260" height="154" as="geometry" />
+        </mxCell>
+        <mxCell id="address" value="&lt;b style=&quot;color:#0f766e&quot;&gt;Address&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK UserId&lt;br&gt;FullName&lt;br&gt;Phone&lt;br&gt;Line1&lt;br&gt;Line2&lt;br&gt;City&lt;br&gt;Province&lt;br&gt;PostalCode" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="720" y="40" width="260" height="214" as="geometry" />
+        </mxCell>
+
+        <!-- Orders -->
+        <mxCell id="order" value="&lt;b style=&quot;color:#0f766e&quot;&gt;Order&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK UserId&lt;br&gt;Status&lt;br&gt;PaymentMethod (Cash on Delivery)&lt;br&gt;Total&lt;br&gt;Copy of address: FullName, Phone,&lt;br&gt;Line1, Line2, City, Province, PostalCode&lt;br&gt;PrescriptionFile (nullable)&lt;br&gt;CreatedAt&lt;br&gt;RowVersion (concurrency token)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="720" y="300" width="260" height="254" as="geometry" />
+        </mxCell>
+        <mxCell id="orderitem" value="&lt;b style=&quot;color:#0f766e&quot;&gt;OrderItem&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK OrderId&lt;br&gt;FK MedicineId&lt;br&gt;Quantity&lt;br&gt;UnitPrice (price at order time)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="300" width="260" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="review" value="&lt;b style=&quot;color:#0f766e&quot;&gt;PrescriptionReview&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK OrderId&lt;br&gt;FK PharmacistId (user)&lt;br&gt;Decision (Approved / Rejected)&lt;br&gt;ReasonCategory&lt;br&gt;ReasonNote&lt;br&gt;DecidedAt" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="720" y="680" width="260" height="174" as="geometry" />
+        </mxCell>
+
+        <!-- Catalog -->
+        <mxCell id="medicine" value="&lt;b style=&quot;color:#0f766e&quot;&gt;Medicine&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK CategoryId&lt;br&gt;Name&lt;br&gt;Strength&lt;br&gt;Price&lt;br&gt;Stock&lt;br&gt;RequiresPrescription&lt;br&gt;ImagePath (nullable)&lt;br&gt;IsActive" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="520" width="260" height="214" as="geometry" />
+        </mxCell>
+        <mxCell id="category" value="&lt;b style=&quot;color:#0f766e&quot;&gt;Category&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;Name" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="520" width="200" height="74" as="geometry" />
+        </mxCell>
+
+        <!-- Note about the cart -->
+        <mxCell id="cartnote" value="The cart is NOT a table. It lives in Session as a list of {MedicineId, Quantity}." style="shape=note;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#e3f1ef;strokeColor=#0f766e;" vertex="1" parent="1">
+          <mxGeometry x="40" y="680" width="260" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Relationships: many side to one side -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="userroles" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="userroles" target="roles"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="address" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="order" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="orderitem" target="order"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="orderitem" target="medicine"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="medicine" target="category"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="review" target="order"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="review" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERzeroToOne;strokeColor=#0f766e;" edge="1" parent="1" source="loginhistory" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="notification" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="otp" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

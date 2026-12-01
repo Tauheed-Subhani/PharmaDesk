@@ -1,0 +1,3 @@
+@* Order status badge. Model = the status text, for example OrderStatus.Processing *@
+@model string
+<span class="@OrderStatus.BadgeClass(Model)">@Model</span>
