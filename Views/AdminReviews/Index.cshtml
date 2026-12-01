@@ -1,0 +1,121 @@
+@model AdminReviewsViewModel
+@{
+    ViewData["Title"] = "Prescription decisions";
+    ViewData["AdminTab"] = "reviews";
+}
+
+<partial name="_AdminNav" />
+
+<h1 class="page-title">Prescription decisions</h1>
+<p class="page-lead">Every decision a pharmacist made, with the reason and how long the customer waited.</p>
+
+<form method="get" class="filter-bar" role="search">
+    <div>
+        <label for="decision" class="form-label">Decision</label>
+        <select id="decision" name="decision" class="form-select">
+            <option value="">All decisions</option>
+            <option value="@ReviewDecision.Approved" selected="@(Model.Decision == ReviewDecision.Approved)">Approved</option>
+            <option value="@ReviewDecision.Rejected" selected="@(Model.Decision == ReviewDecision.Rejected)">Rejected</option>
+        </select>
+    </div>
+    <div>
+        <label for="reason" class="form-label">Reason</label>
+        <select id="reason" name="reason" class="form-select">
+            <option value="">All reasons</option>
+            @foreach (var reason in RejectionReasons.All)
+            {
+                <option value="@reason" selected="@(Model.Reason == reason)">@reason</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="from" class="form-label">From</label>
+        <input id="from" name="from" type="date" class="form-control" value="@Model.From?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div>
+        <label for="to" class="form-label">To</label>
+        <input id="to" name="to" type="date" class="form-control" value="@Model.To?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="filter-bar__buttons">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+<h2>Rejections by reason</h2>
+<div class="table-wrap mt-3 mb-5" style="max-width: 640px;">
+    <table class="data-table" id="reasonCounts">
+        <thead>
+            <tr>
+                <th>Reason</th>
+                <th class="num">Times used</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ReasonCounts)
+            {
+                <tr>
+                    <td>@item.Key</td>
+                    <td class="num" data-reason="@item.Key">@item.Value</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2>Decisions</h2>
+<p class="small-text muted mb-2" aria-live="polite">@Model.Rows.Count @(Model.Rows.Count == 1 ? "decision" : "decisions")</p>
+
+@if (!Model.Rows.Any())
+{
+    <div class="table-wrap">
+        <div class="empty-state">
+            <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
+            <h3>No decisions found</h3>
+            <p>Decisions appear here as soon as a pharmacist approves or rejects a prescription.</p>
+            <a class="btn btn-outline-secondary" asp-action="Index">Clear filters</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table" id="decisionsTable">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Decision</th>
+                    <th>Reason</th>
+                    <th>Pharmacist</th>
+                    <th>Order placed</th>
+                    <th>Decided</th>
+                    <th>Turnaround</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="AdminOrders" asp-action="Details" asp-route-id="@row.Order.Id"><strong>#@row.Order.Id</strong></a>
+                        </td>
+                        <td>
+                            <span class="status-badge @(row.Review.Decision == ReviewDecision.Approved ? "status-delivered" : "status-rejected")">@row.Review.Decision</span>
+                        </td>
+                        <td>
+                            @row.Review.ReasonCategory
+                            @if (!string.IsNullOrEmpty(row.Review.ReasonNote))
+                            {
+                                <div class="muted small-text">@row.Review.ReasonNote</div>
+                            }
+                        </td>
+                        <td>@row.PharmacistEmail</td>
+                        <td>@row.Order.CreatedAt.ToLocalTime().ToString("d MMM, h:mm:ss tt")</td>
+                        <td>@row.Review.DecidedAt.ToLocalTime().ToString("d MMM, h:mm:ss tt")</td>
+                        <td data-turnaround-seconds="@((int)row.Turnaround.TotalSeconds)">@TimeFormat.Duration(row.Turnaround)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

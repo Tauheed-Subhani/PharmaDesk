@@ -1,0 +1,16 @@
+@* The tab bar at the top of every admin page. Each admin page sets ViewData["AdminTab"]. *@
+@{
+    var current = ViewData["AdminTab"] as string ?? "";
+
+    string Active(string tab) => current == tab ? "admin-tabs__link admin-tabs__link--active" : "admin-tabs__link";
+    string AriaCurrent(string tab) => current == tab ? "page" : "false";
+}
+
+<nav class="admin-tabs" aria-label="Admin sections">
+    <a class="@Active("dashboard")" aria-current="@AriaCurrent("dashboard")" asp-controller="Admin" asp-action="Index">Dashboard</a>
+    <a class="@Active("orders")" aria-current="@AriaCurrent("orders")" asp-controller="AdminOrders" asp-action="Index">Orders</a>
+    <a class="@Active("reviews")" aria-current="@AriaCurrent("reviews")" asp-controller="AdminReviews" asp-action="Index">Prescription decisions</a>
+    <a class="@Active("logins")" aria-current="@AriaCurrent("logins")" asp-controller="AdminLoginHistory" asp-action="Index">Login history</a>
+    <a class="@Active("users")" aria-current="@AriaCurrent("users")" asp-controller="AdminUsers" asp-action="Index">Users</a>
+    <a class="@Active("medicines")" aria-current="@AriaCurrent("medicines")" asp-controller="AdminMedicines" asp-action="Index">Medicines</a>
+</nav>

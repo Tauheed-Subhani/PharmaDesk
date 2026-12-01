@@ -1,0 +1,114 @@
+@model AdminOrderDetailsViewModel
+@{
+    var order = Model.Order;
+    ViewData["Title"] = "Order #" + order.Id;
+    ViewData["AdminTab"] = "orders";
+}
+
+<partial name="_AdminNav" />
+
+<p class="mb-4">
+    <a asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> All orders</a>
+</p>
+
+<h1 class="page-title">Order #@order.Id</h1>
+<p class="page-lead">
+    <partial name="_StatusBadge" model="order.Status" />
+    &nbsp;Placed @order.CreatedAt.ToLocalTime().ToString("d MMM yyyy, h:mm tt") &middot; @order.PaymentMethod
+</p>
+
+<div class="notice mb-4" role="note" style="max-width: 640px;">
+    <i class="bi bi-eye" aria-hidden="true"></i>
+    <span>You are viewing this order. The admin cannot approve, reject or change an order.</span>
+</div>
+
+<div class="row g-5">
+    <div class="col-12 col-lg-5">
+        <h2>Progress</h2>
+        <div class="mt-3">
+            <partial name="~/Views/Orders/_OrderTimeline.cshtml" model="order" />
+        </div>
+
+        <h2 class="mt-5">Customer</h2>
+        <div class="address-card mt-3">
+            <strong>@order.ShipFullName</strong>
+            <div class="muted">@Model.CustomerEmail</div>
+            <div class="mt-2">@order.ShipLine1</div>
+            @if (!string.IsNullOrWhiteSpace(order.ShipLine2))
+            {
+                <div>@order.ShipLine2</div>
+            }
+            <div>@order.ShipCity, @order.ShipProvince @order.ShipPostalCode</div>
+            <div class="muted">Phone: @order.ShipPhone</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <h2>Items</h2>
+        <div class="table-wrap mt-3">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th class="num">Quantity</th>
+                        <th class="num">Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in order.Items)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.Medicine?.Name</strong> <span class="muted">@item.Medicine?.Strength</span>
+                                @if (item.Medicine?.RequiresPrescription == true)
+                                {
+                                    <div class="mt-1"><partial name="_PrescriptionBadge" /></div>
+                                }
+                            </td>
+                            <td class="num">@item.Quantity</td>
+                            <td class="num">@MoneyFormat.Rs(item.UnitPrice * item.Quantity)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="mt-3"><strong>Total: @MoneyFormat.Rs(order.Total)</strong></p>
+
+        <h2 class="mt-5">Pharmacist decision</h2>
+        @if (order.PrescriptionFile == null)
+        {
+            <p class="muted mt-3">This order has no prescription, so no review was needed.</p>
+        }
+        else if (Model.Review == null)
+        {
+            <p class="muted mt-3">A prescription is attached. The pharmacist has not decided yet.</p>
+        }
+        else
+        {
+            <dl class="detail-list mt-3">
+                <dt>Decision</dt>
+                <dd>@Model.Review.Decision</dd>
+                <dt>Pharmacist</dt>
+                <dd>@Model.PharmacistEmail</dd>
+                <dt>Decided</dt>
+                <dd>@Model.Review.DecidedAt.ToLocalTime().ToString("d MMM yyyy, h:mm:ss tt")</dd>
+                <dt>Turnaround</dt>
+                <dd>@TimeFormat.Duration(Model.Review.DecidedAt - order.CreatedAt)</dd>
+                @if (!string.IsNullOrEmpty(Model.Review.ReasonCategory))
+                {
+                    <dt>Reason</dt>
+                    <dd>@Model.Review.ReasonCategory</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Review.ReasonNote))
+                {
+                    <dt>Note</dt>
+                    <dd>@Model.Review.ReasonNote</dd>
+                }
+            </dl>
+        }
+        @if (order.PrescriptionFile != null)
+        {
+            <p class="small-text muted">The prescription file is private. Only the pharmacist and the customer can open it.</p>
+        }
+    </div>
+</div>

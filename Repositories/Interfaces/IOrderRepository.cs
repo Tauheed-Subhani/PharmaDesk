@@ -17,4 +17,7 @@ public interface IOrderRepository : IRepository<Order>
     Task<List<Order>> GetForCustomerAsync(string userId);
 
     Task<int> CountByStatusAsync(string status);
+
+    // For the admin: orders filtered by status and by a date range (UTC), newest first (read-only)
+    Task<List<Order>> SearchAsync(string? status, DateTime? fromUtc, DateTime? toUtcExclusive);
 }

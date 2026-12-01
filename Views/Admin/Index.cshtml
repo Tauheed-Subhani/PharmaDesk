@@ -1,24 +1,97 @@
+@model AdminDashboardViewModel
 @inject IWebHostEnvironment Env
 @{
     ViewData["Title"] = "Admin";
+    ViewData["AdminTab"] = "dashboard";
 }
 
-<h1 class="page-title">Admin</h1>
-<p class="page-lead">Medicines, accounts and order monitoring will be managed from here.</p>
+<partial name="_AdminNav" />
 
-<div class="mb-5">
-    <a class="btn btn-primary" asp-controller="AdminMedicines" asp-action="Index">
-        <i class="bi bi-capsule" aria-hidden="true"></i>Manage medicines
+<h1 class="page-title">Admin dashboard</h1>
+<p class="page-lead">A view of everything in the pharmacy. You can watch orders and decisions here, but only the pharmacist and the pharmacy staff can change them.</p>
+
+<h2>Orders</h2>
+<div class="stat-row">
+    <a class="stat stat--link" asp-controller="AdminOrders" asp-action="Index">
+        <div class="stat__number" data-stat="orders-total">@Model.TotalOrders</div>
+        <div class="stat__label">All orders</div>
+    </a>
+    <a class="stat stat--link" asp-controller="AdminOrders" asp-action="Index" asp-route-status="@OrderStatus.PendingReview">
+        <div class="stat__number" data-stat="orders-pending">@Model.PendingReview</div>
+        <div class="stat__label">Pending Review</div>
+    </a>
+    <a class="stat stat--link" asp-controller="AdminOrders" asp-action="Index" asp-route-status="@OrderStatus.Processing">
+        <div class="stat__number" data-stat="orders-processing">@Model.Processing</div>
+        <div class="stat__label">Processing</div>
+    </a>
+    <a class="stat stat--link" asp-controller="AdminOrders" asp-action="Index" asp-route-status="@OrderStatus.OnTheWay">
+        <div class="stat__number" data-stat="orders-ontheway">@Model.OnTheWay</div>
+        <div class="stat__label">On the Way</div>
+    </a>
+    <a class="stat stat--link" asp-controller="AdminOrders" asp-action="Index" asp-route-status="@OrderStatus.Delivered">
+        <div class="stat__number" data-stat="orders-delivered">@Model.Delivered</div>
+        <div class="stat__label">Delivered</div>
+    </a>
+    <a class="stat stat--link" asp-controller="AdminOrders" asp-action="Index" asp-route-status="@OrderStatus.Rejected">
+        <div class="stat__number" data-stat="orders-rejected">@Model.Rejected</div>
+        <div class="stat__label">Rejected</div>
     </a>
 </div>
 
-<h2>Overview</h2>
-<div class="table-wrap mt-3">
-    <div class="empty-state">
-        <i class="bi bi-speedometer2" aria-hidden="true"></i>
-        <h3>Nothing to show yet</h3>
-        <p>Counts and recent activity appear here once orders start coming in.</p>
+<h2>Catalog</h2>
+<div class="stat-row">
+    <a class="stat stat--link" asp-controller="AdminMedicines" asp-action="Index">
+        <div class="stat__number" data-stat="medicines-active">@Model.ActiveMedicines</div>
+        <div class="stat__label">Medicines on sale</div>
+    </a>
+    <div class="stat">
+        <div class="stat__number" data-stat="medicines-outofstock">@Model.OutOfStock</div>
+        <div class="stat__label">Out of stock</div>
     </div>
+</div>
+
+<h2>People</h2>
+<div class="stat-row">
+    <div class="stat">
+        <div class="stat__number" data-stat="users-customers">@Model.Customers</div>
+        <div class="stat__label">Customers</div>
+    </div>
+    <div class="stat">
+        <div class="stat__number" data-stat="users-pharmacists">@Model.Pharmacists</div>
+        <div class="stat__label">Pharmacists</div>
+    </div>
+    <div class="stat">
+        <div class="stat__number" data-stat="users-staff">@Model.Staff</div>
+        <div class="stat__label">Pharmacy staff</div>
+    </div>
+    <div class="stat">
+        <div class="stat__number" data-stat="users-admins">@Model.Admins</div>
+        <div class="stat__label">Admins</div>
+    </div>
+</div>
+
+<h2>Pharmacist decisions</h2>
+<div class="stat-row">
+    <a class="stat stat--link" asp-controller="AdminReviews" asp-action="Index" asp-route-decision="@ReviewDecision.Approved">
+        <div class="stat__number" data-stat="reviews-approved">@Model.Approved</div>
+        <div class="stat__label">Approved</div>
+    </a>
+    <a class="stat stat--link" asp-controller="AdminReviews" asp-action="Index" asp-route-decision="@ReviewDecision.Rejected">
+        <div class="stat__number" data-stat="reviews-rejected">@Model.RejectedDecisions</div>
+        <div class="stat__label">Rejected</div>
+    </a>
+</div>
+
+<h2>Logins</h2>
+<div class="stat-row">
+    <a class="stat stat--link" asp-controller="AdminLoginHistory" asp-action="Index">
+        <div class="stat__number" data-stat="logins-total">@Model.LoginAttempts</div>
+        <div class="stat__label">Login attempts</div>
+    </a>
+    <a class="stat stat--link" asp-controller="AdminLoginHistory" asp-action="Index" asp-route-result="failed">
+        <div class="stat__number" data-stat="logins-failed">@Model.FailedLogins</div>
+        <div class="stat__label">Failed</div>
+    </a>
 </div>
 
 @if (Env.IsDevelopment())

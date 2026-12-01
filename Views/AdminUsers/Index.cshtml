@@ -1,0 +1,48 @@
+@model List<AdminUserRow>
+@{
+    ViewData["Title"] = "Users";
+    ViewData["AdminTab"] = "users";
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="page-title mb-1">Users</h1>
+        <p class="page-lead mb-0">Customers register themselves. Create the accounts for pharmacists and pharmacy staff here.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-person-plus" aria-hidden="true"></i>Add pharmacy account</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="table-wrap">
+        <div class="empty-state">
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <h3>No users yet</h3>
+            <p>Accounts will show here once people register.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table" id="usersTable">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.Email</td>
+                        <td>@string.Join(", ", user.Roles)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
