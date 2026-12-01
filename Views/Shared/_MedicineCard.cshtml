@@ -16,16 +16,21 @@
             {
                 <partial name="_PrescriptionBadge" />
             }
+            @if (Model.Stock <= 0)
+            {
+                <span class="badge-stock">Out of stock</span>
+            }
         </div>
         <div class="med-card__footer">
             <span class="med-card__price">@MoneyFormat.Rs(Model.Price)</span>
             @if (Model.Stock <= 0)
             {
-                <span class="badge-stock">Out of stock</span>
+                @* Out of stock: the button is there but cannot be used *@
+                <button type="button" class="btn btn-primary btn-sm" disabled>Add to cart</button>
             }
             else
             {
-                <a class="btn btn-outline-secondary btn-sm" asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id">View details</a>
+                <button type="button" class="btn btn-primary btn-sm js-add-to-cart" data-id="@Model.Id">Add to cart</button>
             }
         </div>
     </div>

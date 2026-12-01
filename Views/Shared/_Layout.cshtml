@@ -23,11 +23,11 @@
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     <i class="bi bi-capsule" aria-hidden="true"></i>PharmaDesk
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                <button class="navbar-toggler order-2 order-md-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="collapse navbar-collapse" id="mainNav">
+                <div class="collapse navbar-collapse order-3 order-md-0" id="mainNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
@@ -36,6 +36,8 @@
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
+                @* The cart link stays visible on phones (next to the menu button) *@
+                <vc:cart-summary />
             </div>
         </nav>
     </header>
@@ -58,12 +60,16 @@
         </div>
     </footer>
 
+    @* Holds the anti-forgery token that jQuery sends with every AJAX POST *@
+    <form id="antiForgeryForm" class="d-none">@Html.AntiForgeryToken()</form>
+
     @* Toast messages appear here (see toast.js) *@
     <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/toast.js" asp-append-version="true"></script>
+    <script src="~/js/cart.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     @* Messages saved by a controller (TempData) show as toasts on the next page *@

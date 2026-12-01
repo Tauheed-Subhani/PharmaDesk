@@ -29,10 +29,19 @@
         @if (Model.Stock <= 0)
         {
             <p><span class="badge-stock">Out of stock</span></p>
+            <button type="button" class="btn btn-primary mb-3" disabled>Add to cart</button>
         }
         else
         {
             <p class="muted">In stock. @(Model.Stock <= 10 ? "Only " + Model.Stock + " left." : "")</p>
+
+            <div class="d-flex flex-wrap align-items-end gap-3 mb-4">
+                <div>
+                    <label for="detailsQty" class="form-label">Quantity</label>
+                    <input id="detailsQty" type="number" class="form-control qty-input" min="1" max="@Model.Stock" step="1" value="1" />
+                </div>
+                <button type="button" class="btn btn-primary js-add-to-cart" data-id="@Model.Id" data-qty-input="#detailsQty">Add to cart</button>
+            </div>
         }
 
         @if (Model.RequiresPrescription)
