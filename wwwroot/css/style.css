@@ -492,7 +492,7 @@ h3 { font-size: 16px; }
 .details-price { font-size: 28px; font-weight: 700; margin-bottom: var(--s2); }
 
 /* ---------- Cart ---------- */
-.cart-link { position: relative; gap: var(--s1); }
+.cart-link { position: relative; gap: var(--s1); min-width: 44px; justify-content: center; }
 .cart-count {
   min-width: 20px;
   height: 20px;
@@ -604,6 +604,16 @@ h3 { font-size: 16px; }
 }
 .summary-line .num { white-space: nowrap; font-weight: 600; }
 
+/* ---------- Error and "not found" pages ---------- */
+.status-page { max-width: 560px; padding: var(--s6) 0; }
+.status-page__code {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 1;
+  color: var(--brand);
+  margin-bottom: var(--s3);
+}
+
 /* ---------- Notification bell ---------- */
 .notif-bell { position: relative; }
 .notif-bell__button { display: flex; align-items: center; gap: var(--s1); min-width: 44px; justify-content: center; }
@@ -665,8 +675,10 @@ h3 { font-size: 16px; }
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   min-height: 44px;
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
 }
 .admin-tabs__link:hover { color: var(--brand); }
 .admin-tabs__link--active { color: var(--brand-dark); border-bottom-color: var(--brand); }

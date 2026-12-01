@@ -78,6 +78,9 @@ else
     app.UseHsts();
 }
 
+// A friendly page for "not found" and other error codes (the code itself is kept, for example 404)
+app.UseStatusCodePagesWithReExecute("/Home/StatusCode/{0}");
+
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseSession();

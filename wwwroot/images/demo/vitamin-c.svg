@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Vitamin C pack (demo picture)">
+  <rect width="800" height="600" fill="#fdf5e6"/>
+  <ellipse cx="400" cy="506" rx="190" ry="16" fill="#000" opacity="0.06"/>
+  <rect x="250" y="110" width="300" height="380" rx="16" fill="#ffffff" stroke="#d3dcd9" stroke-width="2"/>
+  <rect x="250" y="110" width="300" height="104" rx="16" fill="#d97706"/>
+  <rect x="250" y="188" width="300" height="26" fill="#d97706"/>
+  <text x="400" y="176" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="42" font-weight="700" fill="#ffffff">Vitamin C</text>
+  <text x="400" y="266" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="28" font-weight="600" fill="#1c2b2a">500 mg</text>
+  <rect x="320" y="296" width="160" height="12" rx="6" fill="#c8d3d0"/>
+  <rect x="340" y="322" width="120" height="12" rx="6" fill="#dbe3e1"/>
+  <g transform="translate(400 420) rotate(-30)">
+    <rect x="-62" y="-22" width="124" height="44" rx="22" fill="#ffffff" stroke="#d97706" stroke-width="3"/>
+    <path d="M0 -22 H40 a22 22 0 0 1 0 44 H0 Z" fill="#d97706"/>
+  </g>
+</svg>

@@ -424,8 +424,13 @@ public class OrderService : IOrderService
             }
             else
             {
+                // For "Other" the pharmacist's own words are more useful than the word "Other"
+                var why = review.ReasonCategory == RejectionReasons.Other && !string.IsNullOrWhiteSpace(review.ReasonNote)
+                    ? review.ReasonNote
+                    : review.ReasonCategory;
+
                 await _notificationService.NotifyUserAsync(order.UserId,
-                    "Your prescription for order #" + order.Id + " was rejected: " + review.ReasonCategory + ".",
+                    "Your prescription for order #" + order.Id + " was rejected: " + why,
                     "/Orders/Details/" + order.Id);
             }
 

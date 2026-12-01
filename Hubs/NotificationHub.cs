@@ -14,10 +14,11 @@ public class NotificationHub : Hub
     public override async Task OnConnectedAsync()
     {
         // The groups come from the login cookie, never from anything the browser says
-        var userId = Context.User!.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        var user = Context.User!;
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
         await Groups.AddToGroupAsync(Context.ConnectionId, NotificationGroups.ForUser(userId));
 
-        foreach (var role in AppRoles.All.Where(Context.User.IsInRole))
+        foreach (var role in AppRoles.All.Where(user.IsInRole))
         {
             await Groups.AddToGroupAsync(Context.ConnectionId, NotificationGroups.ForRole(role));
         }

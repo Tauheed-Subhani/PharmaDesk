@@ -25,6 +25,16 @@ namespace PharmaDesk.Controllers
             return View();
         }
 
+        // Crashes on purpose, to check the friendly "Something went wrong" page.
+        // It never runs in Production. (In Development you see the developer error page instead;
+        // to see the real page run the app with ASPNETCORE_ENVIRONMENT=Staging.)
+        [HttpGet]
+        public IActionResult Crash()
+        {
+            if (_env.IsProduction()) return NotFound();
+            throw new InvalidOperationException("This crash is a test (Dev/Crash).");
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> TestEmail(string toAddress)
