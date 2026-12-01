@@ -18,6 +18,8 @@ public class OrderService : IOrderService
     private readonly IRepository<PrescriptionReview> _reviews;
     private readonly IFileStorage _fileStorage;
     private readonly IEmailService _emailService;
+    private readonly INotificationService _notificationService;
+    private readonly ICatalogBroadcaster _catalogBroadcaster;
     private readonly UserManager<IdentityUser> _users;
     private readonly ILogger<OrderService> _logger;
 
@@ -28,6 +30,8 @@ public class OrderService : IOrderService
         IRepository<PrescriptionReview> reviews,
         IFileStorage fileStorage,
         IEmailService emailService,
+        INotificationService notificationService,
+        ICatalogBroadcaster catalogBroadcaster,
         UserManager<IdentityUser> users,
         ILogger<OrderService> logger)
     {
@@ -37,6 +41,8 @@ public class OrderService : IOrderService
         _reviews = reviews;
         _fileStorage = fileStorage;
         _emailService = emailService;
+        _notificationService = notificationService;
+        _catalogBroadcaster = catalogBroadcaster;
         _users = users;
         _logger = logger;
     }
@@ -135,6 +141,9 @@ public class OrderService : IOrderService
         // 7. The order is placed: empty the cart
         _cartService.Clear();
 
+        // 8. Tell the people who must act on it
+        await NotifyOrderPlacedAsync(order, needsPrescription);
+
         return PlaceOrderResult.Ok(order.Id);
     }
 
@@ -216,6 +225,14 @@ public class OrderService : IOrderService
         if (result.Success)
         {
             await SendOnTheWayEmailAsync(order);
+            await NotifyStatusAsync(order, "Your order #" + order.Id + " is on the way.");
+
+            // The stock changed, so people looking at the catalog should see the new numbers
+            foreach (var item in order.Items)
+            {
+                await _catalogBroadcaster.MedicineChangedAsync(
+                    item.MedicineId, "updated", item.Medicine?.Price, item.Medicine?.Stock);
+            }
         }
 
         return result;
@@ -230,7 +247,14 @@ public class OrderService : IOrderService
         if (order.Status != OrderStatus.OnTheWay)
             return ServiceResult.Fail("This order is " + order.Status + ". Only an order that is On the Way can be marked as delivered.");
 
-        return await ChangeStatusAsync(order, OrderStatus.Delivered);
+        var result = await ChangeStatusAsync(order, OrderStatus.Delivered);
+
+        if (result.Success)
+        {
+            await NotifyStatusAsync(order, "Your order #" + order.Id + " was delivered. Thank you!");
+        }
+
+        return result;
     }
 
     // ==================== Pharmacist ====================
@@ -311,6 +335,12 @@ public class OrderService : IOrderService
             await SendRejectedEmailAsync(order, review);
         }
 
+        // In-app notifications for every decision
+        if (result.Success)
+        {
+            await NotifyReviewedAsync(order, approve, review);
+        }
+
         return result;
     }
 
@@ -340,6 +370,86 @@ public class OrderService : IOrderService
         };
 
         return new PrescriptionDownload { Access = PrescriptionAccess.Allowed, FullPath = path, ContentType = contentType };
+    }
+
+    // ==================== In-app notifications (for every change) ====================
+    // Each one is saved first and then pushed live (see NotificationService).
+    // A problem here is logged and never breaks the order action that caused it.
+
+    // A new order: the pharmacists must review it, or the staff must send it out
+    private async Task NotifyOrderPlacedAsync(Order order, bool needsPrescription)
+    {
+        try
+        {
+            if (needsPrescription)
+            {
+                await _notificationService.NotifyRoleAsync(AppRoles.Pharmacist,
+                    "New prescription order #" + order.Id + " is waiting for your review.",
+                    "/Pharmacist/Review/" + order.Id);
+                await _notificationService.NotifyQueueChangedAsync(AppRoles.Pharmacist);
+            }
+            else
+            {
+                await _notificationService.NotifyRoleAsync(AppRoles.PharmacyStaff,
+                    "New order #" + order.Id + " is ready to send out.",
+                    "/Staff/Details/" + order.Id);
+                await _notificationService.NotifyQueueChangedAsync(AppRoles.PharmacyStaff);
+            }
+
+            await _notificationService.NotifyUserAsync(order.UserId,
+                "Your order #" + order.Id + " was placed. Status: " + order.Status + ".",
+                "/Orders/Details/" + order.Id);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not send the new-order notifications for order {OrderId}", order.Id);
+        }
+    }
+
+    // The pharmacist decided: tell the customer (and the staff if the order goes on)
+    private async Task NotifyReviewedAsync(Order order, bool approve, PrescriptionReview review)
+    {
+        try
+        {
+            if (approve)
+            {
+                await _notificationService.NotifyRoleAsync(AppRoles.PharmacyStaff,
+                    "Order #" + order.Id + " was approved and is ready to send out.",
+                    "/Staff/Details/" + order.Id);
+                await _notificationService.NotifyQueueChangedAsync(AppRoles.PharmacyStaff);
+
+                await _notificationService.NotifyUserAsync(order.UserId,
+                    "Your prescription for order #" + order.Id + " was approved. We are preparing your order.",
+                    "/Orders/Details/" + order.Id);
+            }
+            else
+            {
+                await _notificationService.NotifyUserAsync(order.UserId,
+                    "Your prescription for order #" + order.Id + " was rejected: " + review.ReasonCategory + ".",
+                    "/Orders/Details/" + order.Id);
+            }
+
+            // One less order waiting for the pharmacists
+            await _notificationService.NotifyQueueChangedAsync(AppRoles.Pharmacist);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not send the review notifications for order {OrderId}", order.Id);
+        }
+    }
+
+    // The staff moved the order along: tell the customer, and refresh the staff queues
+    private async Task NotifyStatusAsync(Order order, string message)
+    {
+        try
+        {
+            await _notificationService.NotifyUserAsync(order.UserId, message, "/Orders/Details/" + order.Id);
+            await _notificationService.NotifyQueueChangedAsync(AppRoles.PharmacyStaff);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not send the status notification for order {OrderId}", order.Id);
+        }
     }
 
     // ==================== Emails (only Rejected and On the Way) ====================

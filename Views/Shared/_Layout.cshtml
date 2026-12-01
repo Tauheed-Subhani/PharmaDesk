@@ -38,6 +38,8 @@
                 </div>
                 @* The cart link stays visible on phones (next to the menu button) *@
                 <vc:cart-summary />
+                @* The bell is only for logged-in users (it shows nothing for a guest) *@
+                <vc:notification-bell />
             </div>
         </nav>
     </header>
@@ -70,6 +72,9 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/toast.js" asp-append-version="true"></script>
     <script src="~/js/cart.js" asp-append-version="true"></script>
+    @* SignalR client for the live messages (version fixed, loaded from a CDN like the icons) *@
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="~/js/notifications.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     @* Messages saved by a controller (TempData) show as toasts on the next page *@

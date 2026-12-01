@@ -10,15 +10,18 @@ public class MedicineService : IMedicineService
     private readonly IMedicineRepository _medicines;
     private readonly IRepository<Category> _categories;
     private readonly IFileStorage _fileStorage;
+    private readonly ICatalogBroadcaster _catalogBroadcaster;
 
     public MedicineService(
         IMedicineRepository medicines,
         IRepository<Category> categories,
-        IFileStorage fileStorage)
+        IFileStorage fileStorage,
+        ICatalogBroadcaster catalogBroadcaster)
     {
         _medicines = medicines;
         _categories = categories;
         _fileStorage = fileStorage;
+        _catalogBroadcaster = catalogBroadcaster;
     }
 
     // ---------- Public catalog ----------
@@ -100,6 +103,9 @@ public class MedicineService : IMedicineService
             throw;
         }
 
+        // Tell everyone looking at the catalog (guests too)
+        await _catalogBroadcaster.MedicineChangedAsync(medicine.Id, "added", medicine.Price, medicine.Stock);
+
         return ServiceResult.Ok();
     }
 
@@ -144,6 +150,8 @@ public class MedicineService : IMedicineService
             _fileStorage.DeleteImage(oldImage);
         }
 
+        await _catalogBroadcaster.MedicineChangedAsync(medicine.Id, "updated", medicine.Price, medicine.Stock);
+
         return ServiceResult.Ok();
     }
 
@@ -161,6 +169,8 @@ public class MedicineService : IMedicineService
         await _medicines.SaveAsync();
 
         _fileStorage.DeleteImage(oldImage);
+
+        await _catalogBroadcaster.MedicineChangedAsync(medicine.Id, "removed");
         return true;
     }
 

@@ -1,0 +1,20 @@
+@* The bell. Model = unread count + latest 5. notifications.js keeps it up to date live. *@
+@model NotificationBellViewModel
+
+<div class="dropdown notif-bell order-1 order-md-0" id="notificationBell">
+    <button class="nav-link btn btn-link notif-bell__button" type="button" data-bs-toggle="dropdown" data-bs-display="static"
+            aria-expanded="false" aria-label="Notifications">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        <span class="cart-count @(Model.UnreadCount == 0 ? "d-none" : "")" id="bellCount">@Model.UnreadCount</span>
+    </button>
+
+    <div class="dropdown-menu dropdown-menu-end notif-menu">
+        <div class="notif-menu__head">
+            <strong>Notifications</strong>
+            <button type="button" class="btn btn-link btn-sm" id="markAllRead">Mark all as read</button>
+        </div>
+        <ul class="notif-list" id="notifList">
+            <partial name="_NotificationItems" model="Model.Latest" />
+        </ul>
+    </div>
+</div>
