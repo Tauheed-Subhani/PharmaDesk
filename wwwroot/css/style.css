@@ -440,6 +440,31 @@ h3 { font-size: 16px; }
 .steps strong { display: block; }
 .steps span { color: var(--muted); }
 
+/* ---------- Login, register and other account pages ---------- */
+.auth-panel {
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--s6);
+}
+.auth-panel .page-title { font-size: 28px; }
+.auth-links { margin: var(--s5) 0 0; font-size: 14px; color: var(--muted); }
+
+/* Message box for errors that belong to the whole form */
+.alert-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  padding: var(--s3) var(--s4);
+  margin-bottom: var(--s4);
+  font-size: 14px;
+}
+.alert-error:empty,
+.alert-error.validation-summary-valid { display: none; }
+.alert-error ul { margin: 0; padding-left: var(--s4); }
+
 /* ---------- Style guide page ---------- */
 .sg-section { border-top: 1px solid var(--border); padding-top: var(--s5); margin-top: var(--s7); }
 .sg-section > h2 { margin-bottom: var(--s1); }

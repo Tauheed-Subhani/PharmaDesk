@@ -1,0 +1,25 @@
+@inject IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "Admin";
+}
+
+<h1 class="page-title">Admin</h1>
+<p class="page-lead">Medicines, accounts and order monitoring will be managed from here.</p>
+
+<h2>Overview</h2>
+<div class="table-wrap mt-3">
+    <div class="empty-state">
+        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+        <h3>Nothing to show yet</h3>
+        <p>Counts and recent activity appear here once orders start coming in.</p>
+    </div>
+</div>
+
+@if (Env.IsDevelopment())
+{
+    <h2 class="mt-5">Development tools</h2>
+    <p class="muted">Only visible while developing.</p>
+    <a class="btn btn-outline-secondary" asp-controller="Dev" asp-action="TestEmail">
+        <i class="bi bi-envelope" aria-hidden="true"></i>Send a test email
+    </a>
+}

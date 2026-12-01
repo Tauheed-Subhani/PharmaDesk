@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PharmaDesk.Models;
 
 namespace PharmaDesk.Data
 {
@@ -9,5 +10,7 @@ namespace PharmaDesk.Data
             : base(options)
         {
         }
+
+        public DbSet<LoginHistory> LoginHistories => Set<LoginHistory>();
     }
 }
