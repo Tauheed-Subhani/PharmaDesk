@@ -1,0 +1,13 @@
+@model AddressFormViewModel
+@{
+    ViewData["Title"] = "Add address";
+}
+
+<h1 class="page-title">Add address</h1>
+<p class="page-lead">Where should we deliver your order? A phone number is needed so the pharmacy can reach you.</p>
+
+<partial name="_AddressForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

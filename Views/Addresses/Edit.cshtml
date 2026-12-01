@@ -1,0 +1,13 @@
+@model AddressFormViewModel
+@{
+    ViewData["Title"] = "Edit address";
+}
+
+<h1 class="page-title">Edit address</h1>
+<p class="page-lead">Orders you already placed keep the address they were sent to.</p>
+
+<partial name="_AddressForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

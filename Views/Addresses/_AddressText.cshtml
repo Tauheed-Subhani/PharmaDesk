@@ -1,0 +1,11 @@
+@* An address printed as text. Model = Address. *@
+@model Address
+
+<strong>@Model.FullName</strong>
+<div>@Model.Line1</div>
+@if (!string.IsNullOrWhiteSpace(Model.Line2))
+{
+    <div>@Model.Line2</div>
+}
+<div>@Model.City, @Model.Province @Model.PostalCode</div>
+<div class="muted">Phone: @Model.Phone</div>

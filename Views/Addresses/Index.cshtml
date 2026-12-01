@@ -1,0 +1,44 @@
+@model List<Address>
+@{
+    ViewData["Title"] = "My addresses";
+}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="page-title mb-1">My addresses</h1>
+        <p class="page-lead mb-0">Choose one of these at checkout. Changing an address never changes an order you already placed.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add address</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="table-wrap">
+        <div class="empty-state">
+            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+            <h3>No addresses yet</h3>
+            <p>Add a delivery address so you can check out faster.</p>
+            <a class="btn btn-primary" asp-action="Create">Add address</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var address in Model)
+        {
+            <div class="col-12 col-md-6">
+                <div class="address-card">
+                    <partial name="_AddressText" model="address" />
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@address.Id">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@address.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this address?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
