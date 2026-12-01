@@ -1,8 +1,40 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <h1 class="hero-title">Your pharmacy, ordered from home.</h1>
+    <p>Browse medicines with clear prices, order in a few steps and pay in cash when your order arrives.</p>
+
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <div class="hero-actions">
+            <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Create account</a>
+            <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+        </div>
+    }
+</section>
+
+<section>
+    <h2>How ordering works</h2>
+    <ol class="steps mt-3">
+        <li>
+            <div>
+                <strong>Choose your medicines</strong>
+                <span>Anyone can browse and fill a cart. You log in when you are ready to order.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Attach a prescription if needed</strong>
+                <span>Medicines marked "Prescription required" need a photo or PDF of your prescription. A pharmacist checks it.</span>
+            </div>
+        </li>
+        <li>
+            <div>
+                <strong>Pay on delivery</strong>
+                <span>The pharmacy sends your order out and you pay in cash when it arrives.</span>
+            </div>
+        </li>
+    </ol>
+</section>
