@@ -44,6 +44,12 @@ public interface IOrderService
     // An order with its items, but only if it belongs to this customer
     Task<Order?> GetOrderForCustomerAsync(int orderId, string userId);
 
+    // All of this customer's orders, newest first
+    Task<List<Order>> GetOrdersForCustomerAsync(string userId);
+
+    // One of this customer's orders with the pharmacist's decision (null if it is not theirs)
+    Task<OrderDetailsViewModel?> GetOrderDetailsForCustomerAsync(int orderId, string userId);
+
     // ---------- Pharmacist ----------
 
     // The pharmacist's queue: orders waiting for review, oldest first
@@ -56,6 +62,21 @@ public interface IOrderService
 
     // Approve (moves to Processing) or reject (moves to Rejected). Rejecting needs a reason.
     Task<ServiceResult> ReviewAsync(int orderId, string pharmacistId, bool approve, string? reasonCategory, string? reasonNote);
+
+    // ---------- Pharmacy staff ----------
+
+    // Orders to send out (Processing) and orders on their way
+    Task<StaffQueueViewModel> GetStaffQueueAsync();
+
+    // Any order with its items and medicines (null if it does not exist)
+    Task<Order?> GetOrderForStaffAsync(int orderId);
+
+    // Processing -> On the Way. Takes the stock out and changes the status in ONE transaction.
+    // If any item has too little stock nothing changes and the message lists the short items.
+    Task<ServiceResult> MarkOnTheWayAsync(int orderId);
+
+    // On the Way -> Delivered
+    Task<ServiceResult> MarkDeliveredAsync(int orderId);
 
     // ---------- Prescription files ----------
 

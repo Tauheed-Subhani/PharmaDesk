@@ -31,4 +31,10 @@ public class Medicine
     // "Removing" a medicine sets this to false. We never delete the row,
     // because old orders point to it.
     public bool IsActive { get; set; } = true;
+
+    // Concurrency token. If two people change the same medicine (for example two orders
+    // being sent out that both need it) the second save fails instead of overwriting the first,
+    // so stock can never be deducted twice from the same old number.
+    [Timestamp]
+    public byte[]? RowVersion { get; set; }
 }

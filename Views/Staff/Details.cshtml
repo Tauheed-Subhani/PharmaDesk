@@ -1,0 +1,113 @@
+@model Order
+@{
+    ViewData["Title"] = "Order #" + Model.Id;
+    var anyShort = Model.Items.Any(i => i.Medicine == null || i.Medicine.Stock < i.Quantity);
+}
+
+<p class="mb-4">
+    <a asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to the list</a>
+</p>
+
+<h1 class="page-title">Order #@Model.Id</h1>
+<p class="page-lead">
+    <partial name="_StatusBadge" model="Model.Status" />
+    &nbsp;Placed @Model.CreatedAt.ToLocalTime().ToString("d MMM yyyy, h:mm tt") &middot; @Model.PaymentMethod
+</p>
+
+<div class="row g-5">
+    <div class="col-12 col-lg-7">
+        <h2>Items</h2>
+        <div class="table-wrap mt-3">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th class="num">Quantity</th>
+                        <th class="num">In stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        var isShort = item.Medicine == null || item.Medicine.Stock < item.Quantity;
+                        <tr>
+                            <td>
+                                <strong>@item.Medicine?.Name</strong>
+                                <div class="muted">@item.Medicine?.Strength</div>
+                            </td>
+                            <td class="num">@item.Quantity</td>
+                            <td class="num">
+                                @if (isShort && Model.Status == OrderStatus.Processing)
+                                {
+                                    <span class="stock-short">@(item.Medicine?.Stock ?? 0) (not enough)</span>
+                                }
+                                else
+                                {
+                                    @(item.Medicine?.Stock ?? 0)
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="mt-3"><strong>Total: @MoneyFormat.Rs(Model.Total)</strong> &middot; collect in cash on delivery</p>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <h2>Deliver to</h2>
+        <div class="address-card mt-3">
+            <strong>@Model.ShipFullName</strong>
+            <div>@Model.ShipLine1</div>
+            @if (!string.IsNullOrWhiteSpace(Model.ShipLine2))
+            {
+                <div>@Model.ShipLine2</div>
+            }
+            <div>@Model.ShipCity, @Model.ShipProvince @Model.ShipPostalCode</div>
+            <div class="muted">Phone: @Model.ShipPhone</div>
+        </div>
+
+        <h2 class="mt-5">Action</h2>
+        @if (Model.Status == OrderStatus.Processing)
+        {
+            @if (anyShort)
+            {
+                <div class="notice mt-3" role="note">
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    <span>Some items do not have enough stock. You can still try: nothing will change unless every item is in stock.</span>
+                </div>
+            }
+            <form asp-action="MarkOnTheWay" asp-route-id="@Model.Id" method="post" class="mt-3" id="sendForm">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-truck" aria-hidden="true"></i>Send out (On the way)
+                </button>
+            </form>
+            <p class="small-text muted mt-2 mb-0">This takes the stock out of the shelf.</p>
+        }
+        else if (Model.Status == OrderStatus.OnTheWay)
+        {
+            <form asp-action="MarkDelivered" asp-route-id="@Model.Id" method="post" class="mt-3" id="deliverForm">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>Mark as delivered
+                </button>
+            </form>
+        }
+        else
+        {
+            <div class="notice mt-3" role="note">
+                <i class="bi bi-lock" aria-hidden="true"></i>
+                <span>This order is <strong>@Model.Status</strong>. There is nothing more to do for it.</span>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Stop a double click from sending the same request twice
+        $("#sendForm, #deliverForm").on("submit", function () {
+            $(this).find("button").prop("disabled", true)
+                   .html('<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Please wait');
+        });
+    </script>
+}

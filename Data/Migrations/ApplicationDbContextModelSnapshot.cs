@@ -359,6 +359,11 @@ namespace PharmaDesk.Data.Migrations
                     b.Property<bool>("RequiresPrescription")
                         .HasColumnType("bit");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("Stock")
                         .HasColumnType("int");
 

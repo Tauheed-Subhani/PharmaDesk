@@ -7,8 +7,14 @@ public interface IOrderRepository : IRepository<Order>
     // One order with its items and the medicine of each item (read-only)
     Task<Order?> GetWithItemsAsync(int id);
 
+    // The same, but TRACKED so it can be changed and saved (used when sending an order out)
+    Task<Order?> GetForUpdateWithItemsAsync(int id);
+
     // All orders with this status, oldest first, with their items (read-only)
     Task<List<Order>> GetByStatusAsync(string status);
+
+    // One customer's orders, newest first, with their items (read-only)
+    Task<List<Order>> GetForCustomerAsync(string userId);
 
     Task<int> CountByStatusAsync(string status);
 }

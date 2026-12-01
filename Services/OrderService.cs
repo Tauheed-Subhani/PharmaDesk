@@ -136,6 +136,84 @@ public class OrderService : IOrderService
         return order;
     }
 
+    public Task<List<Order>> GetOrdersForCustomerAsync(string userId)
+    {
+        return _orders.GetForCustomerAsync(userId);
+    }
+
+    public async Task<OrderDetailsViewModel?> GetOrderDetailsForCustomerAsync(int orderId, string userId)
+    {
+        // Returns null for a missing order AND for someone else's order
+        var order = await GetOrderForCustomerAsync(orderId, userId);
+        if (order == null) return null;
+
+        var review = (await _reviews.FindAsync(r => r.OrderId == orderId)).FirstOrDefault();
+        return new OrderDetailsViewModel { Order = order, Review = review };
+    }
+
+    // ==================== Pharmacy staff ====================
+
+    public async Task<StaffQueueViewModel> GetStaffQueueAsync()
+    {
+        return new StaffQueueViewModel
+        {
+            Processing = await _orders.GetByStatusAsync(OrderStatus.Processing),
+            OnTheWay = await _orders.GetByStatusAsync(OrderStatus.OnTheWay)
+        };
+    }
+
+    public Task<Order?> GetOrderForStaffAsync(int orderId)
+    {
+        return _orders.GetWithItemsAsync(orderId);
+    }
+
+    public async Task<ServiceResult> MarkOnTheWayAsync(int orderId)
+    {
+        // Load the order, its items and each medicine. They are tracked, so every change
+        // below (the status AND each medicine's stock) is saved together in one transaction.
+        var order = await _orders.GetForUpdateWithItemsAsync(orderId);
+        if (order == null)
+            return ServiceResult.Fail("This order could not be found.");
+
+        // Check the CURRENT status first
+        if (order.Status != OrderStatus.Processing)
+            return ServiceResult.Fail("This order is " + order.Status + ". Only a Processing order can be sent out.");
+
+        // Check the stock of EVERY item before changing anything
+        var shortItems = order.Items
+            .Where(i => i.Medicine == null || i.Medicine.Stock < i.Quantity)
+            .ToList();
+
+        if (shortItems.Any())
+        {
+            var names = shortItems.Select(i =>
+                (i.Medicine?.Name ?? "A medicine") + " (needs " + i.Quantity + ", " + (i.Medicine?.Stock ?? 0) + " in stock)");
+            return ServiceResult.Fail("Not enough stock to send this order: " + string.Join(", ", names) + ". Nothing was changed.");
+        }
+
+        // Enough of everything: take the stock out and set the new status, saved as one
+        return await ChangeStatusAsync(order, OrderStatus.OnTheWay, () =>
+        {
+            foreach (var item in order.Items)
+            {
+                item.Medicine!.Stock -= item.Quantity;
+            }
+            return Task.CompletedTask;
+        });
+    }
+
+    public async Task<ServiceResult> MarkDeliveredAsync(int orderId)
+    {
+        var order = await _orders.GetByIdAsync(orderId);
+        if (order == null)
+            return ServiceResult.Fail("This order could not be found.");
+
+        if (order.Status != OrderStatus.OnTheWay)
+            return ServiceResult.Fail("This order is " + order.Status + ". Only an order that is On the Way can be marked as delivered.");
+
+        return await ChangeStatusAsync(order, OrderStatus.Delivered);
+    }
+
     // ==================== Pharmacist ====================
 
     public Task<List<Order>> GetPendingReviewAsync()
@@ -247,7 +325,7 @@ public class OrderService : IOrderService
     private async Task<ServiceResult> ChangeStatusAsync(Order order, string newStatus, Func<Task>? stageOtherChanges = null)
     {
         if (!OrderStatus.CanChange(order.Status, newStatus))
-            return ServiceResult.Fail("This order has already been reviewed.");
+            return ServiceResult.Fail("This order is " + order.Status + " and cannot be changed to " + newStatus + ".");
 
         order.Status = newStatus;
 
@@ -260,13 +338,14 @@ public class OrderService : IOrderService
         }
         catch (DbUpdateConcurrencyException)
         {
-            // Someone else changed this order at the same moment
-            return ServiceResult.Fail("This order was just changed by someone else. Please refresh the page.");
+            // Someone else changed this order (or one of its medicines) at the same moment.
+            // Nothing was saved, so no stock was taken.
+            return ServiceResult.Fail("This order was just changed by someone else. Nothing was saved. Please refresh the page.");
         }
         catch (DbUpdateException)
         {
             // For example the unique index on reviews: a decision already exists
-            return ServiceResult.Fail("This order has already been reviewed.");
+            return ServiceResult.Fail("This order has already been updated.");
         }
 
         return ServiceResult.Ok();

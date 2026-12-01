@@ -1,0 +1,48 @@
+@* A table of orders for the staff. Model = list of orders.
+   ViewData["Empty"] and ViewData["EmptyText"] are the empty-state words. *@
+@model List<Order>
+
+@if (!Model.Any())
+{
+    <div class="table-wrap">
+        <div class="empty-state">
+            <i class="bi bi-truck" aria-hidden="true"></i>
+            <h3>@ViewData["Empty"]</h3>
+            <p>@ViewData["EmptyText"]</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>City</th>
+                    <th>Placed</th>
+                    <th class="num">Items</th>
+                    <th class="num">Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    <tr>
+                        <td><strong>#@order.Id</strong></td>
+                        <td>@order.ShipFullName</td>
+                        <td>@order.ShipCity</td>
+                        <td>@order.CreatedAt.ToLocalTime().ToString("d MMM, h:mm tt")</td>
+                        <td class="num">@order.Items.Sum(i => i.Quantity)</td>
+                        <td class="num">@MoneyFormat.Rs(order.Total)</td>
+                        <td class="actions-cell">
+                            <a class="btn btn-primary btn-sm" asp-action="Details" asp-route-id="@order.Id">Open</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

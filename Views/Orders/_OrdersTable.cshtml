@@ -1,0 +1,46 @@
+@* A customer's list of orders. Model = list of orders (newest first). *@
+@model List<Order>
+
+@if (!Model.Any())
+{
+    <div class="table-wrap">
+        <div class="empty-state">
+            <i class="bi bi-box-seam" aria-hidden="true"></i>
+            <h3>No orders yet</h3>
+            <p>When you place an order you can follow it here, from review to delivery.</p>
+            <a class="btn btn-primary" asp-controller="Catalog" asp-action="Index">Browse medicines</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Placed</th>
+                    <th>Status</th>
+                    <th class="num">Items</th>
+                    <th class="num">Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    <tr>
+                        <td><strong>#@order.Id</strong></td>
+                        <td>@order.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</td>
+                        <td><partial name="_StatusBadge" model="order.Status" /></td>
+                        <td class="num">@order.Items.Sum(i => i.Quantity)</td>
+                        <td class="num">@MoneyFormat.Rs(order.Total)</td>
+                        <td class="actions-cell">
+                            <a class="btn btn-outline-secondary btn-sm" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">View</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
