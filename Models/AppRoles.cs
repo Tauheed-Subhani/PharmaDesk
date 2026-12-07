@@ -9,4 +9,10 @@ public static class AppRoles
     public const string Admin = "Admin";
 
     public static readonly string[] All = { Customer, Pharmacist, PharmacyStaff, Admin };
+
+    // Guests and customers can shop. Pharmacist, staff and admin only do their own work.
+    public static bool CanShop(System.Security.Claims.ClaimsPrincipal user)
+    {
+        return !(user.IsInRole(Pharmacist) || user.IsInRole(PharmacyStaff) || user.IsInRole(Admin));
+    }
 }

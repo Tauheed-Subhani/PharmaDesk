@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using PharmaDesk.Models;
 using PharmaDesk.Services;
 
 namespace PharmaDesk.Controllers
@@ -11,6 +13,15 @@ namespace PharmaDesk.Controllers
         public CartController(ICartService cartService)
         {
             _cartService = cartService;
+        }
+
+        // Only guests and customers use the cart (checked on the server, not only hidden in the menu)
+        public override void OnActionExecuting(ActionExecutingContext context)
+        {
+            if (!AppRoles.CanShop(User))
+            {
+                context.Result = Forbid();
+            }
         }
 
         // The cart page

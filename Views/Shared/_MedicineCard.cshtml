@@ -23,7 +23,11 @@
         </div>
         <div class="med-card__footer">
             <span class="med-card__price">@MoneyFormat.Rs(Model.Price)</span>
-            @if (Model.Stock <= 0)
+            @if (!AppRoles.CanShop(User))
+            {
+                @* Pharmacist, staff and admin do not order: no button *@
+            }
+            else if (Model.Stock <= 0)
             {
                 @* Out of stock: the button is there but cannot be used *@
                 <button type="button" class="btn btn-primary btn-sm" disabled>Add to cart</button>

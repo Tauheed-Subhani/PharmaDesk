@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using PharmaDesk.Models;
 using PharmaDesk.Services;
 
 namespace PharmaDesk.ViewComponents
@@ -15,6 +16,12 @@ namespace PharmaDesk.ViewComponents
 
         public IViewComponentResult Invoke()
         {
+            // Internal roles do not shop, so they get no cart link
+            if (!AppRoles.CanShop(UserClaimsPrincipal))
+            {
+                return Content(string.Empty);
+            }
+
             // The count comes from Session, so this needs no database query
             return View(_cartService.GetCount());
         }
