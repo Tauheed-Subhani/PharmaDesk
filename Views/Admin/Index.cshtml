@@ -1,5 +1,4 @@
 @model AdminDashboardViewModel
-@inject IWebHostEnvironment Env
 @{
     ViewData["Title"] = "Admin";
     ViewData["AdminTab"] = "dashboard";
@@ -93,17 +92,3 @@
         <div class="stat__label">Failed</div>
     </a>
 </div>
-
-@if (Env.IsDevelopment())
-{
-    <h2 class="mt-5">Development tools</h2>
-    <p class="muted">Only visible while developing.</p>
-    <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-outline-secondary" asp-controller="Dev" asp-action="TestEmail">
-            <i class="bi bi-envelope" aria-hidden="true"></i>Send a test email
-        </a>
-        <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="StatusCodePage" asp-route-code="404">
-            <i class="bi bi-file-earmark-x" aria-hidden="true"></i>See the "not found" page
-        </a>
-    </div>
-}
