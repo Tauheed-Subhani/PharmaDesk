@@ -1,21 +1,34 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using PharmaDesk.Models;
+using PharmaDesk.Services;
+using PharmaDesk.ViewModels;
 
 namespace PharmaDesk.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly IMedicineService _medicineService;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, IMedicineService medicineService)
         {
             _logger = logger;
+            _medicineService = medicineService;
         }
 
-        public IActionResult Index()
+        // The home page is the shop itself: a search box, the categories and the medicines.
+        // (q and categoryId let a link or a refresh keep the search.)
+        public async Task<IActionResult> Index(string? q, int? categoryId)
         {
-            return View();
+            var model = new CatalogViewModel
+            {
+                Search = q,
+                CategoryId = categoryId,
+                Categories = await _medicineService.GetCategoriesAsync(),
+                Medicines = await _medicineService.GetCatalogAsync(q, categoryId)
+            };
+            return View(model);
         }
 
         public IActionResult Privacy()

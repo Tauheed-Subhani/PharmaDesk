@@ -1,41 +1,14 @@
-﻿@{
+﻿@model CatalogViewModel
+@{
     ViewData["Title"] = "Home";
 }
 
-<section class="hero">
-    <h1 class="hero-title">Your pharmacy, ordered from home.</h1>
-    <p>Browse medicines with clear prices, order in a few steps and pay in cash when your order arrives.</p>
+@* The home page IS the shop: search first, medicines right below. *@
+<h1 class="page-title home-title">What do you need today?</h1>
+<p class="page-lead">Search by name or pick a category. You pay in cash when your order arrives.</p>
 
-    <div class="hero-actions">
-        <a class="btn btn-primary" asp-controller="Catalog" asp-action="Index">Browse medicines</a>
-        @if (User.Identity?.IsAuthenticated != true)
-        {
-            <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Create account</a>
-            <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Login">Log in</a>
-        }
-    </div>
-</section>
+<partial name="_CatalogBrowser" model="Model" />
 
-<section>
-    <h2>How ordering works</h2>
-    <ol class="steps mt-3">
-        <li>
-            <div>
-                <strong>Choose your medicines</strong>
-                <span>Anyone can browse and fill a cart. You log in when you are ready to order.</span>
-            </div>
-        </li>
-        <li>
-            <div>
-                <strong>Attach a prescription if needed</strong>
-                <span>Medicines marked "Prescription required" need a photo or PDF of your prescription. A pharmacist checks it.</span>
-            </div>
-        </li>
-        <li>
-            <div>
-                <strong>Pay on delivery</strong>
-                <span>The pharmacy sends your order out and you pay in cash when it arrives.</span>
-            </div>
-        </li>
-    </ol>
-</section>
+@section Scripts {
+    <script src="~/js/catalog.js" asp-append-version="true"></script>
+}

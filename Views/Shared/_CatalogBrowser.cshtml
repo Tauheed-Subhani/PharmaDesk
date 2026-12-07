@@ -1,0 +1,34 @@
+@* The search box, the category chips and the medicine grid.
+   Used by the home page and by the Medicines page, so both work the same way.
+   catalog.js makes it update without reloading the page. Model = CatalogViewModel. *@
+@model CatalogViewModel
+
+<form id="catalogFilters" class="catalog-search" onsubmit="return false;" role="search">
+    <label for="searchBox" class="visually-hidden">Search medicines</label>
+    <i class="bi bi-search catalog-search__icon" aria-hidden="true"></i>
+    <input id="searchBox" type="search" class="form-control catalog-search__input"
+           placeholder="Search, for example Panadol" value="@Model.Search" autocomplete="off" />
+
+    @* The chip you pick is kept in this hidden box, and catalog.js sends it with every search *@
+    <input id="categoryFilter" type="hidden" value="@Model.CategoryId" />
+</form>
+
+<div class="chip-row" id="categoryChips" role="group" aria-label="Categories">
+    <button type="button" class="chip @(Model.CategoryId == null ? "chip--active" : "")" data-category=""
+            aria-pressed="@(Model.CategoryId == null ? "true" : "false")">All</button>
+    @foreach (var category in Model.Categories)
+    {
+        var active = Model.CategoryId == category.Id;
+        <button type="button" class="chip @(active ? "chip--active" : "")" data-category="@category.Id"
+                aria-pressed="@(active ? "true" : "false")">@category.Name</button>
+    }
+</div>
+
+<p class="small-text muted catalog-note">
+    <i class="bi bi-prescription2" aria-hidden="true"></i>
+    Medicines marked "Prescription required" need a photo or PDF of your prescription at checkout.
+</p>
+
+<div id="medicineGrid" data-search-url="@Url.Action("Search", "Catalog")" aria-live="polite">
+    <partial name="_MedicineGrid" model="Model.Medicines" />
+</div>

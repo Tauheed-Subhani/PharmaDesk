@@ -1,8 +1,9 @@
-// Catalog page: search and category filter without reloading the page (AJAX).
+// Home and Medicines pages: search and category chips without reloading the page (AJAX).
 $(function () {
     var $grid = $("#medicineGrid");
     var $search = $("#searchBox");
-    var $category = $("#categoryFilter");
+    var $category = $("#categoryFilter");   // a hidden box that holds the chosen category id
+    var $chips = $("#categoryChips .chip");
     var timer = null;
     var latestRequest = 0;
 
@@ -28,20 +29,38 @@ $(function () {
             });
     }
 
+    // Marks one chip as the chosen one
+    function chooseChip(categoryId) {
+        $category.val(categoryId);
+        $chips.each(function () {
+            var isChosen = String($(this).data("category")) === String(categoryId);
+            $(this).toggleClass("chip--active", isChosen).attr("aria-pressed", isChosen ? "true" : "false");
+        });
+    }
+
     // Wait a moment after the last key press, so we do not search on every letter
     $search.on("input", function () {
         clearTimeout(timer);
         timer = setTimeout(loadMedicines, 300);
     });
 
-    $category.on("change", loadMedicines);
+    $chips.on("click", function () {
+        chooseChip($(this).data("category"));
+        loadMedicines();
+    });
 
     // The "Clear search" button in the empty state (the grid is replaced, so use a delegated handler)
     $grid.on("click", "#clearFilters", function () {
         $search.val("");
-        $category.val("");
+        chooseChip("");
         loadMedicines();
     });
+
+    // On a computer, the cursor is already in the search box, so the visitor can just type.
+    // (Not on a phone: that would pop the keyboard open and hide the medicines.)
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !$search.val()) {
+        $search.trigger("focus");
+    }
 
     // ----- Live updates (SignalR) -----
     // When the admin adds, edits or removes a medicine, or stock changes, the server pushes a

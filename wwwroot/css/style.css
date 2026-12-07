@@ -423,43 +423,46 @@ h3 { font-size: 16px; }
 .app-toast--info { border-left-color: var(--info); }
 .app-toast--info i { color: var(--info); }
 
-/* ---------- Home page ---------- */
-.hero { padding: var(--s6) 0 var(--s7); max-width: 720px; }
-.hero p { color: var(--muted); font-size: 20px; max-width: 52ch; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+/* ---------- Home page and catalog search ---------- */
+.home-title { margin-bottom: var(--s1); }
 
-.steps { list-style: none; padding: 0; margin: 0; max-width: 720px; counter-reset: step; }
-.steps li {
-  counter-increment: step;
-  display: flex;
-  gap: var(--s4);
-  padding: var(--s4) 0;
-  border-top: 1px solid var(--border);
+/* The big search box */
+.catalog-search { position: relative; max-width: 640px; margin-bottom: var(--s4); }
+.catalog-search__icon {
+  position: absolute;
+  left: var(--s4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 18px;
+  pointer-events: none;
 }
-.steps li::before {
-  content: counter(step);
-  flex: 0 0 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--brand-soft);
-  color: var(--brand-dark);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.catalog-search__input {
+  min-height: 52px;
+  padding-left: 48px;
+  font-size: 18px;
+  border-radius: var(--radius);
 }
-.steps strong { display: block; }
-.steps span { color: var(--muted); }
 
-/* ---------- Catalog ---------- */
-.catalog-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s4);
-  margin-bottom: var(--s5);
+/* Category chips: one is always chosen ("All" at the start) */
+.chip-row { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
+.chip {
+  min-height: 44px;
+  padding: 0 var(--s4);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.catalog-toolbar__search { flex: 1 1 260px; max-width: 420px; }
-.catalog-toolbar__category { flex: 0 1 240px; min-width: 180px; }
+.chip:hover { border-color: var(--brand); color: var(--brand-dark); }
+.chip--active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); font-weight: 600; }
+
+.catalog-note { margin-bottom: var(--s5); }
 
 /* While a search request is running, fade the old results */
 #medicineGrid { transition: opacity 0.15s ease; }
