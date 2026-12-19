@@ -1,61 +1,107 @@
-@model Medicine
+@model MedicineDetailsViewModel
 @{
-    ViewData["Title"] = Model.Name;
+    var medicine = Model.Medicine;
+    ViewData["Title"] = medicine.Name;
 }
 
-<p class="mb-4">
-    <a asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> All medicines</a>
-</p>
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a asp-controller="Home" asp-action="Index">Home</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <a asp-action="Index" asp-route-categoryId="@medicine.CategoryId">@medicine.Category?.Name</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <span aria-current="page">@medicine.Name</span>
+</nav>
 
-<div class="row g-5">
-    <div class="col-12 col-md-5">
-        <div class="details-image">
-            <partial name="_MedicineImage" model="@(Model.ImagePath ?? string.Empty)"
-                     view-data='new ViewDataDictionary(ViewData) { { "Alt", Model.Name } }' />
-        </div>
+<div class="details">
+    <div class="details__media anim-zoom">
+        <partial name="_MedicineImage" model="@(medicine.ImagePath ?? string.Empty)"
+                 view-data='new ViewDataDictionary(ViewData) { { "Alt", medicine.Name } }' />
     </div>
 
-    <div class="col-12 col-md-7">
-        <h1 class="page-title">@Model.Name</h1>
-        <p class="page-lead mb-3">@Model.Strength &middot; @Model.Category?.Name</p>
+    <div class="details__info">
+        <p class="details__category anim-rise" style="--d: 0">
+            <i class="bi @CategoryIcon.For(medicine.Category?.Name ?? "")" aria-hidden="true"></i>@medicine.Category?.Name
+        </p>
+        <h1 class="page-title anim-rise" style="--d: 1">@medicine.Name</h1>
+        <p class="details__strength anim-rise" style="--d: 1">@medicine.Strength</p>
 
-        @if (Model.RequiresPrescription)
-        {
-            <div class="mb-3"><partial name="_PrescriptionBadge" /></div>
-        }
-
-        <p class="details-price">@MoneyFormat.Rs(Model.Price)</p>
-
-        @if (Model.Stock <= 0)
-        {
-            <p><span class="badge-stock">Out of stock</span></p>
-            @if (AppRoles.CanShop(User))
+        <div class="details__tags anim-rise" style="--d: 2">
+            @if (medicine.RequiresPrescription)
             {
-                <button type="button" class="btn btn-primary mb-3" disabled>Add to cart</button>
+                <partial name="_PrescriptionBadge" />
             }
-        }
-        else
-        {
-            <p class="muted">In stock. @(Model.Stock <= 10 ? "Only " + Model.Stock + " left." : "")</p>
-
-            @if (AppRoles.CanShop(User))
+            @* Stock: a green, amber or grey label *@
+            @if (medicine.Stock <= 0)
             {
-            <div class="d-flex flex-wrap align-items-end gap-3 mb-4">
-                <div>
-                    <label for="detailsQty" class="form-label">Quantity</label>
-                    <input id="detailsQty" type="number" class="form-control qty-input" min="1" max="@Model.Stock" step="1" value="1" />
-                </div>
-                <button type="button" class="btn btn-primary js-add-to-cart" data-id="@Model.Id" data-qty-input="#detailsQty">Add to cart</button>
+                <span class="stock-pill stock-pill--out">Out of stock</span>
+            }
+            else if (medicine.Stock <= 10)
+            {
+                <span class="stock-pill stock-pill--low">Only @medicine.Stock left</span>
+            }
+            else
+            {
+                <span class="stock-pill stock-pill--in">In stock</span>
+            }
+        </div>
+
+        <p class="details-price anim-rise" style="--d: 3">@MoneyFormat.Rs(medicine.Price)</p>
+
+        @if (AppRoles.CanShop(User))
+        {
+            <div class="details__buy anim-rise" style="--d: 4">
+                @if (medicine.Stock <= 0)
+                {
+                    <button type="button" class="btn btn-primary btn-lg" disabled><i class="bi bi-cart3" aria-hidden="true"></i>Add to cart</button>
+                }
+                else
+                {
+                    @* The - and + buttons change the box (site.js). The server checks the quantity again. *@
+                    <div class="qty-stepper">
+                        <button type="button" class="qty-stepper__btn" data-step="-1" aria-label="One less"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                        <label for="detailsQty" class="visually-hidden">Quantity</label>
+                        <input id="detailsQty" type="number" class="qty-stepper__input" min="1" max="@medicine.Stock" step="1" value="1" />
+                        <button type="button" class="qty-stepper__btn" data-step="1" aria-label="One more"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-lg js-add-to-cart" data-id="@medicine.Id" data-qty-input="#detailsQty">
+                        <i class="bi bi-cart3" aria-hidden="true"></i>Add to cart
+                    </button>
+                }
             </div>
-            }
         }
 
-        @if (Model.RequiresPrescription)
+        @if (medicine.RequiresPrescription)
         {
-            <p class="muted" style="max-width: 52ch;">
-                This medicine needs a prescription. You will upload a photo or PDF of it at checkout,
-                and a pharmacist will check it before your order is sent.
-            </p>
+            <div class="notice anim-rise" style="--d: 5" role="note">
+                <i class="bi bi-prescription2" aria-hidden="true"></i>
+                <span>This medicine needs a prescription. You will upload a photo or PDF of it at checkout,
+                      and a pharmacist will check it before your order is sent.</span>
+            </div>
         }
+
+        <ul class="details__facts anim-rise" style="--d: 5">
+            <li><i class="bi bi-cash-coin" aria-hidden="true"></i>Cash on delivery</li>
+            <li><i class="bi bi-truck" aria-hidden="true"></i>Delivered by our pharmacy</li>
+            <li><i class="bi bi-bell" aria-hidden="true"></i>Live updates on your order</li>
+        </ul>
     </div>
 </div>
+
+@if (Model.Related.Any())
+{
+    <section class="home-section" aria-labelledby="relatedTitle">
+        <div class="section-head">
+            <h2 id="relatedTitle" class="section-title">More in @medicine.Category?.Name</h2>
+            <a asp-action="Index" asp-route-categoryId="@medicine.CategoryId" class="section-link">See all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="row g-4">
+            @{ var index = 0; }
+            @foreach (var related in Model.Related)
+            {
+                <div class="col-12 col-sm-6 col-lg-3 reveal" style="--i: @(index++)">
+                    <partial name="_MedicineCard" model="related" />
+                </div>
+            }
+        </div>
+    </section>
+}

@@ -3,7 +3,14 @@
     ViewData["Title"] = "Order placed";
 }
 
-<h1 class="page-title">Thank you, your order is placed</h1>
+@* A tick that draws itself once (the only "celebration" animation in the app) *@
+<div class="success-mark" aria-hidden="true">
+    <svg viewBox="0 0 52 52">
+        <circle class="success-mark__circle" cx="26" cy="26" r="24" />
+        <path class="success-mark__tick" d="M15 27 l7 7 l15 -16" />
+    </svg>
+</div>
+<h1 class="page-title anim-rise" style="--d: 3">Thank you, your order is placed</h1>
 <p class="page-lead">
     Order number <strong>#@Model.Id</strong>
     &nbsp;<partial name="_StatusBadge" model="Model.Status" />

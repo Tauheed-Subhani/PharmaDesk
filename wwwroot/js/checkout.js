@@ -22,17 +22,39 @@ $(function () {
         return "";
     }
 
-    // Tell the customer as soon as they pick a wrong file
+    var $drop = $("#prescriptionDrop");
+    var $fileName = $("#prescriptionName");
+    var emptyText = $fileName.html();
+
+    // Tell the customer as soon as they pick a wrong file, and show the chosen file's name
     $file.on("change", function () {
-        var message = $file[0].files[0] ? checkFile() : "";
+        var file = $file[0].files[0];
+        var message = file ? checkFile() : "";
         $fileError.text(message);
+
+        if (file) {
+            // .text() keeps the file name safe (no HTML)
+            $fileName.empty()
+                .append($('<i class="bi bi-file-earmark-check" aria-hidden="true"></i>'))
+                .append(" ")
+                .append($("<strong></strong>").text(file.name));
+        } else {
+            $fileName.html(emptyText);
+        }
+        $drop.toggleClass("has-file", !!file && !message)
+             .toggleClass("has-error", !!message);
     });
+
+    // Highlight the box while a file is dragged over it
+    $file.on("dragenter dragover", function () { $drop.addClass("is-dragging"); });
+    $file.on("dragleave drop", function () { $drop.removeClass("is-dragging"); });
 
     $form.on("submit", function (event) {
         var message = checkFile();
         if (message) {
             event.preventDefault();
             $fileError.text(message);
+            $drop.addClass("has-error");
             $file.trigger("focus");
             return;
         }

@@ -4,8 +4,13 @@
 }
 
 <h1 class="page-title">Your cart</h1>
+@if (!Model.IsEmpty)
+{
+    <p class="page-lead">Check your medicines and quantities, then go to checkout.</p>
+}
 
-@* The body is replaced by jQuery after every change (see cart.js) *@
-<div id="cartBody" data-items-url="@Url.Action("Items", "Cart")">
+@* The body is replaced by jQuery after every change (see cart.js).
+   "is-first-load" lets the lines slide in once, when the page opens (not after every change). *@
+<div id="cartBody" class="is-first-load" data-items-url="@Url.Action("Items", "Cart")">
     <partial name="_CartBody" model="Model" />
 </div>

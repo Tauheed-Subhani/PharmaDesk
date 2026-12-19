@@ -44,6 +44,21 @@ $(function () {
     $(window).on("scroll", updateHeader);
     updateHeader();
 
+    // ----- Quantity stepper (- and + buttons next to a number box) -----
+    // Keeps the number between the box's min and max, then fires "change"
+    // (on the cart page cart.js listens for "change" and saves the new quantity).
+    $(document).on("click", ".qty-stepper__btn", function () {
+        var $input = $(this).closest(".qty-stepper").find("input");
+        var min = parseInt($input.attr("min"), 10) || 1;
+        var max = parseInt($input.attr("max"), 10) || 99;
+        var current = parseInt($input.val(), 10) || min;
+        var next = Math.min(max, Math.max(min, current + parseInt($(this).data("step"), 10)));
+
+        if (next !== current) {
+            $input.val(next).trigger("change");
+        }
+    });
+
     // ----- Scroll reveal -----
     // Items with class "reveal" fade up when they scroll into view (see "Motion" in style.css)
     revealIn(document);

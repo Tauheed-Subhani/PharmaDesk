@@ -120,7 +120,16 @@ $(function () {
     // Replace the cart lines and total with fresh ones from the server
     function reloadCart() {
         $.get($body.data("items-url")).done(function (html) {
+            $body.removeClass("is-first-load");   // the slide-in is only for the first view
             $body.html(html);
+
+            // The total gives a small "tick" so the customer sees it changed
+            var total = document.getElementById("cartTotal");
+            if (total && total.animate && !prefersLessMotion()) {
+                total.animate(
+                    [{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }],
+                    { duration: 300, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+            }
         });
     }
 
@@ -133,11 +142,14 @@ $(function () {
         });
     });
 
-    // Remove a line
+    // Remove a line: it slides away first, then the cart reloads
     $body.on("click", ".js-remove", function () {
         var $btn = $(this);
-        postCart("/Cart/Remove", { medicineId: $btn.data("id") }, $btn, function () {
-            reloadCart();
+        var $line = $btn.closest(".cart-line");
+
+        postCart("/Cart/Remove", { medicineId: $btn.data("id") }, null, function () {
+            $line.addClass("is-leaving");
+            setTimeout(reloadCart, prefersLessMotion() ? 0 : 250);
         });
     });
 });

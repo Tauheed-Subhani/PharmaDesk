@@ -40,7 +40,14 @@ namespace PharmaDesk.Controllers
             var medicine = await _medicineService.GetActiveByIdAsync(id);
             if (medicine == null) return NotFound();
 
-            return View(medicine);
+            // Up to 4 other medicines from the same category ("More in this category")
+            var sameCategory = await _medicineService.GetCatalogAsync(null, medicine.CategoryId);
+            var model = new MedicineDetailsViewModel
+            {
+                Medicine = medicine,
+                Related = sameCategory.Where(m => m.Id != medicine.Id).Take(4).ToList()
+            };
+            return View(model);
         }
     }
 }

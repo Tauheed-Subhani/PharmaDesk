@@ -3,17 +3,24 @@
     ViewData["Title"] = "Checkout";
 }
 
+@* Where the customer is: Cart (done) -> Checkout (now) -> Order placed *@
+<ol class="progress-steps" aria-label="Checkout progress">
+    <li class="progress-steps__item is-done"><span class="progress-steps__dot"><i class="bi bi-check-lg" aria-hidden="true"></i></span>Cart</li>
+    <li class="progress-steps__item is-current" aria-current="step"><span class="progress-steps__dot">2</span>Checkout</li>
+    <li class="progress-steps__item"><span class="progress-steps__dot">3</span>Order placed</li>
+</ol>
+
 <h1 class="page-title">Checkout</h1>
+<p class="page-lead">Choose where to deliver, @(Model.NeedsPrescription ? "add your prescription, " : "")then place your order.</p>
 
 <form id="checkoutForm" asp-action="PlaceOrder" method="post" enctype="multipart/form-data">
-    <div class="row g-5">
-        <div class="col-12 col-lg-7">
-
+    <div class="cart-layout cart-layout--checkout">
+        <div>
             <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
 
             @* ---------- 1. Delivery address ---------- *@
-            <section class="checkout-section">
-                <h2>1. Delivery address</h2>
+            <section class="checkout-step anim-rise" style="--d: 0">
+                <h2 class="checkout-step__title"><span class="checkout-step__num">1</span>Delivery address</h2>
 
                 @if (!Model.Addresses.Any())
                 {
@@ -33,6 +40,7 @@
                             <label class="address-choice">
                                 <input type="radio" name="addressId" value="@address.Id" class="form-check-input"
                                        checked="@(Model.SelectedAddressId == address.Id)" />
+                                <span class="address-choice__check" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
                                 <span class="address-choice__text">
                                     <partial name="~/Views/Addresses/_AddressText.cshtml" model="address" />
                                     <a class="small-text" asp-controller="Addresses" asp-action="Edit" asp-route-id="@address.Id"
@@ -40,73 +48,85 @@
                                 </span>
                             </label>
                         }
+                        <a class="address-add" asp-controller="Addresses" asp-action="Create"
+                           asp-route-returnUrl="@Url.Action("Index", "Checkout")">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i>Add another address
+                        </a>
                     </div>
                     <span class="text-danger d-block mt-2">@Html.ValidationMessage("addressId")</span>
-
-                    <a class="btn btn-outline-secondary btn-sm mt-3" asp-controller="Addresses" asp-action="Create"
-                       asp-route-returnUrl="@Url.Action("Index", "Checkout")">
-                        <i class="bi bi-plus-lg" aria-hidden="true"></i>Add another address
-                    </a>
                 }
             </section>
 
             @* ---------- 2. Prescription (only if needed) ---------- *@
             @if (Model.NeedsPrescription)
             {
-                <section class="checkout-section">
-                    <h2>2. Prescription</h2>
-                    <div class="notice" role="note">
-                        <i class="bi bi-prescription2" aria-hidden="true"></i>
-                        <span>One of your medicines needs a prescription. Upload a clear photo or PDF. A pharmacist will check it before your order is sent.</span>
-                    </div>
+                <section class="checkout-step anim-rise" style="--d: 1">
+                    <h2 class="checkout-step__title"><span class="checkout-step__num">2</span>Prescription</h2>
+                    <p class="muted small-text">One of your medicines needs a prescription. Upload a clear photo or PDF. A pharmacist will check it before your order is sent.</p>
 
-                    <label for="prescription" class="form-label">Prescription file</label>
-                    <input id="prescription" name="prescription" type="file" class="form-control"
-                           accept=".jpg,.jpeg,.png,.pdf" data-max-mb="5" />
-                    <div class="form-text">JPG, PNG or PDF, up to 5 MB.</div>
-                    <span class="text-danger d-block mt-1" id="prescriptionError">@Html.ValidationMessage("prescription")</span>
+                    @* The whole box is the label of the file input, so a click anywhere opens the file picker.
+                       checkout.js shows the chosen file name and highlights the box while a file is dragged over it. *@
+                    <label class="dropzone" for="prescription" id="prescriptionDrop">
+                        <input id="prescription" name="prescription" type="file" class="dropzone__input"
+                               accept=".jpg,.jpeg,.png,.pdf" data-max-mb="5" />
+                        <span class="dropzone__icon"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i></span>
+                        <span class="dropzone__text" id="prescriptionName">
+                            <strong>Choose a file</strong> or drag it here
+                        </span>
+                        <span class="dropzone__hint">JPG, PNG or PDF, up to 5 MB</span>
+                    </label>
+                    <span class="text-danger d-block mt-2" id="prescriptionError">@Html.ValidationMessage("prescription")</span>
                 </section>
             }
 
             @* ---------- Payment ---------- *@
-            <section class="checkout-section">
-                <h2>@(Model.NeedsPrescription ? "3" : "2"). Payment</h2>
-                <p class="mb-0"><i class="bi bi-cash-coin" aria-hidden="true"></i> <strong>Cash on delivery</strong>. You pay in cash when your order arrives.</p>
+            <section class="checkout-step anim-rise" style="--d: 2">
+                <h2 class="checkout-step__title"><span class="checkout-step__num">@(Model.NeedsPrescription ? "3" : "2")</span>Payment</h2>
+                <div class="pay-option">
+                    <span class="pay-option__icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+                    <span>
+                        <strong>Cash on delivery</strong>
+                        <span class="d-block muted small-text">You pay in cash when your order arrives.</span>
+                    </span>
+                    <i class="bi bi-check-circle-fill pay-option__tick" aria-hidden="true"></i>
+                </div>
             </section>
         </div>
 
         @* ---------- Order summary ---------- *@
-        <div class="col-12 col-lg-5">
-            <div class="cart-summary">
-                <h2>Order summary</h2>
+        <aside class="cart-summary anim-rise" style="--d: 1" aria-labelledby="summaryTitle">
+            <h2 id="summaryTitle">Order summary</h2>
 
-                @foreach (var line in Model.Cart.Lines)
-                {
-                    <div class="summary-line">
-                        <div>
-                            <strong>@line.Name</strong>
-                            <div class="muted small-text">@line.Strength &times; @line.Quantity</div>
-                            @if (line.RequiresPrescription)
-                            {
-                                <div class="mt-1"><partial name="_PrescriptionBadge" /></div>
-                            }
-                        </div>
-                        <div class="num">@MoneyFormat.Rs(line.LineTotal)</div>
+            @foreach (var line in Model.Cart.Lines)
+            {
+                <div class="summary-line">
+                    <div class="summary-line__thumb">
+                        <partial name="_MedicineImage" model="@(line.ImagePath ?? string.Empty)"
+                                 view-data='new ViewDataDictionary(ViewData) { { "Alt", line.Name } }' />
                     </div>
-                }
-
-                <div class="cart-summary__row cart-summary__total mt-3">
-                    <span>Total</span>
-                    <span>@MoneyFormat.Rs(Model.Cart.Total)</span>
+                    <div class="summary-line__info">
+                        <strong>@line.Name</strong>
+                        <div class="muted small-text">@line.Strength &times; @line.Quantity</div>
+                        @if (line.RequiresPrescription)
+                        {
+                            <div class="mt-1"><partial name="_PrescriptionBadge" /></div>
+                        }
+                    </div>
+                    <div class="num">@MoneyFormat.Rs(line.LineTotal)</div>
                 </div>
-                <p class="small-text muted mb-3">Cash on delivery</p>
+            }
 
-                <button type="submit" id="placeOrderButton" class="btn btn-primary w-100" @(Model.Addresses.Any() ? "" : "disabled")>
-                    Place order
-                </button>
-                <p class="mt-3 mb-0 text-center"><a asp-controller="Cart" asp-action="Index">Back to cart</a></p>
+            <div class="cart-summary__row cart-summary__total mt-3">
+                <span>Total</span>
+                <span>@MoneyFormat.Rs(Model.Cart.Total)</span>
             </div>
-        </div>
+            <p class="small-text muted mb-3">Cash on delivery</p>
+
+            <button type="submit" id="placeOrderButton" class="btn btn-primary btn-lg w-100" @(Model.Addresses.Any() ? "" : "disabled")>
+                Place order
+            </button>
+            <p class="mt-3 mb-0 text-center"><a asp-controller="Cart" asp-action="Index">Back to cart</a></p>
+        </aside>
     </div>
 </form>
 
