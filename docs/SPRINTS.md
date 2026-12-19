@@ -19,7 +19,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 
 ---
 
-## Sprint 0 - Design base  [ ]
+## Sprint 0 - Design base  [x]
 **Build:** check the fresh template builds and runs. Design tokens in `wwwroot/css/style.css` (replace the template's look, remove the template's default navbar styling and sample pages). Shared `_Layout` with navbar and footer using the tokens, Google Fonts, Bootstrap Icons. A `/StyleGuide` page (development only) showing: buttons, form inputs, a medicine card with an image, a medicine card with "No image available", the Prescription required badge, all 5 status badges, a table, an empty state, a toast. ER diagram of the data model (draw.io) saved in `docs/`.
 **Done when:** the style guide looks right and is approved by you. Every later page reuses these components.
 **How to test**
@@ -30,7 +30,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 5. The ER diagram contains every table listed in CLAUDE.md.
 6. Look at it yourself. If anything looks like a generic template, tell Claude exactly what and have it simplify.
 
-## Sprint 1 - Foundation  [ ]
+## Sprint 1 - Foundation  [x]
 **Build:** in `Program.cs`: `.AddRoles<IdentityRole>()` and `RequireConfirmedAccount = false`. The 4 roles and demo accounts (admin, pharmacist, staff, ali, sara, zara) created by a `DbInitializer` on startup. Restyle the scaffolded Login and Register pages with the design system (and scaffold ForgotPassword, ResetPassword and AccessDenied for later). Register adds the Customer role. Placeholder home page per role (Customer, Pharmacist, PharmacyStaff, Admin) with proper empty states, and a redirect to the right one after login. Access Denied page. `LoginHistory` table, written on every login attempt (success and failure) and on registration. `IEmailService` with SMTP settings in user-secrets and a dev-only test send.
 **Done when:** all four roles log in to their own home, and failed and successful logins are recorded.
 **How to test**
@@ -43,7 +43,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 7. Trigger the test email. It appears in smtp4dev.
 8. Login and Register pages match the style guide and work at 375 px width.
 
-## Sprint 2 - Catalog and images  [ ]
+## Sprint 2 - Catalog and images  [x]
 **Build:** `IRepository<T>`, `Repository<T>`, `IMedicineRepository`, `IFileStorage` (public images). Medicine gets `ImagePath` (nullable) and `IsActive`. Seed medicines without images. Admin Medicines page: list, add (optional image), edit (set/replace image), remove (hide). Public Catalog page with AJAX search and category filter. Details page. Partials `_PrescriptionBadge` and `_MedicineImage`. `CategoryMenu` view component.
 **Done when:** guests browse, the admin manages medicines and images.
 **How to test**
@@ -57,7 +57,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 8. Set a medicine's stock to 0: it shows "Out of stock".
 9. As a customer or a guest, try the admin add URL: denied or sent to login.
 
-## Sprint 3a - Cart  [ ]
+## Sprint 3a - Cart  [x]
 **Build:** `ICartService` using Session. AJAX Add to cart. `CartSummary` view component in the navbar. Cart page: change quantity, remove, total. Quantity capped by stock. Prescription badge on cart lines and a notice if any item needs one. Checkout button that sends guests to login and back.
 **Done when:** a guest can fill a cart and carry it through login.
 **How to test**
@@ -71,7 +71,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 8. As a guest, click Checkout, log in: you return to checkout with the cart intact.
 9. As admin, remove a medicine that is in someone's cart: the cart marks it unavailable.
 
-## Sprint 3b - Checkout  [ ]
+## Sprint 3b - Checkout  [x]
 **Build:** `Address` entity and address book. Checkout page: choose or add an address (phone required), prescription upload required if any item needs it, Cash on Delivery summary. `OrderService.PlaceOrder`: reload prices and stock from the database, create Order and OrderItems (price snapshot, address copy), status Pending Review if a prescription medicine is present else Processing, save the prescription privately, empty the cart. **No stock deduction.**
 **Done when:** both order types can be placed correctly.
 **How to test**
@@ -86,7 +86,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 9. `SELECT Stock FROM Medicines` is the same before and after ordering.
 10. The cart is empty after the order. Another customer cannot see this order.
 
-## Sprint 4 - Pharmacist review  [ ]
+## Sprint 4 - Pharmacist review  [x]
 **Build:** Pharmacist queue (Pending Review only), review detail with a prescription viewer (authorised action), Approve and Reject with a reason dropdown plus Other text, `PrescriptionReview` rows, `OrderService` review method with status check and concurrency token, live counters.
 **Done when:** approve and reject work and are recorded.
 **How to test**
@@ -99,7 +99,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 7. Open the same order in two browsers. Approve in the first, then try to act in the second: it says the order was already reviewed. Only one review row exists.
 8. The pharmacist cannot open `/Admin` or the staff pages. The admin cannot call approve or reject (try the URL).
 
-## Sprint 5 - Staff and order history  [ ]
+## Sprint 5 - Staff and order history  [x]
 **Build:** Staff queue (Processing). Order detail. `MarkOnTheWay` in `OrderService`: one transaction that checks stock for every item, deducts it, and sets On the Way. `MarkDelivered`. Customer My Orders and Order detail with a status timeline.
 **Done when:** the full order lifecycle works and stock moves only at On the Way.
 **How to test**
@@ -111,7 +111,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 6. As a customer, My Orders shows only your orders with correct statuses. Changing the order id in the URL to another customer's order gives not found or denied.
 7. A pharmacist, customer or admin calling the staff actions by URL is denied.
 
-## Sprint 6 - Email and password reset  [ ]
+## Sprint 6 - Email and password reset  [x]
 **Build:** MailKit `EmailService`. Rejection email (with the reason) and On the Way email, wrapped in try/catch. Forgot-password flow: request, verify OTP, reset. `PasswordResetOtp` table with the rules in CLAUDE.md.
 **Done when:** the right emails go out and the OTP flow is secure.
 **How to test**
@@ -126,7 +126,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 9. Use the correct code and set a new password: you can log in with it and not with the old one. A weak password is refused by the Identity rules.
 10. `SELECT * FROM PasswordResetOtps`: it holds a hash, not the 6-digit code.
 
-## Sprint 7 - Admin monitoring  [ ]
+## Sprint 7 - Admin monitoring  [x]
 **Build:** Admin dashboard counts. Orders list (filter by status and date) and a read-only order detail. Review history with decision, reason, pharmacist, `DecidedAt`, turnaround and filters, plus a count per reason. Login history with filters and paging. Users page to create Pharmacist and PharmacyStaff accounts.
 **Done when:** the admin can see everything and change nothing about orders.
 **How to test**
@@ -137,7 +137,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 5. The admin pages have no approve, reject or status buttons. Posting those actions directly is denied.
 6. Customer, pharmacist and staff cannot open any admin page.
 
-## Sprint 8 - SignalR and notifications  [ ]
+## Sprint 8 - SignalR and notifications  [x]
 **Build:** `Notification` repository, `INotificationService` (save then push), `NotificationHub` (`[Authorize]`, role groups), `CatalogHub` (public), `NotificationBell` view component (unread count, latest 5, AJAX mark as read), events from CLAUDE.md, live catalog updates last.
 **Done when:** live updates arrive without refreshing and offline users still see their notifications.
 **How to test (use two browsers)**
@@ -150,7 +150,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 7. As a logged-out guest on the catalog, have the admin add a medicine: the card appears live. Edit the price, set stock to 0, remove it: each updates live. The Network tab shows small WebSocket messages, not page reloads.
 8. A logged-out user trying to connect to the notification hub is refused.
 
-## Sprint 9 - Polish and test  [ ]
+## Sprint 9 - Polish and test  [x]
 **Build:** UI pass using the style guide, loading, empty and error states, custom error pages, phone layout, demo data (at least 12 medicines, some with images, orders in every status), code cleanup, short README.
 **Done when:** the full scenarios below pass on a fresh database.
 **How to test**

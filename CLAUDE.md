@@ -15,9 +15,10 @@ The student must be able to explain every line in a viva. Write simple, readable
 beginner-friendly code with short comments. No clever tricks, no extra abstractions.
 
 ## Current state
-- The project is a FRESH Visual Studio 2022 template: ASP.NET Core Web App (MVC), namespace `PharmaDesk`, Individual Accounts, with the Identity pages scaffolded (Login, Register, Logout at least) under `Areas/Identity/Pages/Account`. Nothing else is built.
-- Everything (design, database, features) is built by Claude Code, sprint by sprint, from this file and `docs/SPRINTS.md`.
-- Track progress by ticking sprints in `docs/SPRINTS.md`.
+- ALL sprints (0 to 9) are built, tested and committed (ticked in `docs/SPRINTS.md`). The app is feature-complete.
+- Changes after Sprint 9: search-first home page (search box, category chips, medicine grid); development tools, DevController and test email page removed from the admin dashboard; cart and "Add to cart" hidden from Pharmacist, PharmacyStaff and Admin, and `/Cart` blocked for them.
+- Current phase: UI refresh and animations before submission. Do not change features, business rules or the database for UI work. Read `.claude/skills/pharmadesk-ui/SKILL.md` and the animation skills (`animate`, `animation-performance`, `find-animation-opportunities`, `improve-animations`) before UI work.
+- `Data/ApplicationUser.cs` is an unused template leftover; `Program.cs` uses the default `IdentityUser`.
 
 ## Stack
 - C# ASP.NET Core MVC, Razor views, Bootstrap 5, jQuery, AJAX, Bootstrap Icons
