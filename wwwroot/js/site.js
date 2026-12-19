@@ -122,6 +122,27 @@ $(function () {
         }, { passive: true });
     }
 
+    // ----- My orders: filter chips (All / In progress / Delivered / Rejected) -----
+    // Each order row has data-group; we just hide the rows of the other groups.
+    $(document).on("click", ".order-filters .chip", function () {
+        var filter = $(this).data("filter");
+
+        $(".order-filters .chip").removeClass("chip--active").attr("aria-pressed", "false");
+        $(this).addClass("chip--active").attr("aria-pressed", "true");
+
+        var $rows = $(".order-row");
+        var $shown = filter === "all" ? $rows : $rows.filter("[data-group=" + filter + "]");
+        $rows.addClass("d-none");
+        $shown.removeClass("d-none");
+
+        // Play the slide-in again for the rows that are now showing
+        $shown.removeClass("is-visible");
+        $shown.each(function (index) { this.style.setProperty("--i", index % 6); });
+        if (window.revealIn) window.revealIn($(".order-list"));
+
+        $("#ordersNone").toggleClass("d-none", $shown.length > 0);
+    });
+
     // ----- Scroll reveal -----
     // Items with class "reveal" fade up when they scroll into view (see "Motion" in style.css)
     revealIn(document);

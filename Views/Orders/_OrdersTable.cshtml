@@ -1,46 +1,77 @@
-@* A customer's list of orders. Model = list of orders (newest first). *@
+@* A customer's list of orders. Model = list of orders (newest first).
+   Each order is one row (the whole row is a link). A small bar shows how far the order has come.
+   The chips at the top filter the rows in the browser (orders.js); nothing is reloaded. *@
 @model List<Order>
 
 @if (!Model.Any())
 {
-    <div class="table-wrap">
-        <div class="empty-state">
-            <i class="bi bi-box-seam" aria-hidden="true"></i>
-            <h3>No orders yet</h3>
-            <p>When you place an order you can follow it here, from review to delivery.</p>
-            <a class="btn btn-primary" asp-controller="Catalog" asp-action="Index">Browse medicines</a>
-        </div>
+    <div class="empty-hero">
+        <div class="empty-hero__icon"><i class="bi bi-box-seam" aria-hidden="true"></i></div>
+        <h2>No orders yet</h2>
+        <p>When you place an order you can follow it here, from review to delivery.</p>
+        <a class="btn btn-primary" asp-controller="Catalog" asp-action="Index">Browse medicines</a>
     </div>
 }
 else
 {
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Order</th>
-                    <th>Placed</th>
-                    <th>Status</th>
-                    <th class="num">Items</th>
-                    <th class="num">Total</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var order in Model)
-                {
-                    <tr>
-                        <td><strong>#@order.Id</strong></td>
-                        <td>@order.CreatedAt.ToLocalTime().ToString("d MMM yyyy")</td>
-                        <td><partial name="_StatusBadge" model="order.Status" /></td>
-                        <td class="num">@order.Items.Sum(i => i.Quantity)</td>
-                        <td class="num">@MoneyFormat.Rs(order.Total)</td>
-                        <td class="actions-cell">
-                            <a class="btn btn-outline-secondary btn-sm" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">View</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    var activeCount = Model.Count(o => o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Rejected);
+    var deliveredCount = Model.Count(o => o.Status == OrderStatus.Delivered);
+    var rejectedCount = Model.Count(o => o.Status == OrderStatus.Rejected);
+
+    <div class="chip-row order-filters" role="group" aria-label="Show orders">
+        <button type="button" class="chip chip--active" data-filter="all" aria-pressed="true">All <span>@Model.Count</span></button>
+        <button type="button" class="chip" data-filter="active" aria-pressed="false">In progress <span>@activeCount</span></button>
+        <button type="button" class="chip" data-filter="delivered" aria-pressed="false">Delivered <span>@deliveredCount</span></button>
+        @if (rejectedCount > 0)
+        {
+            <button type="button" class="chip" data-filter="rejected" aria-pressed="false">Rejected <span>@rejectedCount</span></button>
+        }
     </div>
+
+    <ul class="order-list">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var order = Model[i];
+
+            // Which group the row belongs to (for the filter chips)
+            var group = order.Status == OrderStatus.Delivered ? "delivered"
+                      : order.Status == OrderStatus.Rejected ? "rejected"
+                      : "active";
+
+            // How many steps are done: the current step counts as done, so a new order already shows some progress
+            var steps = OrderStatus.Steps(order.PrescriptionFile != null);
+            var stepsDone = order.Status == OrderStatus.Rejected ? 1 : steps.IndexOf(order.Status) + 1;
+            var itemCount = order.Items.Sum(item => item.Quantity);
+
+            <li class="order-row reveal" data-group="@group" style="--i: @(i % 6)">
+                <a class="order-row__link" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">
+                    <span class="order-row__main">
+                        <strong class="order-row__id">Order #@order.Id</strong>
+                        <span class="order-row__meta">
+                            @order.CreatedAt.ToLocalTime().ToString("d MMM yyyy")
+                            &middot; @itemCount @(itemCount == 1 ? "item" : "items")
+                            @if (order.PrescriptionFile != null)
+                            {
+                                <span>&middot; <i class="bi bi-prescription2" aria-hidden="true"></i> Prescription</span>
+                            }
+                        </span>
+                    </span>
+
+                    @* One small segment per step. "is-done" segments are filled. *@
+                    <span class="order-row__progress @(order.Status == OrderStatus.Rejected ? "is-rejected" : "")" aria-hidden="true">
+                        @for (var s = 0; s < steps.Count; s++)
+                        {
+                            <span class="@(s < stepsDone ? "is-done" : "")" style="--s: @s"></span>
+                        }
+                    </span>
+
+                    <span class="order-row__status"><partial name="_StatusBadge" model="order.Status" /></span>
+                    <strong class="order-row__total">@MoneyFormat.Rs(order.Total)</strong>
+                    <i class="bi bi-chevron-right order-row__arrow" aria-hidden="true"></i>
+                </a>
+            </li>
+        }
+    </ul>
+
+    <p class="order-list__none muted d-none" id="ordersNone">No orders in this group.</p>
 }

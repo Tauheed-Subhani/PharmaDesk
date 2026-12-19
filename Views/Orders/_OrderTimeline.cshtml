@@ -1,15 +1,9 @@
 @* The status timeline. Model = the Order.
-   A step is "done", "current" or "upcoming". A rejected order stops at the review step. *@
+   A step is "done", "current", "upcoming" or "rejected". A rejected order stops at the review step.
+   --n is the step number: the line fills in one step after another (see "Order timeline" in style.css). *@
 @model Order
 @{
-    var hasPrescription = Model.PrescriptionFile != null;
-
-    // The steps an order passes through, in order (the review step only exists for prescription orders)
-    var path = new List<string>();
-    if (hasPrescription) path.Add(OrderStatus.PendingReview);
-    path.Add(OrderStatus.Processing);
-    path.Add(OrderStatus.OnTheWay);
-    path.Add(OrderStatus.Delivered);
+    var steps = OrderStatus.Steps(Model.PrescriptionFile != null);
 
     var labels = new Dictionary<string, string>
     {
@@ -18,29 +12,41 @@
         { OrderStatus.OnTheWay, "On the way" },
         { OrderStatus.Delivered, "Delivered" }
     };
+    var icons = new Dictionary<string, string>
+    {
+        { OrderStatus.PendingReview, "bi-prescription2" },
+        { OrderStatus.Processing, "bi-box-seam" },
+        { OrderStatus.OnTheWay, "bi-truck" },
+        { OrderStatus.Delivered, "bi-house-check" }
+    };
 
     var rejected = Model.Status == OrderStatus.Rejected;
-    var currentIndex = path.IndexOf(Model.Status);
+    var currentIndex = steps.IndexOf(Model.Status);
     // A rejected order was stopped at the review step
     if (rejected) currentIndex = 0;
 }
 
 <ol class="timeline" aria-label="Order progress">
-    <li class="timeline__step timeline__step--done">
-        <span class="timeline__label">Order placed</span>
-        <span class="timeline__time">@Model.CreatedAt.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</span>
+    <li class="timeline__step timeline__step--done" style="--n: 0">
+        <span class="timeline__dot" aria-hidden="true"><i class="bi bi-receipt"></i></span>
+        <span class="timeline__text">
+            <span class="timeline__label">Order placed</span>
+            <span class="timeline__time">@Model.CreatedAt.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</span>
+        </span>
     </li>
 
-    @for (var i = 0; i < path.Count; i++)
+    @for (var i = 0; i < steps.Count; i++)
     {
-        var step = path[i];
+        var step = steps[i];
         string state;
         string label = labels[step];
+        string icon = icons[step];
 
         if (rejected && i == 0)
         {
             state = "rejected";
             label = "Prescription rejected";
+            icon = "bi-x-lg";
         }
         else if (rejected)
         {
@@ -59,8 +65,15 @@
             state = "upcoming";
         }
 
-        <li class="timeline__step timeline__step--@state" @(state == "current" ? "aria-current=step" : "")>
-            <span class="timeline__label">@label</span>
+        <li class="timeline__step timeline__step--@state" style="--n: @(i + 1)" @(state == "current" ? "aria-current=step" : "")>
+            <span class="timeline__dot" aria-hidden="true"><i class="bi @icon"></i></span>
+            <span class="timeline__text">
+                <span class="timeline__label">@label</span>
+                @if (state == "current")
+                {
+                    <span class="timeline__time">Now</span>
+                }
+            </span>
         </li>
     }
 </ol>

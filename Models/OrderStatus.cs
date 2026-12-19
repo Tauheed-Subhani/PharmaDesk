@@ -1,4 +1,4 @@
-namespace PharmaDesk.Models;
+﻿namespace PharmaDesk.Models;
 
 // The only place the order status strings are typed.
 // Everywhere else use these constants.
@@ -15,6 +15,19 @@ public static class OrderStatus
     {
         PendingReview, Processing, Rejected, OnTheWay, Delivered
     };
+
+    // The steps an order passes through after it is placed, in order.
+    // The prescription review step only exists for orders with a prescription.
+    // (Used by the progress bar in "My orders" and by the order timeline.)
+    public static List<string> Steps(bool hasPrescription)
+    {
+        var steps = new List<string>();
+        if (hasPrescription) steps.Add(PendingReview);
+        steps.Add(Processing);
+        steps.Add(OnTheWay);
+        steps.Add(Delivered);
+        return steps;
+    }
 
     // The ONLY allowed status changes. Anything else is refused.
     //   Pending Review -> Processing   (pharmacist approves)

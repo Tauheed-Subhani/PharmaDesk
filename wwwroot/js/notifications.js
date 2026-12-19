@@ -102,10 +102,24 @@ $(function () {
         ], { duration: 700, easing: "ease-in-out" });
     }
 
+    // On a customer's order page: when THIS order changes, reload the top part of the page
+    // (status, timeline). The timeline then draws itself again up to the new step.
+    function refreshOrderPage(n) {
+        var $live = $("#orderLive");
+        if ($live.length === 0 || !n.link) return;
+        if (n.link !== "/Orders/Details/" + $live.data("order-id")) return;
+
+        $.get(window.location.href).done(function (html) {
+            var $newLive = $("<div>").html(html).find("#orderLive");
+            if ($newLive.length) $live.replaceWith($newLive);
+        });
+    }
+
     connection.on("notificationReceived", function (n) {
         addToBell(n);
         ringBell();
         showToast(n.message, "info");
+        refreshOrderPage(n);
     });
 
     connection.on("queueChanged", refreshLiveAreas);
