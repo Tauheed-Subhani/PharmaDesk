@@ -18,7 +18,7 @@ Define once in `wwwroot/css/style.css`. Never hard-code colours, fonts or radii 
   --danger: #b42318; --warning: #b54708;     --success: #067647;  --info: #175cd3;
   --radius: 12px;    --radius-sm: 8px;
   --shadow: 0 1px 2px rgba(28,43,42,.06), 0 4px 12px rgba(28,43,42,.04);
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Figtree", system-ui, sans-serif;
 }
 ```

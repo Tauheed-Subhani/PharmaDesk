@@ -59,6 +59,69 @@ $(function () {
         }
     });
 
+    // ----- Changing words (home page title) -----
+    // Every few seconds the next phrase slides in and the old one slides out.
+    // Screen readers only hear the phrase that is showing (the others are aria-hidden).
+    $(".rotator").each(function () {
+        var $words = $(this).find(".rotator__word");
+        var delay = parseInt($(this).data("rotate"), 10) || 3000;
+        var current = 0;
+
+        if ($words.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        setInterval(function () {
+            var $old = $words.eq(current);
+            current = (current + 1) % $words.length;
+            var $next = $words.eq(current);
+
+            $old.removeClass("is-active").addClass("is-leaving").attr("aria-hidden", "true");
+            $next.removeClass("is-leaving").addClass("is-active").removeAttr("aria-hidden");
+
+            // Once the old phrase has slid out, put it back below, ready for its next turn
+            setTimeout(function () { $old.removeClass("is-leaving"); }, 700);
+        }, delay);
+    });
+
+    // ----- Hero: the picture and icons follow the mouse a little, and the picture scrolls slower -----
+    // We change the CSS "translate" property, so the zoom animation (which uses "transform") keeps running.
+    var hero = document.getElementById("hero");
+    if (hero && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        var heroImg = hero.querySelector(".hero__img");
+        var floaters = hero.querySelectorAll(".floater");
+        var mouseX = 0, mouseY = 0, scrollY = 0;
+
+        function moveHero() {
+            // Picture: up to 12px with the mouse (opposite way), plus a slow scroll effect
+            heroImg.style.translate = (mouseX * -12) + "px " + (mouseY * -12 + scrollY * 0.25) + "px";
+            // Icons: each moves by its own data-depth
+            floaters.forEach(function (icon) {
+                var depth = parseInt(icon.dataset.depth, 10) || 10;
+                icon.style.translate = (mouseX * depth) + "px " + (mouseY * depth) + "px";
+            });
+        }
+
+        // Only on a computer with a mouse
+        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+            hero.addEventListener("mousemove", function (e) {
+                var box = hero.getBoundingClientRect();
+                mouseX = (e.clientX - box.left) / box.width - 0.5;  // -0.5 (left) to 0.5 (right)
+                mouseY = (e.clientY - box.top) / box.height - 0.5;  // -0.5 (top) to 0.5 (bottom)
+                moveHero();
+            });
+            hero.addEventListener("mouseleave", function () {
+                mouseX = 0; mouseY = 0;
+                moveHero();
+            });
+        }
+
+        window.addEventListener("scroll", function () {
+            // Stop working once the hero is off the screen
+            if (window.scrollY > hero.offsetHeight) return;
+            scrollY = window.scrollY;
+            moveHero();
+        }, { passive: true });
+    }
+
     // ----- Scroll reveal -----
     // Items with class "reveal" fade up when they scroll into view (see "Motion" in style.css)
     revealIn(document);

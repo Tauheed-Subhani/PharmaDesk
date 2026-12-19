@@ -17,6 +17,7 @@ beginner-friendly code with short comments. No clever tricks, no extra abstracti
 ## Current state
 - ALL sprints (0 to 9) are built, tested and committed (ticked in `docs/SPRINTS.md`). The app is feature-complete.
 - Changes after Sprint 9: search-first home page (search box, category chips, medicine grid); development tools, DevController and test email page removed from the admin dashboard; cart and "Add to cart" hidden from Pharmacist, PharmacyStaff and Admin, and `/Cart` blocked for them.
+- UI refresh decisions: site logo and hero picture come from `Hero/` (copied to `wwwroot/images/site/`); Privacy page renamed "Privacy policy"; Log in and Create account require a ticked "I agree to the privacy policy" box, checked on the server too (no database field is stored); the prescription message lives in the footer; avoid wrapping sections in cards.
 - Current phase: UI refresh and animations before submission. Do not change features, business rules or the database for UI work. Read `.claude/skills/pharmadesk-ui/SKILL.md` and the animation skills (`animate`, `animation-performance`, `find-animation-opportunities`, `improve-animations`) before UI work.
 - `Data/ApplicationUser.cs` is an unused template leftover; `Program.cs` uses the default `IdentityUser`.
 
@@ -124,7 +125,7 @@ Goal: a clean, modern, trustworthy healthcare look. Bootstrap is only the base.
 ```
 (Full token list, component rules and the "avoid AI-template look" checklist are in `.claude/skills/pharmadesk-ui/SKILL.md`. Read it before ANY UI work.)
 - Colours, radius, shadows come from CSS variables in `wwwroot/css/style.css`. No hard-coded colours in views.
-- Fonts: Fraunces (page titles and hero only) and Figtree (everything else) from Google Fonts, with fallbacks. Do not use Inter, Roboto or Arial as the visible font.
+- Fonts: Plus Jakarta Sans (page titles and hero only, weight 800, not italic) and Figtree (everything else) from Google Fonts, with fallbacks. Do not use Inter, Roboto or Arial as the visible font.
 - White surfaces on a warm off-white background, one light shadow level, generous spacing. Do not wrap every section in a card.
 - Same wording everywhere ("Log in", "Create account", "Add to cart", "Approve", "Reject").
 - Every list needs an empty state; slow actions need a loading state; failures need a clear message. Buttons show hover/focus states. Use toasts for feedback.

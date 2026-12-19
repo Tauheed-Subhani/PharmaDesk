@@ -1,17 +1,51 @@
 ﻿@{
-    ViewData["Title"] = "Privacy";
+    ViewData["Title"] = "Privacy policy";
 }
 
-<h1 class="page-title">Privacy</h1>
-<p class="page-lead">What PharmaDesk keeps about you and who can see it.</p>
+@* A plain reading page: one column, headings and short paragraphs. No cards. *@
+<article class="policy">
+    <h1 class="page-title">Privacy policy</h1>
+    <p class="page-lead">What PharmaDesk keeps about you, why, and who can see it.</p>
 
-<div style="max-width: 60ch;">
     <h2>What we store</h2>
-    <p>Your account details, your delivery addresses, your orders and any prescription you upload.</p>
+    <ul>
+        <li>Your account: your email address and a protected (hashed) copy of your password. We never store the password itself.</li>
+        <li>Your delivery addresses: name, phone number, address, city, province and postal code.</li>
+        <li>Your orders: the medicines, quantities, prices, status and the delivery address used.</li>
+        <li>Any prescription you upload with an order.</li>
+        <li>Your notifications on this site.</li>
+        <li>Each log in attempt: the time, whether it worked, your IP address and your browser name. This helps us spot misuse of an account.</li>
+    </ul>
 
-    <h2 class="mt-4">Who can see it</h2>
+    <h2>Why we store it</h2>
+    <p>Only to run your orders: to check prescriptions, prepare your medicines, deliver them to you, and tell you how your order is going.</p>
+
+    <h2>Who can see it</h2>
+    <ul>
+        <li><strong>You</strong> can see your own orders, addresses and notifications. No other customer can.</li>
+        <li><strong>Our pharmacist</strong> can see orders that need a prescription, and the prescription you uploaded, to approve or reject it.</li>
+        <li><strong>Our pharmacy staff</strong> can see the orders they prepare and the delivery address, so they can send them out.</li>
+        <li><strong>The admin</strong> can see orders, pharmacist decisions and log in history to keep the pharmacy running safely.</li>
+    </ul>
+
+    <h2>Prescriptions</h2>
     <p>
-        You can see your own orders and addresses. A prescription can only be opened by you and by the pharmacist
-        who reviews it. It is never shown on a public page.
+        A prescription is saved in a private folder that is not on the public website. It can only be opened by you and by our pharmacist.
+        It is never shown on a public page and never sent by email.
     </p>
-</div>
+
+    <h2>Emails</h2>
+    <p>
+        We email you only when your order is rejected, when it is on the way, and when you ask for a code to reset your password.
+        We do not send advertising and we do not share your email address.
+    </p>
+
+    <h2>Payment</h2>
+    <p>You pay in cash when your order arrives. We never ask for or store card or bank details.</p>
+
+    <h2>Cookies</h2>
+    <p>We use only the cookies the site needs to work: one to keep you logged in, one for your cart, and one that protects forms from misuse. There are no tracking or advertising cookies.</p>
+
+    <h2>Questions</h2>
+    <p>If you want to know what we hold about you, or want it changed, please contact the pharmacy.</p>
+</article>

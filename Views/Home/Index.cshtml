@@ -6,44 +6,49 @@
     var showCounts = string.IsNullOrEmpty(Model.Search) && Model.CategoryId == null;
 }
 
-@* ---------- Hero ---------- *@
-<section class="hero" aria-labelledby="heroTitle">
-    <div class="hero__text">
-        <span class="hero__tag anim-rise" style="--d: 0">
-            <i class="bi bi-shield-check" aria-hidden="true"></i>Every prescription checked by a pharmacist
-        </span>
-        <h1 id="heroTitle" class="hero-title">
-            <span class="anim-rise d-block" style="--d: 1">Your medicines,</span>
-            <span class="anim-rise d-block hero-title__accent" style="--d: 2">delivered with care.</span>
-        </h1>
-        <p class="hero__lead anim-rise" style="--d: 3">
-            Order genuine medicines online from PharmaDesk. Pay in cash when your order arrives at your door.
-        </p>
-        <div class="hero__actions anim-rise" style="--d: 4">
-            <a href="#shop" class="btn btn-primary btn-lg">Shop medicines <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-            <a href="#categories" class="btn btn-outline-secondary btn-lg">Browse categories</a>
-        </div>
+@* ---------- Hero: a full-width band right under the header (see "FullWidth" in _Layout) ---------- *@
+@section FullWidth {
+<section class="hero" id="hero" aria-labelledby="heroTitle">
+    @* The picture covers the whole band. It wipes in, then zooms very slowly forever,
+       moves a little with the mouse and scrolls slower than the page (site.js + style.css). *@
+    <div class="hero__bg" id="heroBg" aria-hidden="true">
+        <img class="hero__img" src="~/images/site/hero-bg.webp" alt="" width="1740" height="904" fetchpriority="high" />
     </div>
 
-    <div class="hero__media" aria-hidden="true">
-        <img class="hero__img" src="~/images/site/hero.webp" alt="" width="622" height="316" fetchpriority="high" />
+    @* Faint medical icons that float behind the text. data-depth = how much they follow the mouse. *@
+    <div class="hero__floaters" aria-hidden="true">
+        <i class="bi bi-capsule floater" data-depth="18" style="--x: 4%;  --y: 16%; --s: 38px; --t: 9s;  --r: -20deg"></i>
+        <i class="bi bi-plus-lg floater" data-depth="30" style="--x: 38%; --y: 10%; --s: 24px; --t: 7s;  --r: 0deg"></i>
+        <i class="bi bi-heart-pulse floater" data-depth="12" style="--x: 30%; --y: 80%; --s: 34px; --t: 11s; --r: 10deg"></i>
+        <i class="bi bi-capsule-pill floater" data-depth="24" style="--x: 2%;  --y: 72%; --s: 28px; --t: 8s;  --r: 25deg"></i>
+        <i class="bi bi-droplet floater" data-depth="36" style="--x: 44%; --y: 52%; --s: 22px; --t: 10s; --r: 0deg"></i>
+    </div>
 
-        <div class="hero-float hero-float--top">
-            <span class="hero-float__icon"><i class="bi bi-cash-coin"></i></span>
-            <span>
-                <strong>Cash on delivery</strong>
-                <small>Pay when your order arrives</small>
-            </span>
-        </div>
-        <div class="hero-float hero-float--bottom">
-            <span class="hero-float__icon"><i class="bi bi-truck"></i></span>
-            <span>
-                <strong>Track every step</strong>
-                <small>From review to your door</small>
-            </span>
+    <div class="container hero__inner">
+        <div class="hero__text">
+            @* Each line slides up from behind an invisible edge ("mask") *@
+            <h1 id="heroTitle" class="hero-title">
+                <span class="mask-line"><span class="mask-line__in" style="--d: 0">Your medicines,</span></span>
+                <span class="mask-line hero-title__accent">
+                    @* The phrase changes every few seconds (site.js). Only the shown one is read out. *@
+                    <span class="mask-line__in rotator" style="--d: 1" data-rotate="3200">
+                        <span class="rotator__word is-active">delivered with care.</span>
+                        <span class="rotator__word" aria-hidden="true">pharmacist checked.</span>
+                        <span class="rotator__word" aria-hidden="true">paid at your door.</span>
+                    </span>
+                </span>
+            </h1>
+            <p class="hero__lead anim-rise" style="--d: 4">
+                Order genuine medicines online from PharmaDesk. Pay in cash when your order arrives at your door.
+            </p>
+            <div class="hero__actions anim-rise" style="--d: 5">
+                <a href="#shop" class="btn btn-primary btn-lg btn-sheen">Shop medicines <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <a href="#categories" class="btn btn-outline-secondary btn-lg">Browse categories</a>
+            </div>
         </div>
     </div>
 </section>
+}
 
 @* ---------- Why PharmaDesk (true facts about how the app works) ---------- *@
 <section class="trust-strip reveal" aria-label="Why PharmaDesk">
@@ -96,15 +101,6 @@
     <partial name="_CatalogBrowser" model="Model" />
 </section>
 
-@* ---------- Prescription banner ---------- *@
-<section class="rx-banner reveal" aria-labelledby="rxTitle">
-    <div class="rx-banner__text">
-        <h2 id="rxTitle">Have a prescription?</h2>
-        <p>Add your medicines to the cart and upload a photo or PDF of your prescription at checkout. Our pharmacist reviews it before your order is sent.</p>
-        <a href="#shop" class="btn btn-light">Find your medicine <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-    </div>
-    <i class="bi bi-file-earmark-medical rx-banner__art" aria-hidden="true"></i>
-</section>
 
 @section Scripts {
     <script src="~/js/catalog.js" asp-append-version="true"></script>

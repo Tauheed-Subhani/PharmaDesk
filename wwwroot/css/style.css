@@ -43,7 +43,7 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   /* Fonts */
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Figtree", system-ui, sans-serif;
 
   /* Spacing scale */
@@ -100,8 +100,8 @@ h3 { font-size: 16px; }
 .page-title,
 .hero-title {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   color: var(--text);
 }
 .page-title { font-size: 28px; margin-bottom: var(--s2); }
@@ -155,20 +155,9 @@ h3 { font-size: 16px; }
   min-height: 44px;
 }
 .brand:hover { color: var(--text); }
-.brand__mark {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  background: var(--brand);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  transition: transform 0.3s var(--ease-out);
-}
-.brand:hover .brand__mark { transform: rotate(-12deg); }
-.brand__name { font-weight: 700; font-size: 22px; letter-spacing: -0.02em; }
-.brand__name span { color: var(--brand); }
+/* The logo picture: 36px tall in the header */
+.brand__logo { display: block; height: 46px; width: auto; transition: transform 0.3s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .brand:hover .brand__logo { transform: scale(1.03); } }
 
 /* Search box in the header */
 .header-search { grid-area: search; position: relative; max-width: 620px; width: 100%; justify-self: center; }
@@ -319,15 +308,60 @@ h3 { font-size: 16px; }
 .cat-bar__link.is-active::after { transform: scaleX(1); }
 .cat-bar__link.is-active { color: var(--brand-dark); font-weight: 600; }
 
+/* ---------- Footer (dark teal, full width) ---------- */
 .site-footer {
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 14px;
-  padding: var(--s5) 0;
+  background: var(--brand-dark);
+  color: color-mix(in srgb, #fff 72%, var(--brand-dark));
+  font-size: 15px;
 }
-.site-footer a { color: var(--muted); }
-.site-footer a:hover { color: var(--brand); }
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer a:hover { color: #fff; text-decoration: underline; }
+
+/* "Have a prescription?" row at the top of the footer */
+.footer-rx {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s5);
+  padding: var(--s7) 0;
+  border-bottom: 1px solid color-mix(in srgb, #fff 14%, transparent);
+}
+.footer-rx > div { max-width: 620px; }
+.footer-rx h2 { color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 32px; letter-spacing: -0.02em; margin-bottom: var(--s2); }
+.footer-rx p { margin: 0; font-size: 17px; }
+.site-footer .footer-rx .btn-light { color: var(--brand-dark); text-decoration: none; }
+
+/* Logo + three columns of links */
+.footer-cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s6);
+  padding: var(--s7) 0 var(--s6);
+}
+@media (min-width: 768px) { .footer-cols { grid-template-columns: 2fr repeat(3, 1fr); } }
+.footer-logo { height: 48px; width: auto; margin-bottom: var(--s3); }
+.footer-about p { max-width: 38ch; margin: 0; }
+.site-footer h3 {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: var(--s3);
+}
+.site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+
+/* Copyright line */
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s4) 0;
+  border-top: 1px solid color-mix(in srgb, #fff 14%, transparent);
+  font-size: 14px;
+}
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -1481,115 +1515,68 @@ h3 { font-size: 16px; }
 .section-link .bi { transition: transform 0.2s var(--ease-out); }
 .section-link:hover .bi { transform: translateX(3px); }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: a full-width band under the header ---------- */
 .hero {
   position: relative;
-  display: grid;
-  gap: var(--s5);
-  align-items: center;
-  padding: var(--s6) var(--s5) 0;
-  border-radius: calc(var(--radius) * 2);
-  background:
-    radial-gradient(120% 90% at 0% 0%, var(--brand-soft) 0%, transparent 60%),
-    linear-gradient(180deg, color-mix(in srgb, var(--brand-soft) 55%, var(--surface)), var(--surface));
-  border: 1px solid var(--border);
   overflow: hidden;
+  background: var(--brand-soft);
 }
-@media (min-width: 992px) {
-  .hero {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    padding: var(--s7) 0 var(--s7) var(--s7);
-    min-height: 440px;
-  }
-}
-.hero__tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  padding: 6px var(--s3);
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--brand-dark);
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: var(--s4);
-}
-.hero__tag .bi { color: var(--brand); }
-.hero .hero-title { font-size: 40px; line-height: 1.08; margin-bottom: var(--s4); letter-spacing: -0.02em; }
-.hero-title__accent { color: var(--brand); font-style: italic; }
-@media (min-width: 768px) { .hero .hero-title { font-size: 52px; } }
-.hero__lead { font-size: 18px; color: var(--muted); max-width: 46ch; margin-bottom: var(--s5); }
-.hero__actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.hero__inner { position: relative; z-index: 2; padding-top: var(--s7); padding-bottom: var(--s6); }
 
-.hero__media { position: relative; align-self: stretch; min-height: 220px; }
+/* The picture. On a phone it sits under the text; on a computer it covers the whole band. */
+.hero { display: flex; flex-direction: column; }
+.hero__bg { position: relative; height: 240px; overflow: hidden; order: 2; }
 .hero__img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 70% center;
-  /* fade the left edge into the hero background */
-  mask-image: linear-gradient(to right, transparent 0%, #000 22%);
-  border-radius: var(--radius) 0 0 0;
+  object-position: 100% center;
 }
 @media (min-width: 992px) {
-  .hero__media { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; }
-  .hero__img { border-radius: 0; }
+  .hero {
+    flex-direction: row;
+    align-items: center;
+    /* Fills most of the screen under the header, but never gets silly on very tall screens */
+    min-height: clamp(540px, calc(100vh - 150px), 740px);
+  }
+  .hero__bg { position: absolute; inset: 0; height: auto; z-index: 0; }
+  .hero__img { object-position: right center; }
+  /* A soft light wash on the left, so the text is always easy to read */
+  .hero__bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+      color-mix(in srgb, var(--brand-soft) 95%, transparent) 0%,
+      color-mix(in srgb, var(--brand-soft) 80%, transparent) 42%,
+      transparent 68%);
+  }
+  .hero__inner { padding-top: var(--s8); padding-bottom: var(--s8); }
+  .hero__text { max-width: 56%; }
 }
+/* Title size grows with the screen width (28-40px on phones, 40-68px on bigger screens) */
+.hero .hero-title { font-size: clamp(28px, 9vw, 40px); line-height: 1.08; margin-bottom: var(--s4); }
+@media (min-width: 768px) { .hero .hero-title { font-size: clamp(40px, 4.6vw, 68px); } }
+.hero-title__accent { color: var(--brand); }
+/* Each changing phrase stays on one line, so the title never jumps in height */
+.rotator__word { white-space: nowrap; }
+.hero__lead { font-size: 18px; color: var(--text); opacity: 0.8; max-width: 46ch; margin-bottom: var(--s5); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
 
-/* Small white cards floating over the picture */
-.hero-float {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  padding: var(--s3) var(--s4);
-  background: var(--surface);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-hover);
-  font-size: 14px;
-  line-height: 1.3;
-}
-.hero-float strong { display: block; color: var(--brand-dark); }
-.hero-float small { color: var(--muted); }
-.hero-float__icon {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-sm);
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-size: 20px;
-}
-.hero-float--top { top: var(--s5); right: var(--s5); }
-.hero-float--bottom { bottom: var(--s5); left: 18%; }
-@media (max-width: 575.98px) {
-  .hero-float--bottom { display: none; }
-  .hero-float--top { top: var(--s3); right: var(--s3); }
-}
-
-/* ---------- Trust strip ---------- */
+/* ---------- Trust strip: a plain row of facts (no box around it) ---------- */
 .trust-strip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s4);
-  margin-top: var(--s5);
-  padding: var(--s5);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.5);
+  gap: var(--s5) var(--s4);
+  padding: var(--s6) 0;
+  border-bottom: 1px solid var(--border);
 }
 @media (min-width: 992px) {
-  .trust-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: var(--s5) 0; }
-  .trust-item { padding: 0 var(--s5); }
-  .trust-item + .trust-item { border-left: 1px solid var(--border); }
+  .trust-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .trust-item { display: flex; align-items: center; gap: var(--s3); }
 @media (max-width: 575.98px) {
-  .trust-strip { padding: var(--s4); }
   .trust-item { flex-direction: column; align-items: flex-start; gap: var(--s1); }
 }
 .trust-item > .bi { font-size: 28px; color: var(--brand); flex: 0 0 auto; }
@@ -1611,21 +1598,21 @@ h3 { font-size: 16px; }
   align-items: center;
   text-align: center;
   gap: var(--s2);
-  padding: var(--s5) var(--s3) var(--s4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.25);
+  padding: var(--s3) var(--s2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
   color: var(--text);
   font-family: var(--font-body);
   cursor: pointer;
-  transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), border-color 0.2s ease;
+  transition: transform 0.3s var(--ease-out);
 }
 .cat-tile__icon {
-  width: 60px;
-  height: 60px;
+  width: 72px;
+  height: 72px;
   display: grid;
   place-items: center;
-  border-radius: 18px;
+  border-radius: 50%;
   background: var(--brand-soft);
   color: var(--brand);
   font-size: 26px;
@@ -1635,45 +1622,14 @@ h3 { font-size: 16px; }
 .cat-tile__name { font-weight: 600; font-size: 15px; line-height: 1.3; }
 .cat-tile__count { font-size: 13px; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) {
-  .cat-tile:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-hover);
-    border-color: color-mix(in srgb, var(--brand) 35%, var(--border));
-  }
+  .cat-tile:hover { transform: translateY(-4px); }
   .cat-tile:hover .cat-tile__icon { background: var(--brand); color: #fff; transform: rotate(-8deg); }
 }
 .cat-tile:active { transform: scale(0.97); }
 /* The tile of the category that is filtering the grid */
-.cat-tile.is-active { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.cat-tile.is-active .cat-tile__name { color: var(--brand-dark); }
+.cat-tile.is-active .cat-tile__icon { box-shadow: 0 0 0 4px var(--brand-soft); }
 .cat-tile.is-active .cat-tile__icon { background: var(--brand); color: #fff; }
-
-/* ---------- Prescription banner ---------- */
-.rx-banner {
-  position: relative;
-  overflow: hidden;
-  margin-top: var(--s7);
-  padding: var(--s6) var(--s5);
-  border-radius: calc(var(--radius) * 2);
-  background:
-    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--brand) 70%, white) 0%, transparent 55%),
-    var(--brand-dark);
-  color: #fff;
-}
-@media (min-width: 768px) { .rx-banner { padding: var(--s7); } }
-.rx-banner__text { position: relative; max-width: 560px; z-index: 1; }
-.rx-banner h2 { color: #fff; font-family: var(--font-display); font-size: 32px; margin-bottom: var(--s3); }
-.rx-banner p { color: color-mix(in srgb, #fff 85%, var(--brand)); font-size: 17px; margin-bottom: var(--s5); }
-.rx-banner__art {
-  position: absolute;
-  right: -10px;
-  bottom: -40px;
-  font-size: 220px;
-  line-height: 1;
-  color: #fff;
-  opacity: 0.08;
-  transform: rotate(-12deg);
-  pointer-events: none;
-}
 
 /* ==========================================================================
    Motion
@@ -1705,27 +1661,110 @@ h3 { font-size: 16px; }
   animation: rise 0.8s var(--ease-out) both;
   animation-delay: calc(var(--d, 0) * 90ms + 80ms);
 }
-.hero__img { animation: heroImage 1.2s var(--ease-out) both; }
 @keyframes heroImage {
   from { opacity: 0; transform: scale(1.06); }
-  to   { opacity: 1; transform: none; }
-}
-/* Floating cards: pop in, then drift slowly up and down */
-.hero-float--top {
-  animation: floatIn 0.6s var(--ease-out) 0.6s backwards, drift 6s ease-in-out 1.2s infinite;
-}
-.hero-float--bottom {
-  animation: floatIn 0.6s var(--ease-out) 0.8s backwards, drift 7s ease-in-out 1.4s infinite reverse;
-}
-@keyframes floatIn {
-  from { opacity: 0; transform: translateY(14px) scale(0.96); }
   to   { opacity: 1; transform: none; }
 }
 @keyframes drift {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-8px); }
 }
-.rx-banner__art { animation: drift 8s ease-in-out infinite; }
+
+/* ----- Hero motion ----- */
+
+/* 1. The picture wipes in from the right, like a curtain opening */
+.hero__bg { animation: wipeIn 1.3s var(--ease-in-out) both; }
+@keyframes wipeIn {
+  from { clip-path: inset(0 0 0 100%); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+/* 2. Then it zooms in and out very slowly, forever ("Ken Burns" effect).
+      site.js also moves it a little with the mouse and the scroll (the "translate" property),
+      which does not fight with this "transform" animation. */
+.hero__img {
+  transform-origin: 75% 55%;
+  animation: kenBurns 18s ease-in-out 1.3s infinite alternate;
+  transition: translate 0.6s var(--ease-out);
+}
+@keyframes kenBurns {
+  from { transform: scale(1.04); }
+  to   { transform: scale(1.14); }
+}
+
+/* 3. Title lines slide up from behind an invisible edge, one after the other */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  /* room for letters that hang below the line (g, y, p) */
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.mask-line__in {
+  display: block;
+  animation: maskUp 1s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 140ms + 250ms);
+}
+@keyframes maskUp {
+  from { transform: translateY(105%); }
+  to   { transform: none; }
+}
+
+/* 4. The second line changes every few seconds (site.js).
+      All phrases sit in the same grid cell. The new one slides up from below the edge,
+      the old one slides up and out of sight. */
+.rotator { display: grid; }
+.rotator__word {
+  grid-area: 1 / 1;
+  transform: translateY(105%);
+  transition: transform 0.7s var(--ease-in-out);
+}
+.rotator__word.is-active { transform: none; }
+.rotator__word.is-leaving { transform: translateY(-105%); }
+
+/* 5. Faint medical icons drift behind the text, each at its own speed.
+      Position, size, speed and tilt come from --x, --y, --s, --t, --r in the view.
+      site.js moves them a little with the mouse (deeper icons move more). */
+.hero__floaters { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.floater {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  font-size: var(--s);
+  color: var(--brand);
+  opacity: 0.18;
+  rotate: var(--r);
+  animation: floatAround var(--t) ease-in-out infinite;
+  transition: translate 0.8s var(--ease-out);
+}
+.floater:nth-child(even) { animation-direction: reverse; }
+@keyframes floatAround {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33%      { transform: translate(8px, -18px) rotate(8deg); }
+  66%      { transform: translate(-8px, 10px) rotate(-6deg); }
+}
+@media (max-width: 991.98px) {
+  .hero__floaters { display: none; }
+}
+
+/* 6. A light shine sweeps across the main button every few seconds */
+.btn-sheen { position: relative; overflow: hidden; }
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  animation: sheen 4.5s var(--ease-in-out) 2s infinite;
+  pointer-events: none;
+}
+@keyframes sheen {
+  0%       { transform: translateX(-150%) skewX(-20deg); }
+  35%, 100% { transform: translateX(350%) skewX(-20deg); }
+}
 
 /* Scroll reveal. The "js" class is added in the <head>, so without JavaScript
    everything simply shows. site.js adds "is-visible" when an element scrolls into view.
@@ -1798,3 +1837,12 @@ h3 { font-size: 16px; }
   }
   .js .reveal { opacity: 1; }
 }
+
+/* ---------- Privacy policy page: a plain reading column ---------- */
+.policy { max-width: 68ch; }
+.policy h2 { font-size: 20px; margin-top: var(--s6); margin-bottom: var(--s2); }
+.policy ul { padding-left: 1.2em; display: grid; gap: var(--s2); }
+.policy p, .policy li { color: var(--text); line-height: 1.65; }
+
+/* The "I agree to the privacy policy" box on Log in / Create account */
+.privacy-check a { font-weight: 600; }

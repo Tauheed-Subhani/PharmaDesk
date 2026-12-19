@@ -1,4 +1,4 @@
-@page
+﻿@page
 @model RegisterModel
 @{
     ViewData["Title"] = "Create account";
@@ -30,6 +30,17 @@
             <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
         </div>
 
+        @* Privacy policy box: must be ticked. The browser checks it (data-val-required) and the server checks it again. *@
+        <div class="form-check privacy-check mb-4">
+            <input class="form-check-input" asp-for="Input.AcceptPrivacy"
+                   data-val-required="Please tick the box to agree to the privacy policy." />
+            <label class="form-check-label" asp-for="Input.AcceptPrivacy">
+                I have read and agree to the
+                <a asp-area="" asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener">privacy policy</a>
+            </label>
+            <span asp-validation-for="Input.AcceptPrivacy" class="text-danger d-block"></span>
+        </div>
+
         <button id="registerSubmit" type="submit" class="btn btn-primary w-100">Create account</button>
     </form>
 
@@ -40,4 +51,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/privacy-check.js" asp-append-version="true"></script>
 }

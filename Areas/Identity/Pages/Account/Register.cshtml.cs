@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -46,6 +46,9 @@ public class RegisterModel : PageModel
         [Display(Name = "Confirm password")]
         [Compare("Password", ErrorMessage = "The two passwords do not match.")]
         public string? ConfirmPassword { get; set; }
+
+        // Must be ticked. Checked on the server in OnPostAsync (never trust the browser alone).
+        public bool AcceptPrivacy { get; set; }
     }
 
     public void OnGet(string? returnUrl = null)
@@ -57,6 +60,12 @@ public class RegisterModel : PageModel
     {
         returnUrl ??= Url.Content("~/");
         ReturnUrl = returnUrl;
+
+        // The privacy policy box must be ticked
+        if (!Input.AcceptPrivacy)
+        {
+            ModelState.AddModelError("Input.AcceptPrivacy", "Please tick the box to agree to the privacy policy.");
+        }
 
         if (!ModelState.IsValid)
         {
