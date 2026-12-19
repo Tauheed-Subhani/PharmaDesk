@@ -1488,13 +1488,24 @@ h3 { font-size: 16px; }
 .stat__number { font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--text); }
 .stat__label { color: var(--muted); font-size: 14px; }
 
+/* The prescription box: scrolls when the picture is zoomed in */
 .prescription-viewer {
-  background: var(--surface);
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  overflow: hidden;
+  overflow: auto;
+  max-height: 75vh;
+  display: grid;
+  place-items: center;
 }
-.prescription-viewer img { display: block; width: 100%; height: auto; }
+.prescription-viewer.is-zoomed { place-items: start; cursor: move; }
+.prescription-viewer img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  transition: width 0.35s var(--ease-out), rotate 0.35s var(--ease-out);
+}
 .prescription-viewer iframe { display: block; width: 100%; height: 70vh; border: 0; }
 
 /* ---------- Admin medicines ---------- */
@@ -2064,3 +2075,150 @@ h3 { font-size: 16px; }
 .order-side__block:last-child { border-bottom: 0; }
 .order-side h2 { font-size: 16px; margin-bottom: var(--s2); }
 .order-side h2 .bi { color: var(--brand); margin-right: var(--s1); }
+
+/* ==========================================================================
+   Dashboards: a strip of numbers (no cards, lines between them)
+   ========================================================================== */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: var(--s7);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.stat-strip__item { padding: var(--s4) var(--s3); }
+.stat-strip__item + .stat-strip__item { border-left: 1px solid var(--border); }
+@media (min-width: 768px) { .stat-strip__item { padding: var(--s5) var(--s5); } }
+.stat-strip__number {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(32px, 6vw, 48px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-strip__item--main .stat-strip__number { color: var(--brand); }
+.stat-strip__label { display: block; font-size: 14px; color: var(--muted); margin-top: var(--s1); }
+
+/* A small green dot that breathes: "this page is live" */
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 2px 1px 4px;
+  border-radius: 50%;
+  background: var(--success);
+  vertical-align: middle;
+  animation: livePulse 2s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.8); }
+}
+
+/* ==========================================================================
+   Pharmacist queue: one row per order
+   ========================================================================== */
+.queue-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.queue-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "main btn" "wait btn";
+  align-items: center;
+  gap: var(--s1) var(--s4);
+  padding: var(--s4) var(--s2);
+  border-bottom: 1px solid var(--border);
+  /* each row slides in, one after the other */
+  animation: rise 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition: background-color 0.2s ease;
+}
+/* after a live reload, rows that were already there stay still */
+.queue-row.is-old { animation: none; }
+@media (min-width: 768px) {
+  .queue-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "main wait btn";
+    padding: var(--s4);
+  }
+}
+.queue-row:hover { background: var(--surface); }
+.queue-row__main { grid-area: main; min-width: 0; }
+.queue-row__id { display: flex; align-items: center; gap: var(--s2); font-size: 17px; }
+.queue-row__meta { display: block; font-size: 14px; color: var(--muted); }
+.queue-row__next {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.queue-row__wait { grid-area: wait; font-size: 14px; color: var(--muted); white-space: nowrap; }
+.queue-row__wait.is-late { color: var(--warning); font-weight: 600; }
+.queue-row__btn { grid-area: btn; }
+.queue-row__btn .bi { transition: transform 0.2s var(--ease-out); }
+.queue-row__btn:hover .bi { transform: translateX(3px); }
+
+.empty-hero__icon--done { background: var(--success-soft); color: var(--success); }
+
+/* ==========================================================================
+   Pharmacist review page
+   ========================================================================== */
+.review-layout { display: grid; gap: var(--s6); }
+@media (min-width: 992px) {
+  .review-layout { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); align-items: start; }
+  /* the decision stays in view while the prescription is scrolled */
+  .review-side { position: sticky; top: 140px; }
+}
+
+.review-doc__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+.review-doc__bar h2 { margin: 0; }
+.review-doc__bar h2 .bi { color: var(--brand); margin-right: var(--s1); }
+.review-doc__tools { display: flex; gap: var(--s1); }
+.review-doc__tools .btn-icon:hover { background: var(--brand-soft); color: var(--brand-dark); }
+
+/* Medicines that need no prescription are shown quieter */
+.order-items--compact .order-item { grid-template-columns: 1fr auto; grid-template-areas: "name total"; align-items: center; padding: var(--s3) 0; }
+.order-item.is-plain strong { font-weight: 600; color: var(--muted); }
+
+.decision { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-top: var(--s3); }
+
+/* The reject form slides open below the buttons.
+   Animating grid rows from 0fr to 1fr lets the box grow to its real height. */
+.reject-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.4s var(--ease-out), opacity 0.3s ease;
+}
+.reject-panel.is-open { grid-template-rows: 1fr; opacity: 1; }
+.reject-panel__inner { overflow: hidden; }
+.reject-panel.is-open .reject-panel__inner { padding-top: var(--s4); }
+.reject-panel:not(.is-open) .reject-panel__inner { visibility: hidden; }
+
+/* Each reason is a whole clickable line with a round tick */
+.reason-list { display: grid; gap: var(--s2); }
+.reason-option {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.reason-option:hover { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
+.reason-option input { accent-color: var(--danger); width: 18px; height: 18px; flex: 0 0 auto; margin: 0; }
+.reason-option:has(input:checked) { border-color: var(--danger); background: var(--danger-soft); }
+.reason-option:has(input:focus-visible) { outline: 2px solid var(--danger); outline-offset: 2px; }

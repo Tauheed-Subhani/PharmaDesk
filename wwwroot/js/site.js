@@ -143,6 +143,27 @@ $(function () {
         $("#ordersNone").toggleClass("d-none", $shown.length > 0);
     });
 
+    // ----- Numbers that count up from 0 when the page opens (dashboards) -----
+    // <span data-count-to="12">12</span> shows 0, 1, 2 ... 12 over about 0.8 seconds.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        $("[data-count-to]").each(function () {
+            var el = this;
+            var target = parseInt($(el).data("count-to"), 10) || 0;
+            if (target === 0) return;
+
+            var start = null;
+            function step(time) {
+                if (start === null) start = time;
+                var progress = Math.min((time - start) / 800, 1);
+                var eased = 1 - Math.pow(1 - progress, 3);   // fast at first, slow at the end
+                el.textContent = Math.round(target * eased);
+                if (progress < 1) requestAnimationFrame(step);
+            }
+            el.textContent = "0";
+            requestAnimationFrame(step);
+        });
+    }
+
     // ----- Scroll reveal -----
     // Items with class "reveal" fade up when they scroll into view (see "Motion" in style.css)
     revealIn(document);

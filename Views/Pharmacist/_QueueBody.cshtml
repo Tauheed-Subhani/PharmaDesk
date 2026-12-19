@@ -1,61 +1,76 @@
-@* The counters and the queue. Reloaded live when a prescription order arrives or is decided. *@
+﻿@* The counters and the queue. Reloaded live when a prescription order arrives or is decided.
+   The numbers count up when the page opens (site.js, data-count-to). *@
 @model PharmacistQueueViewModel
+@functions {
+    // How long an order has been waiting, in short words: "12 min", "3 h 5 min", "2 days"
+    string WaitText(DateTime createdAtUtc)
+    {
+        var wait = DateTime.UtcNow - createdAtUtc;
+        if (wait.TotalMinutes < 1) return "under 1 min";
+        if (wait.TotalHours < 1) return (int)wait.TotalMinutes + " min";
+        if (wait.TotalDays < 1) return (int)wait.TotalHours + " h " + wait.Minutes + " min";
+        return (int)wait.TotalDays + ((int)wait.TotalDays == 1 ? " day" : " days");
+    }
+}
 
-<div class="stat-row">
-    <div class="stat">
-        <div class="stat__number">@Model.Counters.WaitingForReview</div>
-        <div class="stat__label">Waiting for review</div>
+@* Three numbers in a row, with lines between them (no cards) *@
+<div class="stat-strip">
+    <div class="stat-strip__item stat-strip__item--main">
+        <span class="stat-strip__number" data-count-to="@Model.Counters.WaitingForReview">@Model.Counters.WaitingForReview</span>
+        <span class="stat-strip__label">Waiting for review</span>
     </div>
-    <div class="stat">
-        <div class="stat__number">@Model.Counters.ApprovedToday</div>
-        <div class="stat__label">Approved today</div>
+    <div class="stat-strip__item">
+        <span class="stat-strip__number" data-count-to="@Model.Counters.ApprovedToday">@Model.Counters.ApprovedToday</span>
+        <span class="stat-strip__label"><i class="bi bi-check2-circle" aria-hidden="true"></i> Approved today</span>
     </div>
-    <div class="stat">
-        <div class="stat__number">@Model.Counters.RejectedToday</div>
-        <div class="stat__label">Rejected today</div>
+    <div class="stat-strip__item">
+        <span class="stat-strip__number" data-count-to="@Model.Counters.RejectedToday">@Model.Counters.RejectedToday</span>
+        <span class="stat-strip__label"><i class="bi bi-x-circle" aria-hidden="true"></i> Rejected today</span>
     </div>
 </div>
 
-<h2>Waiting for review</h2>
+<h2 class="mb-3">Waiting for review</h2>
 @if (!Model.Orders.Any())
 {
-    <div class="table-wrap mt-3">
-        <div class="empty-state">
-            <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
-            <h3>Nothing to review</h3>
-            <p>New prescription orders will show up here as soon as customers place them.</p>
-        </div>
+    <div class="empty-hero">
+        <div class="empty-hero__icon empty-hero__icon--done"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></div>
+        <h2>All caught up</h2>
+        <p>New prescription orders will show up here as soon as customers place them.</p>
     </div>
 }
 else
 {
-    <div class="table-wrap mt-3">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Order</th>
-                    <th>Customer</th>
-                    <th>Placed</th>
-                    <th class="num">Items</th>
-                    <th class="num">Total</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var order in Model.Orders)
-                {
-                    <tr>
-                        <td><strong>#@order.Id</strong></td>
-                        <td>@order.ShipFullName</td>
-                        <td>@order.CreatedAt.ToLocalTime().ToString("d MMM, h:mm tt")</td>
-                        <td class="num">@order.Items.Sum(i => i.Quantity)</td>
-                        <td class="num">@MoneyFormat.Rs(order.Total)</td>
-                        <td class="actions-cell">
-                            <a class="btn btn-primary btn-sm" asp-action="Review" asp-route-id="@order.Id">Review</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <ul class="queue-list">
+        @for (var i = 0; i < Model.Orders.Count; i++)
+        {
+            var order = Model.Orders[i];
+            var waitedHours = (DateTime.UtcNow - order.CreatedAt).TotalHours;
+
+            @* data-id lets notifications.js animate only NEW rows after a live reload *@
+            <li class="queue-row" data-id="@order.Id" style="--i: @(i % 8)">
+                <div class="queue-row__main">
+                    <strong class="queue-row__id">
+                        Order #@order.Id
+                        @if (i == 0)
+                        {
+                            <span class="queue-row__next">Next up</span>
+                        }
+                    </strong>
+                    <span class="queue-row__meta">
+                        @order.ShipFullName &middot; @order.Items.Sum(item => item.Quantity) items
+                        &middot; @MoneyFormat.Rs(order.Total)
+                    </span>
+                </div>
+
+                @* Waiting more than 2 hours shows in amber, so the pharmacist sees it first *@
+                <span class="queue-row__wait @(waitedHours >= 2 ? "is-late" : "")" title="Placed @order.CreatedAt.ToLocalTime().ToString("d MMM, h:mm tt")">
+                    <i class="bi bi-clock" aria-hidden="true"></i> Waiting @WaitText(order.CreatedAt)
+                </span>
+
+                <a class="btn btn-primary queue-row__btn" asp-action="Review" asp-route-id="@order.Id">
+                    Review <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </li>
+        }
+    </ul>
 }

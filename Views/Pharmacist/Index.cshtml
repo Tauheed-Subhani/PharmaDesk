@@ -4,7 +4,7 @@
 }
 
 <h1 class="page-title">Prescription review</h1>
-<p class="page-lead">Orders that contain a prescription medicine wait here for your decision. Oldest first. This page updates by itself.</p>
+<p class="page-lead">Orders with a prescription medicine wait here for your decision, oldest first. <span class="live-dot" aria-hidden="true"></span> This page updates by itself.</p>
 
 @* data-live-url: notifications.js reloads this area when the queue changes *@
 <div id="liveQueue" data-live-url="@Url.Action("QueueBody", "Pharmacist")">

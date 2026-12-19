@@ -81,7 +81,15 @@ $(function () {
             $("[data-live-url]").each(function () {
                 var $area = $(this);
                 $.get($area.data("live-url")).done(function (html) {
+                    // Remember which rows were already on screen
+                    var oldIds = $area.find("[data-id]").map(function () { return $(this).data("id"); }).get();
+
                     $area.html(html);
+
+                    // Rows that were there before should not slide in again; only new rows do
+                    $area.find("[data-id]").each(function () {
+                        if (oldIds.indexOf($(this).data("id")) !== -1) $(this).addClass("is-old");
+                    });
                 });
             });
         }, 300);

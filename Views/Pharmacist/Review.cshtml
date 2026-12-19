@@ -3,60 +3,77 @@
     ViewData["Title"] = "Review order #" + Model.Order.Id;
     var order = Model.Order;
     var prescriptionUrl = Url.Action("Show", "Prescriptions", new { orderId = order.Id });
+
+    // Open the reject panel straight away when the page comes back with a reject error
+    var rejectOpen = !ViewData.ModelState.IsValid || Model.Reject.ReasonCategory != null;
 }
 
-<p class="mb-4">
-    <a asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to the queue</a>
+<p class="mb-3">
+    <a class="back-link" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to the queue</a>
 </p>
 
-<h1 class="page-title">Order #@order.Id</h1>
-<p class="page-lead">
+<header class="order-head anim-rise" style="--d: 0">
+    <div>
+        <h1 class="page-title mb-1">Order #@order.Id</h1>
+        <p class="muted mb-0">
+            Placed @order.CreatedAt.ToLocalTime().ToString("d MMM yyyy, h:mm tt") by <strong>@order.ShipFullName</strong>
+        </p>
+    </div>
     <partial name="_StatusBadge" model="order.Status" />
-    &nbsp;Placed @order.CreatedAt.ToLocalTime().ToString("d MMM yyyy, h:mm tt") by @order.ShipFullName
-</p>
+</header>
 
-<div class="row g-5">
+<div class="review-layout">
     @* ---------- The prescription ---------- *@
-    <div class="col-12 col-lg-7">
-        <h2>Prescription</h2>
-        <div class="prescription-viewer mt-3">
+    <section class="review-doc anim-rise" style="--d: 1" aria-labelledby="docTitle">
+        <div class="review-doc__bar">
+            <h2 id="docTitle"><i class="bi bi-file-earmark-medical" aria-hidden="true"></i> Prescription</h2>
+            <div class="review-doc__tools">
+                @if (!Model.PrescriptionIsPdf)
+                {
+                    @* Zoom and turn the picture (review.js). Only for pictures, a PDF has its own tools. *@
+                    <button type="button" class="btn-icon" data-doc="out" aria-label="Zoom out"><i class="bi bi-zoom-out"></i></button>
+                    <button type="button" class="btn-icon" data-doc="in" aria-label="Zoom in"><i class="bi bi-zoom-in"></i></button>
+                    <button type="button" class="btn-icon" data-doc="rotate" aria-label="Turn the picture"><i class="bi bi-arrow-clockwise"></i></button>
+                }
+                <a class="btn-icon" href="@prescriptionUrl" target="_blank" rel="noopener" aria-label="Open in a new tab"><i class="bi bi-box-arrow-up-right"></i></a>
+            </div>
+        </div>
+
+        <div class="prescription-viewer" id="docViewer">
             @if (Model.PrescriptionIsPdf)
             {
                 <iframe src="@prescriptionUrl" title="Prescription PDF for order @order.Id"></iframe>
             }
             else
             {
-                <img src="@prescriptionUrl" alt="Prescription for order @order.Id" />
+                <img id="docImage" src="@prescriptionUrl" alt="Prescription for order @order.Id" />
             }
         </div>
-        <p class="small-text mt-2">
-            <a href="@prescriptionUrl" target="_blank" rel="noopener">Open the prescription in a new tab</a>
-        </p>
-    </div>
+    </section>
 
-    @* ---------- The order and the decision ---------- *@
-    <div class="col-12 col-lg-5">
+    @* ---------- The order and the decision (stays in view while scrolling on a computer) ---------- *@
+    <aside class="review-side anim-rise" style="--d: 2">
         <h2>Medicines ordered</h2>
-        <div class="table-wrap mt-3">
-            <table class="data-table">
-                <tbody>
-                    @foreach (var item in order.Items)
-                    {
-                        <tr>
-                            <td>
-                                <strong>@item.Medicine?.Name</strong>
-                                <div class="muted">@item.Medicine?.Strength</div>
-                                @if (item.Medicine?.RequiresPrescription == true)
-                                {
-                                    <div class="mt-1"><partial name="_PrescriptionBadge" /></div>
-                                }
-                            </td>
-                            <td class="num">&times; @item.Quantity</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <ul class="order-items order-items--compact">
+            @foreach (var item in order.Items)
+            {
+                var needsRx = item.Medicine?.RequiresPrescription == true;
+                <li class="order-item @(needsRx ? "" : "is-plain")">
+                    <span class="order-item__name">
+                        <strong>@item.Medicine?.Name</strong> <span class="muted">@item.Medicine?.Strength</span>
+                        @if (needsRx)
+                        {
+                            <span class="d-block mt-1"><partial name="_PrescriptionBadge" /></span>
+                        }
+                        else
+                        {
+                            <span class="d-block small-text muted">No prescription needed</span>
+                        }
+                    </span>
+                    <strong class="order-item__total">&times; @item.Quantity</strong>
+                </li>
+            }
+        </ul>
 
         <h2 class="mt-5">Your decision</h2>
 
@@ -69,43 +86,54 @@
         }
         else
         {
-            <form asp-action="Approve" asp-route-id="@order.Id" method="post" class="mt-3">
-                <button type="submit" class="btn btn-primary w-100">
-                    <i class="bi bi-check2" aria-hidden="true"></i>Approve
-                </button>
-            </form>
-
-            <hr class="my-4" />
-
-            <form id="rejectForm" asp-action="Reject" asp-route-id="@order.Id" method="post">
-                <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
-                @Html.ValidationMessage("Reject", new { @class = "text-danger" })
-
-                <div class="mb-3">
-                    <label for="reasonCategory" class="form-label">Reason for rejecting</label>
-                    <select id="reasonCategory" name="reasonCategory" class="form-select">
-                        <option value="">Choose a reason</option>
-                        @foreach (var reason in RejectionReasons.All)
-                        {
-                            <option value="@reason" selected="@(Model.Reject.ReasonCategory == reason)">@reason</option>
-                        }
-                    </select>
-                    <span class="text-danger">@Html.ValidationMessage("ReasonCategory")</span>
-                </div>
-
-                <div class="mb-3" id="reasonNoteBox" hidden>
-                    <label for="reasonNote" class="form-label">Please explain</label>
-                    <textarea id="reasonNote" name="reasonNote" class="form-control" rows="3" maxlength="500">@Model.Reject.ReasonNote</textarea>
-                    <span class="text-danger">@Html.ValidationMessage("ReasonNote")</span>
-                </div>
-
-                <button type="submit" class="btn btn-outline-danger w-100">
+            <div class="decision">
+                <form asp-action="Approve" asp-route-id="@order.Id" method="post">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-check2" aria-hidden="true"></i>Approve
+                    </button>
+                </form>
+                <button type="button" class="btn btn-outline-danger btn-lg w-100" id="showReject"
+                        aria-expanded="@(rejectOpen ? "true" : "false")" aria-controls="rejectPanel">
                     <i class="bi bi-x-lg" aria-hidden="true"></i>Reject
                 </button>
-                <p class="small-text muted mt-2 mb-0">Rejecting stops the whole order, including medicines that need no prescription. The customer can place a new order.</p>
-            </form>
+            </div>
+
+            @* The reject form opens below the buttons (review.js). The server checks the reason again. *@
+            <div class="reject-panel @(rejectOpen ? "is-open" : "")" id="rejectPanel">
+                <div class="reject-panel__inner">
+                    <form id="rejectForm" asp-action="Reject" asp-route-id="@order.Id" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
+                        @Html.ValidationMessage("Reject", new { @class = "text-danger" })
+
+                        <fieldset class="mb-3">
+                            <legend class="form-label">Why are you rejecting it?</legend>
+                            <div class="reason-list" id="reasonList">
+                                @foreach (var reason in RejectionReasons.All)
+                                {
+                                    <label class="reason-option">
+                                        <input type="radio" name="reasonCategory" value="@reason" checked="@(Model.Reject.ReasonCategory == reason)" />
+                                        <span>@reason</span>
+                                    </label>
+                                }
+                            </div>
+                            <span class="text-danger">@Html.ValidationMessage("ReasonCategory")</span>
+                        </fieldset>
+
+                        <div class="mb-3" id="reasonNoteBox" hidden>
+                            <label for="reasonNote" class="form-label">Please explain</label>
+                            <textarea id="reasonNote" name="reasonNote" class="form-control" rows="3" maxlength="500">@Model.Reject.ReasonNote</textarea>
+                            <span class="text-danger">@Html.ValidationMessage("ReasonNote")</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger w-100">Reject this order</button>
+                        <p class="small-text muted mt-2 mb-0">
+                            Rejecting stops the whole order, including medicines that need no prescription. The customer can place a new order.
+                        </p>
+                    </form>
+                </div>
+            </div>
         }
-    </div>
+    </aside>
 </div>
 
 @section Scripts {
