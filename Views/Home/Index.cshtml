@@ -1,13 +1,110 @@
 ﻿@model CatalogViewModel
 @{
     ViewData["Title"] = "Home";
+
+    // Number of medicines per category for the tiles (only when the list is not filtered)
+    var showCounts = string.IsNullOrEmpty(Model.Search) && Model.CategoryId == null;
 }
 
-@* The home page IS the shop: search first, medicines right below. *@
-<h1 class="page-title home-title">What do you need today?</h1>
-<p class="page-lead">Search by name or pick a category. You pay in cash when your order arrives.</p>
+@* ---------- Hero ---------- *@
+<section class="hero" aria-labelledby="heroTitle">
+    <div class="hero__text">
+        <span class="hero__tag anim-rise" style="--d: 0">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>Every prescription checked by a pharmacist
+        </span>
+        <h1 id="heroTitle" class="hero-title">
+            <span class="anim-rise d-block" style="--d: 1">Your medicines,</span>
+            <span class="anim-rise d-block hero-title__accent" style="--d: 2">delivered with care.</span>
+        </h1>
+        <p class="hero__lead anim-rise" style="--d: 3">
+            Order genuine medicines online from PharmaDesk. Pay in cash when your order arrives at your door.
+        </p>
+        <div class="hero__actions anim-rise" style="--d: 4">
+            <a href="#shop" class="btn btn-primary btn-lg">Shop medicines <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a href="#categories" class="btn btn-outline-secondary btn-lg">Browse categories</a>
+        </div>
+    </div>
 
-<partial name="_CatalogBrowser" model="Model" />
+    <div class="hero__media" aria-hidden="true">
+        <img class="hero__img" src="~/images/site/hero.webp" alt="" width="622" height="316" fetchpriority="high" />
+
+        <div class="hero-float hero-float--top">
+            <span class="hero-float__icon"><i class="bi bi-cash-coin"></i></span>
+            <span>
+                <strong>Cash on delivery</strong>
+                <small>Pay when your order arrives</small>
+            </span>
+        </div>
+        <div class="hero-float hero-float--bottom">
+            <span class="hero-float__icon"><i class="bi bi-truck"></i></span>
+            <span>
+                <strong>Track every step</strong>
+                <small>From review to your door</small>
+            </span>
+        </div>
+    </div>
+</section>
+
+@* ---------- Why PharmaDesk (true facts about how the app works) ---------- *@
+<section class="trust-strip reveal" aria-label="Why PharmaDesk">
+    <div class="trust-item">
+        <i class="bi bi-patch-check" aria-hidden="true"></i>
+        <div><strong>Genuine medicines</strong><span>Stocked by our own pharmacy</span></div>
+    </div>
+    <div class="trust-item">
+        <i class="bi bi-person-badge" aria-hidden="true"></i>
+        <div><strong>Pharmacist-checked</strong><span>Every prescription is reviewed</span></div>
+    </div>
+    <div class="trust-item">
+        <i class="bi bi-cash-stack" aria-hidden="true"></i>
+        <div><strong>Cash on delivery</strong><span>No card needed</span></div>
+    </div>
+    <div class="trust-item">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        <div><strong>Live order updates</strong><span>See each step as it happens</span></div>
+    </div>
+</section>
+
+@* ---------- Category tiles: clicking one filters the medicines below (catalog.js) ---------- *@
+<section id="categories" class="home-section" aria-labelledby="categoriesTitle">
+    <div class="section-head">
+        <h2 id="categoriesTitle" class="section-title">Shop by category</h2>
+    </div>
+    <div class="cat-tiles">
+        @{ var tileIndex = 0; }
+        @foreach (var category in Model.Categories)
+        {
+            var count = Model.Medicines.Count(m => m.CategoryId == category.Id);
+            <button type="button" class="cat-tile reveal js-category-tile @(Model.CategoryId == category.Id ? "is-active" : "")" data-category="@category.Id" style="--i: @(tileIndex++)">
+                <span class="cat-tile__icon"><i class="bi @CategoryIcon.For(category.Name)" aria-hidden="true"></i></span>
+                <span class="cat-tile__name">@category.Name</span>
+                @if (showCounts)
+                {
+                    <span class="cat-tile__count">@count @(count == 1 ? "medicine" : "medicines")</span>
+                }
+            </button>
+        }
+    </div>
+</section>
+
+@* ---------- All medicines (search and chips work live) ---------- *@
+<section id="shop" class="home-section" aria-labelledby="shopTitle">
+    <div class="section-head">
+        <h2 id="shopTitle" class="section-title">All medicines</h2>
+        <a asp-controller="Catalog" asp-action="Index" class="section-link">Open the full catalog <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <partial name="_CatalogBrowser" model="Model" />
+</section>
+
+@* ---------- Prescription banner ---------- *@
+<section class="rx-banner reveal" aria-labelledby="rxTitle">
+    <div class="rx-banner__text">
+        <h2 id="rxTitle">Have a prescription?</h2>
+        <p>Add your medicines to the cart and upload a photo or PDF of your prescription at checkout. Our pharmacist reviews it before your order is sent.</p>
+        <a href="#shop" class="btn btn-light">Find your medicine <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <i class="bi bi-file-earmark-medical rx-banner__art" aria-hidden="true"></i>
+</section>
 
 @section Scripts {
     <script src="~/js/catalog.js" asp-append-version="true"></script>

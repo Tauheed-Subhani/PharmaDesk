@@ -4,7 +4,7 @@ using PharmaDesk.Services;
 
 namespace PharmaDesk.ViewComponents
 {
-    // The "Medicines" drop-down in the navbar, listing every category
+    // The category bar under the header: "All categories" menu plus one link per category
     public class CategoryMenuViewComponent : ViewComponent
     {
         private readonly IMedicineService _medicineService;

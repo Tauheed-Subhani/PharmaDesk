@@ -1,4 +1,4 @@
-﻿// Site-wide behaviour for every page.
+// Site-wide behaviour for every page.
 
 $(function () {
     // Loading state for forms: after a form is sent, its submit button shows a spinner and is
@@ -34,4 +34,45 @@ $(function () {
             }
         });
     });
+
+    // ----- Header shadow -----
+    // Once the page is scrolled, the sticky header gets a soft shadow
+    var $header = $("#siteHeader");
+    function updateHeader() {
+        $header.toggleClass("is-scrolled", window.scrollY > 8);
+    }
+    $(window).on("scroll", updateHeader);
+    updateHeader();
+
+    // ----- Scroll reveal -----
+    // Items with class "reveal" fade up when they scroll into view (see "Motion" in style.css)
+    revealIn(document);
 });
+
+// Watches the "reveal" items inside root and shows each one when it scrolls into view.
+// catalog.js calls this again after it puts new cards into the grid.
+var revealObserver = null;
+function revealIn(root) {
+    var items = $(root).find(".reveal").not(".is-visible");
+
+    // Old browser: just show everything
+    if (!("IntersectionObserver" in window)) {
+        items.addClass("is-visible");
+        return;
+    }
+
+    if (revealObserver === null) {
+        revealObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    revealObserver.unobserve(entry.target);   // animate only once
+                }
+            });
+        }, { rootMargin: "0px 0px -40px 0px" });
+    }
+
+    items.each(function () {
+        revealObserver.observe(this);
+    });
+}

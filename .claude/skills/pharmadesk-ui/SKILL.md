@@ -39,7 +39,7 @@ Define once in `wwwroot/css/style.css`. Never hard-code colours, fonts or radii 
 - A row of three identical feature cards with icons in coloured circles as the main page content.
 - Big rounded-everything, huge soft shadows, pill buttons everywhere.
 - Placeholder content: lorem ipsum, "John Doe", "Feature 1", fake testimonials, fake statistics.
-- Hover animations that bounce, scale or glow. Use subtle colour or underline changes only.
+- Hover animations that bounce or glow. A small, purposeful lift (translateY up to -4px, scale up to 1.03) with ease-out under 300 ms is allowed on cards and tiles; buttons get a press (scale 0.97). Motion uses the `--ease-out` / `--ease-in-out` tokens, transform and opacity only, and every animation is switched off under `prefers-reduced-motion`.
 - Inter/Roboto/Arial as the visible font. Use the fonts above.
 
 ## Content rules

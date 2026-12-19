@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - PharmaDesk</title>
     <script type="importmap"></script>
+    @* Tells the CSS that JavaScript runs, so scroll animations may hide items until they appear *@
+    <script>document.documentElement.classList.add("js");</script>
 
     @* Fonts: Fraunces (titles and hero only) and Figtree (everything else) *@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,31 +19,39 @@
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-md site-nav">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <i class="bi bi-capsule" aria-hidden="true"></i>PharmaDesk
-                </a>
-                <button class="navbar-toggler order-2 order-md-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse order-3 order-md-0" id="mainNav">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <vc:category-menu />
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-                @* The cart link stays visible on phones (next to the menu button) *@
-                <vc:cart-summary />
+    @{
+        // Pharmacist and staff never browse medicines, so they get no search box
+        var canBrowse = !(User.IsInRole(AppRoles.Pharmacist) || User.IsInRole(AppRoles.PharmacyStaff));
+    }
+    <header class="site-header" id="siteHeader">
+        <div class="container header-main">
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="PharmaDesk home">
+                <span class="brand__mark" aria-hidden="true"><i class="bi bi-capsule"></i></span>
+                <span class="brand__name">Pharma<span>Desk</span></span>
+            </a>
+
+            @if (canBrowse)
+            {
+                @* A normal search form that opens the Medicines page.
+                   On pages with the medicine grid, catalog.js filters the grid live instead. *@
+                <form class="header-search" asp-area="" asp-controller="Catalog" asp-action="Index" method="get" role="search">
+                    <label for="headerSearch" class="visually-hidden">Search medicines</label>
+                    <i class="bi bi-search header-search__icon" aria-hidden="true"></i>
+                    <input id="headerSearch" name="q" type="search" class="header-search__input"
+                           placeholder="Search medicines, for example Panadol" value="@Context.Request.Query["q"]" autocomplete="off" />
+                </form>
+            }
+
+            <div class="header-actions">
+                <partial name="_LoginPartial" />
                 @* The bell is only for logged-in users (it shows nothing for a guest) *@
                 <vc:notification-bell />
+                <vc:cart-summary />
             </div>
-        </nav>
+        </div>
+
+        @* Second row: All categories button and category links (empty for pharmacist and staff) *@
+        <vc:category-menu />
     </header>
 
     <main role="main" class="site-main container">

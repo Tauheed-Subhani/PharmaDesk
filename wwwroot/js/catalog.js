@@ -1,7 +1,9 @@
 // Home and Medicines pages: search and category chips without reloading the page (AJAX).
+// The search box is the one in the header (#headerSearch).
 $(function () {
     var $grid = $("#medicineGrid");
-    var $search = $("#searchBox");
+    var $search = $("#headerSearch");
+    var $tiles = $(".js-category-tile");    // the big category tiles on the home page
     var $category = $("#categoryFilter");   // a hidden box that holds the chosen category id
     var $chips = $("#categoryChips .chip");
     var timer = null;
@@ -17,6 +19,7 @@ $(function () {
                 // Ignore an old answer if a newer search was already sent
                 if (requestNumber === latestRequest) {
                     $grid.html(html);
+                    revealIn($grid);   // the new cards fade up one after another (site.js)
                 }
             })
             .fail(function () {
@@ -36,17 +39,47 @@ $(function () {
             var isChosen = String($(this).data("category")) === String(categoryId);
             $(this).toggleClass("chip--active", isChosen).attr("aria-pressed", isChosen ? "true" : "false");
         });
+        $tiles.each(function () {
+            $(this).toggleClass("is-active", String($(this).data("category")) === String(categoryId));
+        });
+    }
+
+    // Scrolls down to the medicines, unless they are already on the screen
+    function showGrid() {
+        var top = $grid[0].getBoundingClientRect().top;
+        if (top > window.innerHeight * 0.6 || top < 0) {
+            $("#shop, #categoryChips").first()[0].scrollIntoView({ block: "start" });
+        }
     }
 
     // Wait a moment after the last key press, so we do not search on every letter
     $search.on("input", function () {
         clearTimeout(timer);
-        timer = setTimeout(loadMedicines, 300);
+        timer = setTimeout(function () {
+            loadMedicines();
+            showGrid();
+        }, 300);
+    });
+
+    // On this page, Enter in the header search filters here instead of opening the Medicines page
+    $search.closest("form").on("submit", function (event) {
+        event.preventDefault();
+        clearTimeout(timer);
+        loadMedicines();
+        showGrid();
     });
 
     $chips.on("click", function () {
         chooseChip($(this).data("category"));
         loadMedicines();
+    });
+
+    // A category tile on the home page: choose that category (click again to show all)
+    $tiles.on("click", function () {
+        var id = $(this).data("category");
+        chooseChip(String($category.val()) === String(id) ? "" : id);
+        loadMedicines();
+        showGrid();
     });
 
     // The "Clear search" button in the empty state (the grid is replaced, so use a delegated handler)
@@ -58,7 +91,8 @@ $(function () {
 
     // On a computer, the cursor is already in the search box, so the visitor can just type.
     // (Not on a phone: that would pop the keyboard open and hide the medicines.)
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !$search.val()) {
+    // (Not on the home page either: it starts with the welcome banner.)
+    if ($tiles.length === 0 && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !$search.val()) {
         $search.trigger("focus");
     }
 

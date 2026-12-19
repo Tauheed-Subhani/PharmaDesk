@@ -92,8 +92,19 @@ $(function () {
         .withAutomaticReconnect()
         .build();
 
+    // The bell icon swings for a moment when something new arrives
+    function ringBell() {
+        var icon = $bell.find(".bi-bell")[0];
+        if (!icon || !icon.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        icon.animate([
+            { transform: "rotate(0)" }, { transform: "rotate(16deg)" }, { transform: "rotate(-12deg)" },
+            { transform: "rotate(8deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(0)" }
+        ], { duration: 700, easing: "ease-in-out" });
+    }
+
     connection.on("notificationReceived", function (n) {
         addToBell(n);
+        ringBell();
         showToast(n.message, "info");
     });
 

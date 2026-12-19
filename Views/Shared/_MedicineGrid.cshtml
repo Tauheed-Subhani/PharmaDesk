@@ -1,4 +1,4 @@
-@* The grid of cards. Used by the full page and by the AJAX search. *@
+﻿@* The grid of cards. Used by the full page and by the AJAX search. *@
 @model List<Medicine>
 
 @if (!Model.Any())
@@ -14,9 +14,11 @@ else
 {
     <p class="small-text muted mb-3" aria-live="polite">@Model.Count @(Model.Count == 1 ? "medicine" : "medicines")</p>
     <div class="row g-4">
+        @* --i is the card's place in its row: the cards of a row appear one after another *@
+        @{ var index = 0; }
         @foreach (var medicine in Model)
         {
-            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3 reveal" style="--i: @(index++ % 4)">
                 <partial name="_MedicineCard" model="medicine" />
             </div>
         }

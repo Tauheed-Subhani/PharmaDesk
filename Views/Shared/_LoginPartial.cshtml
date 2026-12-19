@@ -1,30 +1,46 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @using PharmaDesk.Services
 @inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
 
-<ul class="navbar-nav align-items-md-center gap-md-2">
+@* The account area in the header.
+   Guest: "Log in" and "Create account". Logged in: an Account menu. *@
 @if (SignInManager.IsSignedIn(User))
 {
-    <li class="nav-item">
-        <a class="nav-link" href="@RoleHome.GetUrl(User)">My home</a>
-    </li>
-    <li class="nav-item">
-        <span class="nav-link muted">@User.Identity?.Name</span>
-    </li>
-    <li class="nav-item">
-        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button type="submit" class="nav-link btn btn-link">Log out</button>
-        </form>
-    </li>
+    <div class="dropdown account-menu">
+        <button class="header-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            <span class="d-none d-lg-inline">Account</span>
+            <i class="bi bi-chevron-down header-icon-btn__chevron d-none d-lg-inline" aria-hidden="true"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end account-menu__panel">
+            <div class="account-menu__who">
+                <span class="small-text muted">Logged in as</span>
+                <strong class="truncate d-block">@User.Identity?.Name</strong>
+            </div>
+            <a class="dropdown-item" href="@RoleHome.GetUrl(User)"><i class="bi bi-house" aria-hidden="true"></i>My home</a>
+            @if (User.IsInRole(AppRoles.Customer))
+            {
+                <a class="dropdown-item" asp-area="" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt" aria-hidden="true"></i>My orders</a>
+                <a class="dropdown-item" asp-area="" asp-controller="Addresses" asp-action="Index"><i class="bi bi-geo-alt" aria-hidden="true"></i>Address book</a>
+            }
+            <div class="dropdown-divider"></div>
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Log out</button>
+            </form>
+        </div>
+    </div>
+
+    @* Pharmacist, staff and admin get a direct button to their work pages *@
+    @if (!AppRoles.CanShop(User))
+    {
+        <a class="btn btn-primary btn-sm d-none d-md-inline-flex" href="@RoleHome.GetUrl(User)">Dashboard</a>
+    }
 }
 else
 {
-    <li class="nav-item">
-        <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Log in</a>
-    </li>
-    <li class="nav-item">
-        <a class="btn btn-primary btn-sm" asp-area="Identity" asp-page="/Account/Register">Create account</a>
-    </li>
+    <a class="header-icon-btn" asp-area="Identity" asp-page="/Account/Login">
+        <i class="bi bi-person" aria-hidden="true"></i>
+        <span>Log in</span>
+    </a>
+    <a class="btn btn-primary btn-sm d-none d-md-inline-flex" asp-area="Identity" asp-page="/Account/Register">Create account</a>
 }
-</ul>

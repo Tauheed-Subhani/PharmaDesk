@@ -1,5 +1,6 @@
 // Shows a small message in the corner of the screen for 4 seconds.
 // type is "success", "danger" or "info". Needs jQuery and #toast-stack in the layout.
+// It slides up when it appears and slides down when it leaves (see .app-toast in style.css).
 function showToast(message, type) {
     type = type || "info";
 
@@ -17,7 +18,16 @@ function showToast(message, type) {
 
     $("#toast-stack").append($toast);
 
+    // Next frame: add the class, so the CSS transition plays from the hidden state
+    requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+            $toast.addClass("is-shown");
+        });
+    });
+
+    // Leave the same way it came in, then remove it
     setTimeout(function () {
-        $toast.fadeOut(200, function () { $(this).remove(); });
+        $toast.removeClass("is-shown");
+        setTimeout(function () { $toast.remove(); }, 400);
     }, 4000);
 }

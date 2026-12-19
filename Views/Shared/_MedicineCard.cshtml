@@ -2,16 +2,12 @@
 @model Medicine
 
 <article class="med-card">
-    <a asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id" tabindex="-1" aria-hidden="true">
+    <a class="med-card__media" asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id" tabindex="-1" aria-hidden="true">
         <partial name="_MedicineImage" model="@(Model.ImagePath ?? string.Empty)"
                  view-data='new ViewDataDictionary(ViewData) { { "Alt", Model.Name } }' />
-    </a>
-    <div class="med-card__body">
-        <h3 class="med-card__name">
-            <a class="med-card__link" asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
-        </h3>
-        <p class="med-card__meta">@Model.Strength &middot; @Model.Category?.Name</p>
-        <div class="med-card__tags">
+
+        @* Labels on top of the picture *@
+        <span class="med-card__tags">
             @if (Model.RequiresPrescription)
             {
                 <partial name="_PrescriptionBadge" />
@@ -20,7 +16,14 @@
             {
                 <span class="badge-stock">Out of stock</span>
             }
-        </div>
+        </span>
+    </a>
+    <div class="med-card__body">
+        <p class="med-card__category">@Model.Category?.Name</p>
+        <h3 class="med-card__name">
+            <a class="med-card__link" asp-controller="Catalog" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        </h3>
+        <p class="med-card__meta">@Model.Strength</p>
         <div class="med-card__footer">
             <span class="med-card__price">@MoneyFormat.Rs(Model.Price)</span>
             @if (!AppRoles.CanShop(User))
@@ -30,11 +33,11 @@
             else if (Model.Stock <= 0)
             {
                 @* Out of stock: the button is there but cannot be used *@
-                <button type="button" class="btn btn-primary btn-sm" disabled>Add to cart</button>
+                <button type="button" class="btn btn-primary btn-sm" disabled><i class="bi bi-cart3" aria-hidden="true"></i>Add to cart</button>
             }
             else
             {
-                <button type="button" class="btn btn-primary btn-sm js-add-to-cart" data-id="@Model.Id">Add to cart</button>
+                <button type="button" class="btn btn-primary btn-sm js-add-to-cart" data-id="@Model.Id"><i class="bi bi-cart3" aria-hidden="true"></i>Add to cart</button>
             }
         </div>
     </div>

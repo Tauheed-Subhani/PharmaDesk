@@ -1,4 +1,4 @@
-@* The ONLY way to show a medicine picture. Never write <img> for medicines by hand.
+﻿@* The ONLY way to show a medicine picture. Never write <img> for medicines by hand.
    Model = the ImagePath. Pass an empty string when there is no image
    (do not pass null, a null model makes the partial use the parent's model).
    Optional: ViewData["Alt"] for the alt text. *@
@@ -8,7 +8,10 @@
 }
 @if (string.IsNullOrWhiteSpace(Model))
 {
-    <div class="med-img med-img--empty" role="img" aria-label="No image available">No image available</div>
+    <div class="med-img med-img--empty" role="img" aria-label="No image available">
+        <i class="bi bi-capsule" aria-hidden="true"></i>
+        <span>No image available</span>
+    </div>
 }
 else
 {

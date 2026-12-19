@@ -1,17 +1,11 @@
-@* The search box, the category chips and the medicine grid.
+﻿@* The category chips and the medicine grid (the search box is in the header).
    Used by the home page and by the Medicines page, so both work the same way.
    catalog.js makes it update without reloading the page. Model = CatalogViewModel. *@
 @model CatalogViewModel
 
-<form id="catalogFilters" class="catalog-search" onsubmit="return false;" role="search">
-    <label for="searchBox" class="visually-hidden">Search medicines</label>
-    <i class="bi bi-search catalog-search__icon" aria-hidden="true"></i>
-    <input id="searchBox" type="search" class="form-control catalog-search__input"
-           placeholder="Search, for example Panadol" value="@Model.Search" autocomplete="off" />
-
-    @* The chip you pick is kept in this hidden box, and catalog.js sends it with every search *@
-    <input id="categoryFilter" type="hidden" value="@Model.CategoryId" />
-</form>
+@* The search box is in the header (#headerSearch). The chosen category is kept in this
+   hidden box, and catalog.js sends both with every search. *@
+<input id="categoryFilter" type="hidden" value="@Model.CategoryId" />
 
 <div class="chip-row" id="categoryChips" role="group" aria-label="Categories">
     <button type="button" class="chip @(Model.CategoryId == null ? "chip--active" : "")" data-category=""
