@@ -4,8 +4,20 @@
     ViewData["Title"] = "Access denied";
 }
 
-<div class="auth-panel">
-    <h1 class="page-title">Access denied</h1>
-    <p class="page-lead">Your account does not have permission to open this page.</p>
-    <a class="btn btn-primary" href="/">Back to home</a>
+@* The same plain look as the 404 and error pages (no boxed panel) *@
+<div class="status-page">
+    <span class="status-page__icon anim-rise" style="--d: 0"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+    <h1 class="page-title anim-rise" style="--d: 1">Access denied</h1>
+    <p class="page-lead anim-rise" style="--d: 2">
+        You are logged in as <strong>@User.Identity?.Name</strong>, and this account cannot open that page.
+        Each role only sees its own screens.
+    </p>
+
+    <div class="d-flex flex-wrap gap-2 anim-rise" style="--d: 3">
+        <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+        @* Log out, then go straight to Log in so another account can be used *@
+        <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/Account/Login", new { area = "Identity" })">
+            <button type="submit" class="btn btn-outline-secondary">Log in with another account</button>
+        </form>
+    </div>
 </div>

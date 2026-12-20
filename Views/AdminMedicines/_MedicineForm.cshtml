@@ -1,69 +1,102 @@
-@* The form shared by Add and Edit. *@
+@* The form shared by Add and Edit, with a live preview of the shop card on the right
+   (medicine-form.js fills the preview while the admin types). *@
 @model MedicineFormViewModel
+@{
+    var categoryName = Model.Categories.FirstOrDefault(c => c.Value == Model.CategoryId?.ToString())?.Text ?? "Category";
+}
 
-<form method="post" enctype="multipart/form-data" class="medicine-form">
-    <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
+<div class="med-form-layout">
+    <form method="post" enctype="multipart/form-data" class="med-form" id="medicineForm">
+        <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
 
-    <div class="row g-3">
-        <div class="col-12 col-md-7">
-            <label asp-for="Name" class="form-label">Name</label>
-            <input asp-for="Name" class="form-control" />
-            <span asp-validation-for="Name" class="text-danger"></span>
-        </div>
-
-        <div class="col-12 col-md-5">
-            <label asp-for="Strength" class="form-label">Strength and pack</label>
-            <input asp-for="Strength" class="form-control" placeholder="500 mg, 20 tablets" />
-            <span asp-validation-for="Strength" class="text-danger"></span>
-        </div>
-
-        <div class="col-12 col-md-6">
-            <label asp-for="CategoryId" class="form-label">Category</label>
-            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
-                <option value="">Choose a category</option>
-            </select>
-            <span asp-validation-for="CategoryId" class="text-danger"></span>
-        </div>
-
-        <div class="col-6 col-md-3">
-            <label asp-for="Price" class="form-label">Price (Rs.)</label>
-            <input asp-for="Price" class="form-control" type="number" step="0.01" min="0" />
-            <span asp-validation-for="Price" class="text-danger"></span>
-        </div>
-
-        <div class="col-6 col-md-3">
-            <label asp-for="Stock" class="form-label">Stock</label>
-            <input asp-for="Stock" class="form-control" type="number" step="1" min="0" />
-            <span asp-validation-for="Stock" class="text-danger"></span>
-        </div>
-
-        <div class="col-12">
-            <div class="form-check">
-                <input asp-for="RequiresPrescription" class="form-check-input" />
-                <label asp-for="RequiresPrescription" class="form-check-label">Prescription required</label>
-            </div>
-        </div>
-
-        <div class="col-12">
-            <label asp-for="ImageFile" class="form-label">Picture (optional)</label>
-
-            @if (!string.IsNullOrEmpty(Model.ExistingImagePath))
-            {
-                <div class="form-image-preview">
-                    <partial name="_MedicineImage" model="@Model.ExistingImagePath"
-                             view-data='new ViewDataDictionary(ViewData) { { "Alt", Model.Name } }' />
+        @* ----- 1. What it is ----- *@
+        <section class="form-section anim-rise" style="--d: 1">
+            <h2 class="form-section__title">Details</h2>
+            <div class="row g-3">
+                <div class="col-12 col-md-7">
+                    <label asp-for="Name" class="form-label">Name</label>
+                    <input asp-for="Name" class="form-control" data-preview="name" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
                 </div>
-                <div class="form-text mb-2">Choose a new file to replace this picture.</div>
-            }
+                <div class="col-12 col-md-5">
+                    <label asp-for="Strength" class="form-label">Strength and pack</label>
+                    <input asp-for="Strength" class="form-control" placeholder="500 mg, 20 tablets" data-preview="strength" />
+                    <span asp-validation-for="Strength" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="CategoryId" class="form-label">Category</label>
+                    <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select" data-preview="category">
+                        <option value="">Choose a category</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger"></span>
+                </div>
+            </div>
+        </section>
 
-            <input asp-for="ImageFile" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp" />
-            <div class="form-text">JPG, PNG or WebP, up to 2 MB.</div>
-            <span asp-validation-for="ImageFile" class="text-danger"></span>
+        @* ----- 2. Price and stock ----- *@
+        <section class="form-section anim-rise" style="--d: 2">
+            <h2 class="form-section__title">Price and stock</h2>
+            <div class="row g-3">
+                <div class="col-6">
+                    <label asp-for="Price" class="form-label">Price (Rs.)</label>
+                    <input asp-for="Price" class="form-control" type="number" step="0.01" min="0" data-preview="price" />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+                <div class="col-6">
+                    <label asp-for="Stock" class="form-label">Stock</label>
+                    <input asp-for="Stock" class="form-control" type="number" step="1" min="0" data-preview="stock" />
+                    <span asp-validation-for="Stock" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="form-check mt-3 rx-check">
+                <input asp-for="RequiresPrescription" class="form-check-input" data-preview="rx" />
+                <label asp-for="RequiresPrescription" class="form-check-label">
+                    <strong>Prescription required</strong>
+                    <span class="d-block small-text muted">Customers must attach a prescription, and the pharmacist checks the order.</span>
+                </label>
+            </div>
+        </section>
+
+        @* ----- 3. Picture ----- *@
+        <section class="form-section anim-rise" style="--d: 3">
+            <h2 class="form-section__title">Picture <span class="muted fw-normal">(optional)</span></h2>
+            <label class="dropzone" for="ImageFile" id="imageDrop">
+                <input asp-for="ImageFile" type="file" class="dropzone__input" accept=".jpg,.jpeg,.png,.webp" data-max-mb="2" />
+                <span class="dropzone__icon"><i class="bi bi-image" aria-hidden="true"></i></span>
+                <span class="dropzone__text" id="imageName">
+                    <strong>@(string.IsNullOrEmpty(Model.ExistingImagePath) ? "Choose a picture" : "Choose a new picture")</strong> or drag it here
+                </span>
+                <span class="dropzone__hint">JPG, PNG or WebP, up to 2 MB</span>
+            </label>
+            <span asp-validation-for="ImageFile" class="text-danger d-block mt-2" id="imageError"></span>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 anim-rise" style="--d: 4">
+            <button type="submit" class="btn btn-primary btn-lg">@(Model.Id == 0 ? "Add medicine" : "Save changes")</button>
+            <a class="btn btn-outline-secondary btn-lg" asp-action="Index">Cancel</a>
         </div>
-    </div>
+    </form>
 
-    <div class="d-flex flex-wrap gap-2 mt-4">
-        <button type="submit" class="btn btn-primary">@(Model.Id == 0 ? "Add medicine" : "Save changes")</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
-    </div>
-</form>
+    @* ----- Live preview: the card as customers will see it ----- *@
+    <aside class="med-preview anim-rise" style="--d: 2" aria-label="Preview">
+        <p class="med-preview__label"><i class="bi bi-eye" aria-hidden="true"></i> How customers will see it</p>
+        <article class="med-card" aria-hidden="true">
+            <div class="med-card__media" id="previewImage">
+                <partial name="_MedicineImage" model="@(Model.ExistingImagePath ?? string.Empty)"
+                         view-data='new ViewDataDictionary(ViewData) { { "Alt", Model.Name } }' />
+                <span class="med-card__tags">
+                    <span id="previewRx" @(Model.RequiresPrescription ? "" : "hidden")><partial name="_PrescriptionBadge" /></span>
+                    <span class="badge-stock" id="previewOut" @(Model.Stock <= 0 ? "" : "hidden")>Out of stock</span>
+                </span>
+            </div>
+            <div class="med-card__body">
+                <p class="med-card__category" id="previewCategory">@categoryName</p>
+                <h3 class="med-card__name" id="previewName">@(string.IsNullOrWhiteSpace(Model.Name) ? "Medicine name" : Model.Name)</h3>
+                <p class="med-card__meta" id="previewStrength">@(string.IsNullOrWhiteSpace(Model.Strength) ? "Strength and pack" : Model.Strength)</p>
+                <div class="med-card__footer">
+                    <span class="med-card__price" id="previewPrice">@MoneyFormat.Rs(Model.Price)</span>
+                </div>
+            </div>
+        </article>
+    </aside>
+</div>

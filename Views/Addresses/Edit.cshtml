@@ -3,10 +3,16 @@
     ViewData["Title"] = "Edit address";
 }
 
-<h1 class="page-title">Edit address</h1>
-<p class="page-lead">Orders you already placed keep the address they were sent to.</p>
+<p class="mb-3">
+    <a class="back-link" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> My addresses</a>
+</p>
 
-<partial name="_AddressForm" model="Model" />
+<h1 class="page-title anim-rise" style="--d: 0">Edit address</h1>
+<p class="page-lead anim-rise" style="--d: 1">Orders you already placed keep the address they were sent to.</p>
+
+<div class="anim-rise" style="--d: 2">
+    <partial name="_AddressForm" model="Model" />
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

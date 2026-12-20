@@ -9,6 +9,16 @@
 <h1 class="page-title">Orders</h1>
 <p class="page-lead">Every order, newest first. You can look but not change: only the pharmacist and the pharmacy staff move orders along.</p>
 
+@* Quick status chips: one click filters the list (the date filters below still work too) *@
+<nav class="chip-row mb-3" aria-label="Filter by status">
+    <a class="chip @(string.IsNullOrEmpty(Model.Status) ? "chip--active" : "")" asp-action="Index">All</a>
+    @foreach (var status in OrderStatus.All)
+    {
+        <a class="chip @(Model.Status == status ? "chip--active" : "")" asp-action="Index" asp-route-status="@status"
+           aria-current="@(Model.Status == status ? "true" : null)">@status</a>
+    }
+</nav>
+
 <form method="get" class="filter-bar" role="search">
     <div>
         <label for="status" class="form-label">Status</label>
@@ -66,7 +76,7 @@ else
                 @foreach (var row in Model.Rows)
                 {
                     <tr>
-                        <td><strong>#@row.Order.Id</strong></td>
+                        <td><a class="order-link" asp-action="Details" asp-route-id="@row.Order.Id">#@row.Order.Id</a></td>
                         <td>
                             @row.Order.ShipFullName
                             <div class="muted small-text">@row.CustomerEmail</div>

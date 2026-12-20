@@ -3,6 +3,10 @@
     ViewData["Title"] = "My addresses";
 }
 
+<p class="mb-3">
+    <a class="back-link" asp-controller="Customer" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> My account</a>
+</p>
+
 <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
     <div>
         <h1 class="page-title mb-1">My addresses</h1>
@@ -13,32 +17,33 @@
 
 @if (!Model.Any())
 {
-    <div class="table-wrap">
-        <div class="empty-state">
-            <i class="bi bi-geo-alt" aria-hidden="true"></i>
-            <h3>No addresses yet</h3>
-            <p>Add a delivery address so you can check out faster.</p>
-            <a class="btn btn-primary" asp-action="Create">Add address</a>
-        </div>
+    <div class="empty-hero anim-rise" style="--d: 1">
+        <span class="empty-hero__icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+        <h2>No addresses yet</h2>
+        <p>Add a delivery address so you can check out faster.</p>
+        <a class="btn btn-primary" asp-action="Create">Add address</a>
     </div>
 }
 else
 {
-    <div class="row g-4">
-        @foreach (var address in Model)
+    @* One row per address, with a line between them (no cards) *@
+    <ul class="address-list">
+        @for (var i = 0; i < Model.Count; i++)
         {
-            <div class="col-12 col-md-6">
-                <div class="address-card h-100">
+            var address = Model[i];
+            <li class="address-row anim-rise" style="--d: @(i + 1)">
+                <span class="address-row__icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                <div class="address-row__text">
                     <partial name="_AddressText" model="address" />
-                    <div class="d-flex flex-wrap gap-2 mt-3">
-                        <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@address.Id">Edit</a>
-                        <form asp-action="Delete" asp-route-id="@address.Id" method="post" class="d-inline"
-                              onsubmit="return confirm('Delete this address?');">
-                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
-                        </form>
-                    </div>
                 </div>
-            </div>
+                <div class="address-row__actions">
+                    <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@address.Id">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@address.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this address?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            </li>
         }
-    </div>
+    </ul>
 }

@@ -86,10 +86,13 @@ else
                 @foreach (var item in Model.Items)
                 {
                     <tr>
-                        <td>@item.Time.ToLocalTime().ToString("d MMM yyyy, h:mm:ss tt")</td>
+                        <td class="nowrap">@item.Time.ToLocalTime().ToString("d MMM yyyy, h:mm tt")</td>
                         <td>@item.Email</td>
                         <td>
-                            <span class="status-badge @(item.Success ? "status-delivered" : "status-rejected")">@(item.Success ? "Success" : "Failed")</span>
+                            @* A coloured dot and a word: green for success, red for failed *@
+                            <span class="login-result @(item.Success ? "is-success" : "is-failed")">
+                                <i class="bi @(item.Success ? "bi-check-circle-fill" : "bi-x-circle-fill")" aria-hidden="true"></i>@(item.Success ? "Success" : "Failed")
+                            </span>
                         </td>
                         <td>@item.IpAddress</td>
                         <td class="truncate" title="@item.UserAgent">@item.UserAgent</td>

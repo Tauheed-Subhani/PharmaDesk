@@ -2372,7 +2372,7 @@ h3 { font-size: 16px; }
 /* On a phone the tabs scroll sideways instead of wrapping onto three lines */
 @media (max-width: 767.98px) {
   .admin-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .admin-tabs__link { white-space: nowrap; }
+  .admin-tabs__link { white-space: nowrap; flex-shrink: 0; } /* keep each tab its full width so they never overlap */
 }
 .admin-tabs__link { transition: color 0.2s ease, border-color 0.25s var(--ease-out); }
 
@@ -2566,3 +2566,127 @@ h3 { font-size: 16px; }
 .admin-contact__label { display: block; font-size: 13px; color: var(--muted); }
 .admin-contact__email { font-size: 18px; font-weight: 700; word-break: break-all; }
 .reset-steps { margin: 0 0 var(--s5); padding-left: var(--s5); display: grid; gap: var(--s2); color: var(--muted); }
+
+/* ==========================================================================
+   My account (customer home)
+   ========================================================================== */
+.account-head { margin-bottom: var(--s5); }
+
+/* The order that is moving right now: one clickable line */
+.account-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  margin-bottom: var(--s5);
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+.account-active:hover { background: color-mix(in srgb, var(--brand-soft) 70%, var(--brand) 12%); color: var(--text); }
+.account-active__text { flex: 1 1 auto; }
+.account-active__go { font-weight: 600; color: var(--brand); white-space: nowrap; }
+.account-active__go .bi { transition: transform 0.2s var(--ease-out); }
+.account-active:hover .account-active__go .bi { transform: translateX(3px); }
+
+/* Quick links: rows with a line between them */
+.account-links { list-style: none; margin: 0; padding: 0; max-width: 640px; border-top: 1px solid var(--border); }
+.account-links li { border-bottom: 1px solid var(--border); }
+.account-links a {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-height: 64px;
+  padding: var(--s3) var(--s2);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+.account-links a:hover { background: var(--surface); }
+.account-links a > .bi:first-child { font-size: 22px; color: var(--brand); }
+.account-links a > span { flex: 1 1 auto; display: grid; }
+.account-links .muted { font-size: 14px; }
+.account-links__arrow { color: var(--muted); transition: transform 0.2s var(--ease-out); }
+.account-links a:hover .account-links__arrow { transform: translateX(3px); color: var(--brand); }
+
+/* ==========================================================================
+   Address book: one row per address (no cards)
+   ========================================================================== */
+.address-list { list-style: none; margin: 0; padding: 0; max-width: 760px; border-top: 1px solid var(--border); }
+.address-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s2) var(--s4);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--border);
+}
+.address-row__icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.address-row__actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--s2); }
+@media (min-width: 576px) {
+  .address-row { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; }
+  .address-row__actions { grid-column: auto; }
+}
+
+/* ==========================================================================
+   Admin: Add / Edit medicine (form on the left, live preview on the right)
+   ========================================================================== */
+.med-form-layout { display: grid; gap: var(--s7); }
+@media (min-width: 992px) {
+  .med-form-layout { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: var(--s8); }
+}
+.med-form { max-width: 680px; }
+.form-section { padding-top: var(--s4); margin-bottom: var(--s6); border-top: 1px solid var(--border); }
+.form-section__title { font-size: 18px; margin-bottom: var(--s4); }
+.rx-check { padding-top: var(--s2); }
+
+.med-preview { position: sticky; top: var(--s6); }
+.med-preview__label { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: var(--s3); }
+.med-preview .med-card { max-width: 300px; }
+.med-preview .med-card__name { transition: color 0.2s ease; }
+
+/* ==========================================================================
+   Admin: order list, order details, login history
+   ========================================================================== */
+.order-link { font-weight: 700; text-decoration: none; }
+.order-link:hover { text-decoration: underline; }
+.nowrap { white-space: nowrap; }
+
+/* "You are only viewing" line: quiet text, no box */
+.view-only { display: flex; gap: var(--s2); align-items: baseline; color: var(--muted); font-size: 14px; margin-bottom: var(--s5); }
+.view-only .bi { color: var(--info); }
+
+/* The pharmacist's decision: smaller values than the dashboard list */
+.decision-list dd { font-size: 15px; font-weight: 600; text-align: right; }
+.decision-list .is-success dd { color: var(--success); }
+.decision-list .is-danger dd { color: var(--danger); }
+
+/* Login result: an icon and a word instead of a status pill */
+.login-result { display: inline-flex; align-items: center; gap: var(--s1); font-weight: 600; white-space: nowrap; }
+.login-result.is-success { color: var(--success); }
+.login-result.is-failed { color: var(--danger); }
+.decision-list > div { gap: var(--s4); }
+
+/* Access denied: an icon in a soft circle instead of a big code number */
+.status-page__icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--s4);
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 28px;
+}
+a.chip { text-decoration: none; }

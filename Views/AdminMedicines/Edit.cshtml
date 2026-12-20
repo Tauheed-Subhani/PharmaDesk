@@ -1,13 +1,21 @@
 @model MedicineFormViewModel
 @{
     ViewData["Title"] = "Edit medicine";
+    ViewData["AdminTab"] = "medicines";
 }
 
-<h1 class="page-title">Edit medicine</h1>
-<p class="page-lead">Change the details, price, stock or picture.</p>
+<partial name="_AdminNav" />
+
+<p class="mb-3">
+    <a class="back-link" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> All medicines</a>
+</p>
+
+<h1 class="page-title anim-rise" style="--d: 0">Edit medicine</h1>
+<p class="page-lead">Change the details, price, stock or picture. Customers see the change straight away.</p>
 
 <partial name="_MedicineForm" model="Model" />
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/medicine-form.js" asp-append-version="true"></script>
 }
