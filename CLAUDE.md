@@ -149,7 +149,7 @@ Goal: a clean, modern, trustworthy healthcare look. Bootstrap is only the base.
 | Pharmacist | pharmacist@pharmadesk.com | Pharma@123 |
 | PharmacyStaff | staff@pharmadesk.com | Staff@123 |
 | Customer | ali@, sara@, zara@pharmadesk.com | Customer@123 |
-Seed medicines (Sprint 2) WITHOUT images. Set `RequireConfirmedAccount = false`.
+Seed medicines (Sprint 2) get the demo pictures (see "Medicines, prescription label, images"). Set `RequireConfirmedAccount = false`.
 
 ## Commands
 - Build: `dotnet build`    Run: `dotnet run` (or F5 in Visual Studio 2022)

@@ -15,15 +15,15 @@ delivery. Delivery itself is done by the pharmacy and is not part of the app.
 | Customer | Check out, keep an address book, follow their own orders, get notifications |
 | Pharmacist | Approve a prescription order, or reject it with a reason |
 | Pharmacy staff | Send approved orders out (stock is taken out here), then mark them delivered |
-| Admin | Manage medicines and pictures, create pharmacist and staff accounts, watch orders, decisions and logins. Cannot change an order or override the pharmacist |
+| Admin | Manage medicines and pictures; create pharmacist and staff accounts; change a user's role, set a new password or remove an account; watch orders, decisions and logins. Cannot change an order or override the pharmacist |
 
 ## Run it
 
 You need Visual Studio 2022 (or the .NET 9 SDK) and SQL Server LocalDB (it comes with Visual Studio).
 
 1. Open `PharmaDesk.sln` and press F5, or run `dotnet run`.
-2. On the first start the app creates the database, the roles, the demo accounts, 19 medicines and
-   8 demo orders (one or more in every status). Nothing else to set up.
+2. On the first start the app creates the database, the roles, the demo accounts, 19 medicines (each
+   with a demo picture) and 8 demo orders (one or more in every status). Nothing else to set up.
 
 ### Test accounts
 
@@ -44,14 +44,13 @@ dotnet ef database drop --force
 
 (or drop `aspnet-PharmaDesk-...` in SQL Server Management Studio, connected to `(localdb)\MSSQLLocalDB`)
 
-## Email
+## No email
 
-Emails (order rejected, order on the way, forgot-password code) are sent by SMTP.
-By default the app sends to a local test mailbox on `localhost:25`: run
-[smtp4dev](https://github.com/rnwood/smtp4dev) or Papercut and open it to read them.
-The settings are in `appsettings.json` under `EmailSettings`. Put a real SMTP password in
-user-secrets, never in Git: `dotnet user-secrets set "EmailSettings:Password" "..."`.
-If no mailbox is running the app still works and logs the problem.
+The app sends no emails, so there is no mail server to set up. Every order change shows up as an
+in-app notification, and a rejected order shows the pharmacist's reason on the customer's order page.
+
+Forgot password shows the admin's email address. The user writes to the admin, the admin sets a new
+password on Admin -> Users -> Manage and gives it to the user outside the app.
 
 ## Good to know
 

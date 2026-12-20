@@ -13,7 +13,7 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 - **Two browsers or one normal and one private window**, so you can be two users at once.
 - **Browser DevTools (F12):** Network tab shows AJAX calls; device toolbar tests phone width.
 - **Database viewer:** SSMS or Azure Data Studio, connected to `(localdb)\MSSQLLocalDB`. Table names below follow EF defaults. Adjust if yours differ.
-- **Mailbox:** smtp4dev or Papercut.
+- **Mailbox:** not needed any more (the app sends no emails since the change after Sprint 9).
 - **Test files:** a small JPG, a small PDF, a JPG larger than 5 MB, and a `.txt` file renamed to `.jpg`.
 - **Reset database:** drop the database, run the app, and the seeder recreates everything.
 

@@ -23,9 +23,6 @@
         <mxCell id="notification" value="&lt;b style=&quot;color:#0f766e&quot;&gt;Notification&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK UserId&lt;br&gt;Message&lt;br&gt;Link&lt;br&gt;IsRead&lt;br&gt;CreatedAt" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
           <mxGeometry x="40" y="260" width="260" height="154" as="geometry" />
         </mxCell>
-        <mxCell id="otp" value="&lt;b style=&quot;color:#0f766e&quot;&gt;PasswordResetOtp&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK UserId&lt;br&gt;OtpHash (never the plain code)&lt;br&gt;ExpiresAt&lt;br&gt;Attempts&lt;br&gt;UsedAt" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
-          <mxGeometry x="40" y="460" width="260" height="154" as="geometry" />
-        </mxCell>
         <mxCell id="address" value="&lt;b style=&quot;color:#0f766e&quot;&gt;Address&lt;/b&gt;&lt;hr&gt;PK Id&lt;br&gt;FK UserId&lt;br&gt;FullName&lt;br&gt;Phone&lt;br&gt;Line1&lt;br&gt;Line2&lt;br&gt;City&lt;br&gt;Province&lt;br&gt;PostalCode" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1">
           <mxGeometry x="720" y="40" width="260" height="214" as="geometry" />
         </mxCell>
@@ -66,7 +63,6 @@
         <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="review" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERzeroToOne;strokeColor=#0f766e;" edge="1" parent="1" source="loginhistory" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="notification" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;endArrow=ERmandOne;strokeColor=#0f766e;" edge="1" parent="1" source="otp" target="users"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
