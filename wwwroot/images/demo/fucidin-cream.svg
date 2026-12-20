@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Fucidin tube (demo picture)">
+  <rect width="800" height="600" fill="#edf6ef"/>
+  <ellipse cx="410" cy="446" rx="250" ry="16" fill="#000" opacity="0.06"/>
+  <path d="M150 196 H200 L240 216 V404 L200 424 H150 Z" fill="#e6ecea" stroke="#d3dcd9" stroke-width="2"/>
+  <rect x="230" y="206" width="380" height="228" rx="28" fill="#ffffff" stroke="#d3dcd9" stroke-width="2"/>
+  <rect x="230" y="206" width="70" height="228" rx="28" fill="#166534"/>
+  <rect x="270" y="206" width="30" height="228" fill="#166534"/>
+  <rect x="610" y="258" width="80" height="124" rx="14" fill="#166534"/>
+  <text x="455" y="312" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="44" font-weight="700" fill="#1c2b2a">Fucidin</text>
+  <text x="455" y="358" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="26" font-weight="600" fill="#166534">Cream 2%, 15 g</text>
+  <rect x="395" y="384" width="120" height="10" rx="5" fill="#c8d3d0"/>
+</svg>

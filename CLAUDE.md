@@ -73,7 +73,7 @@ Statuses (constants in `OrderStatus`, never type the strings elsewhere):
 - Medicine fields: Name, Strength, Category, Price, Stock, RequiresPrescription, ImagePath (nullable), IsActive.
 - Only medicines with RequiresPrescription show a red "Prescription required" badge (partial `_PrescriptionBadge`) on cards, details, cart lines, checkout. No badge on others.
 - Removing a medicine sets IsActive = false (hidden from the site). Never hard-delete: old orders reference medicines.
-- Seeded medicines have NO image. The admin sets or replaces images by editing a medicine, or uploads one when adding a medicine.
+- Seeded medicines get a demo picture (SVG files committed in `wwwroot/images/demo/`), given on startup only to a medicine that has no picture yet. The admin sets or replaces images by editing a medicine, or uploads one when adding a medicine; an uploaded picture is never replaced by a demo one.
 - If ImagePath is null/empty, show a grey box with the text "No image available" in the same size as the image (partial `_MedicineImage` - use it everywhere, never write `<img>` for medicines by hand).
 - Images: JPG/PNG/WebP, max 2 MB, validated on the SERVER (extension, size, content). Saved as a random GUID file name in `wwwroot/images/medicines/`. Only the relative path is stored in SQL Server (the picture file itself stays on disk). Delete the old file when an image is replaced or a medicine is removed. All access goes through `IFileStorage`.
 - Cards use one fixed aspect ratio (4:3, `object-fit: cover`) and `loading="lazy"`.

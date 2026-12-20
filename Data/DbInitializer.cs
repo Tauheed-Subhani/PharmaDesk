@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PharmaDesk.Models;
 
@@ -20,6 +20,7 @@ public static class DbInitializer
         await SeedRolesAsync(roleManager);
         await SeedUsersAsync(userManager);
         await SeedMedicinesAsync(context);
+        await SeedDemoPicturesAsync(context);
         await SeedDemoDataAsync(context, userManager, services.GetRequiredService<IWebHostEnvironment>());
     }
 
@@ -70,7 +71,7 @@ public static class DbInitializer
         }
     }
 
-    // Demo pictures (committed in wwwroot/images/demo). Only these medicines get one.
+    // Demo pictures (committed in wwwroot/images/demo), one for each demo medicine
     private static readonly Dictionary<string, string> DemoPictures = new()
     {
         ["Panadol"] = "/images/demo/panadol.svg",
@@ -80,10 +81,37 @@ public static class DbInitializer
         ["Vitamin C"] = "/images/demo/vitamin-c.svg",
         ["Gaviscon Liquid"] = "/images/demo/gaviscon-liquid.svg",
         ["Glucophage"] = "/images/demo/glucophage.svg",
-        ["Calamine Lotion"] = "/images/demo/calamine-lotion.svg"
+        ["Calamine Lotion"] = "/images/demo/calamine-lotion.svg",
+        ["Disprin"] = "/images/demo/disprin.svg",
+        ["Ponstan Forte"] = "/images/demo/ponstan-forte.svg",
+        ["Amoxil"] = "/images/demo/amoxil.svg",
+        ["Flagyl"] = "/images/demo/flagyl.svg",
+        ["Ciproxin"] = "/images/demo/ciproxin.svg",
+        ["Telfast"] = "/images/demo/telfast.svg",
+        ["Benadryl Syrup"] = "/images/demo/benadryl-syrup.svg",
+        ["ORS Sachet"] = "/images/demo/ors-sachet.svg",
+        ["Calcium with Vitamin D3"] = "/images/demo/calcium-vitamin-d3.svg",
+        ["Diamicron MR"] = "/images/demo/diamicron-mr.svg",
+        ["Fucidin Cream"] = "/images/demo/fucidin-cream.svg"
     };
 
-    // Demo data so every screen has something to show: a few pictures, two addresses and
+    // Gives each demo medicine its picture, but ONLY if it has no picture yet.
+    // A picture the admin uploaded is never replaced. Runs on every startup, so an
+    // existing database also gets the pictures.
+    private static async Task SeedDemoPicturesAsync(ApplicationDbContext context)
+    {
+        var medicines = await context.Medicines.ToListAsync();
+        foreach (var medicine in medicines)
+        {
+            if (string.IsNullOrEmpty(medicine.ImagePath) && DemoPictures.TryGetValue(medicine.Name, out var picture))
+            {
+                medicine.ImagePath = picture;
+            }
+        }
+        await context.SaveChangesAsync();
+    }
+
+    // Demo data so every screen has something to show: two addresses and
     // 8 orders, one or more in EVERY status. It is added ONCE, only while there are no orders at all,
     // so real data is never touched. Drop the database and run again to get it back.
     private static async Task SeedDemoDataAsync(
@@ -102,17 +130,10 @@ public static class DbInitializer
             return;
         }
 
-        // 1. Pictures for some medicines (only the ones that have none yet)
+        // The demo medicines by name (the orders below use them)
         var medicines = await context.Medicines.ToDictionaryAsync(m => m.Name);
-        foreach (var picture in DemoPictures)
-        {
-            if (medicines.TryGetValue(picture.Key, out var medicine) && medicine.ImagePath == null)
-            {
-                medicine.ImagePath = picture.Value;
-            }
-        }
 
-        // 2. One address each
+        // 1. One address each
         var aliAddress = new Address
         {
             UserId = ali.Id, FullName = "Ali Raza", Phone = "0300 1234567",
@@ -125,10 +146,10 @@ public static class DbInitializer
         };
         context.Addresses.AddRange(aliAddress, saraAddress);
 
-        // 3. The prescription file the demo prescription orders point to
+        // 2. The prescription file the demo prescription orders point to
         var prescriptionFile = EnsureDemoPrescriptionFile(env.ContentRootPath);
 
-        // 4. The orders. (user, address, status, how long ago, items, has prescription, decision)
+        // 3. The orders. (user, address, status, how long ago, items, has prescription, decision)
         var now = DateTime.UtcNow;
 
         void AddOrder(IdentityUser user, Address address, string status, TimeSpan ago,

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="ORS sachet (demo picture)">
+  <rect width="800" height="600" fill="#ecf4fa"/>
+  <ellipse cx="400" cy="520" rx="170" ry="14" fill="#000" opacity="0.06"/>
+  <path d="M270 132 L270 120 L290 132 L310 120 L330 132 L350 120 L370 132 L390 120 L410 132 L430 120 L450 132 L470 120 L490 132 L510 120 L530 132 L530 132 L530 488 L530 500 L510 488 L490 500 L470 488 L450 500 L430 488 L410 500 L390 488 L370 500 L350 488 L330 500 L310 488 L290 500 L270 488 L270 488 Z" fill="#ffffff" stroke="#d3dcd9" stroke-width="2"/>
+  <rect x="270" y="170" width="260" height="120" fill="#0369a1"/>
+  <text x="400" y="252" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="64" font-weight="800" fill="#ffffff">ORS</text>
+  <text x="400" y="348" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="24" font-weight="600" fill="#1c2b2a">Oral rehydration salts</text>
+  <text x="400" y="384" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="22" font-weight="600" fill="#0369a1">Pack of 10</text>
+  <path d="M400 410 c-16 22 -26 36 -26 50 a26 26 0 0 0 52 0 c0 -14 -10 -28 -26 -50 Z" fill="#0369a1" opacity="0.85"/>
+</svg>
