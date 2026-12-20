@@ -1,7 +1,10 @@
-@model List<Medicine>
+﻿@model List<Medicine>
 @{
     ViewData["Title"] = "Manage medicines";
+    ViewData["AdminTab"] = "medicines";
 }
+
+<partial name="_AdminNav" />
 
 <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
     <div>
@@ -60,6 +63,11 @@ else
                             @if (medicine.Stock <= 0)
                             {
                                 <span class="badge-stock">Out of stock</span>
+                            }
+                            else if (medicine.Stock < 10)
+                            {
+                                @* Running low: shown in amber so the admin notices *@
+                                <span class="stock-low" title="Running low">@medicine.Stock</span>
                             }
                             else
                             {

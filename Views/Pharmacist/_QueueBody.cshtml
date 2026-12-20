@@ -57,7 +57,7 @@ else
                         }
                     </strong>
                     <span class="queue-row__meta">
-                        @order.ShipFullName &middot; @order.Items.Sum(item => item.Quantity) items
+                        @order.ShipFullName &middot; @order.Items.Sum(item => item.Quantity) @(order.Items.Sum(item => item.Quantity) == 1 ? "item" : "items")
                         &middot; @MoneyFormat.Rs(order.Total)
                     </span>
                 </div>

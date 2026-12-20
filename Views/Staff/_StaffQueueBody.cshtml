@@ -1,23 +1,33 @@
-@* The counters and the two staff lists. Reloaded live when an order is ready or moves on. *@
+@* The counters and the two staff lanes. Reloaded live when an order is ready or moves on.
+   The numbers count up when the page opens (site.js, data-count-to). *@
 @model StaffQueueViewModel
 
-<div class="stat-row">
-    <div class="stat">
-        <div class="stat__number">@Model.Processing.Count</div>
-        <div class="stat__label">Ready to send out</div>
+<div class="stat-strip stat-strip--two">
+    <div class="stat-strip__item stat-strip__item--main">
+        <span class="stat-strip__number" data-count-to="@Model.Processing.Count">@Model.Processing.Count</span>
+        <span class="stat-strip__label"><i class="bi bi-box-seam" aria-hidden="true"></i> Ready to send out</span>
     </div>
-    <div class="stat">
-        <div class="stat__number">@Model.OnTheWay.Count</div>
-        <div class="stat__label">On the way</div>
+    <div class="stat-strip__item">
+        <span class="stat-strip__number" data-count-to="@Model.OnTheWay.Count">@Model.OnTheWay.Count</span>
+        <span class="stat-strip__label"><i class="bi bi-truck" aria-hidden="true"></i> On the way</span>
     </div>
 </div>
 
-<h2>Ready to send out</h2>
-<div class="mt-3">
-    <partial name="_StaffOrderTable" model="Model.Processing" view-data='new ViewDataDictionary(ViewData) { { "Empty", "No orders waiting" }, { "EmptyText", "When an order is ready to go out you will see it in this list." } }' />
-</div>
+@* Two lanes side by side on a computer, one under the other on a phone *@
+<div class="lanes">
+    <section class="lane" aria-labelledby="laneReady">
+        <h2 id="laneReady" class="lane__title">
+            <span class="lane__dot lane__dot--ready" aria-hidden="true"></span> Ready to send out
+            <span class="lane__count">@Model.Processing.Count</span>
+        </h2>
+        <partial name="_StaffOrderTable" model="Model.Processing" view-data='new ViewDataDictionary(ViewData) { { "Empty", "No orders waiting" }, { "EmptyText", "When an order is ready to go out you will see it here." }, { "Icon", "bi-box-seam" } }' />
+    </section>
 
-<h2 class="mt-5">On the way</h2>
-<div class="mt-3">
-    <partial name="_StaffOrderTable" model="Model.OnTheWay" view-data='new ViewDataDictionary(ViewData) { { "Empty", "Nothing on the way" }, { "EmptyText", "Orders you send out will show here until you mark them as delivered." } }' />
+    <section class="lane" aria-labelledby="laneOnTheWay">
+        <h2 id="laneOnTheWay" class="lane__title">
+            <span class="lane__dot lane__dot--way" aria-hidden="true"></span> On the way
+            <span class="lane__count">@Model.OnTheWay.Count</span>
+        </h2>
+        <partial name="_StaffOrderTable" model="Model.OnTheWay" view-data='new ViewDataDictionary(ViewData) { { "Empty", "Nothing on the way" }, { "EmptyText", "Orders you send out stay here until you mark them as delivered." }, { "Icon", "bi-truck" } }' />
+    </section>
 </div>

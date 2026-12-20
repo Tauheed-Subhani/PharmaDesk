@@ -1,4 +1,4 @@
-@model AdminReviewsViewModel
+﻿@model AdminReviewsViewModel
 @{
     ViewData["Title"] = "Prescription decisions";
     ViewData["AdminTab"] = "reviews";
@@ -43,25 +43,21 @@
 </form>
 
 <h2>Rejections by reason</h2>
-<div class="table-wrap mt-3 mb-5" style="max-width: 640px;">
-    <table class="data-table" id="reasonCounts">
-        <thead>
-            <tr>
-                <th>Reason</th>
-                <th class="num">Times used</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model.ReasonCounts)
-            {
-                <tr>
-                    <td>@item.Key</td>
-                    <td class="num" data-reason="@item.Key">@item.Value</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+@{
+    // The longest bar is the most used reason; the others are a share of it
+    var mostUsed = Model.ReasonCounts.Any() ? Model.ReasonCounts.Max(item => item.Value) : 0;
+}
+<ul class="reason-bars" id="reasonCounts">
+    @foreach (var item in Model.ReasonCounts)
+    {
+        var percent = mostUsed == 0 ? 0 : (int)Math.Round(100.0 * item.Value / mostUsed);
+        <li class="reason-bars__row">
+            <span class="reason-bars__label">@item.Key</span>
+            <span class="reason-bars__count" data-reason="@item.Key">@item.Value</span>
+            <span class="mini-bar" aria-hidden="true"><span style="--p: @percent%"></span></span>
+        </li>
+    }
+</ul>
 
 <h2>Decisions</h2>
 <p class="small-text muted mb-2" aria-live="polite">@Model.Rows.Count @(Model.Rows.Count == 1 ? "decision" : "decisions")</p>

@@ -1,48 +1,37 @@
-@* A table of orders for the staff. Model = list of orders.
-   ViewData["Empty"] and ViewData["EmptyText"] are the empty-state words. *@
+﻿@* One staff lane: a list of orders, oldest first. Model = list of orders.
+   ViewData["Empty"], ViewData["EmptyText"] and ViewData["Icon"] are for the empty state. *@
 @model List<Order>
 
 @if (!Model.Any())
 {
-    <div class="table-wrap">
-        <div class="empty-state">
-            <i class="bi bi-truck" aria-hidden="true"></i>
-            <h3>@ViewData["Empty"]</h3>
-            <p>@ViewData["EmptyText"]</p>
-        </div>
+    <div class="lane__empty">
+        <i class="bi @(ViewData["Icon"] ?? "bi-truck")" aria-hidden="true"></i>
+        <strong>@ViewData["Empty"]</strong>
+        <span>@ViewData["EmptyText"]</span>
     </div>
 }
 else
 {
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Order</th>
-                    <th>Customer</th>
-                    <th>City</th>
-                    <th>Placed</th>
-                    <th class="num">Items</th>
-                    <th class="num">Total</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var order in Model)
-                {
-                    <tr>
-                        <td><strong>#@order.Id</strong></td>
-                        <td>@order.ShipFullName</td>
-                        <td>@order.ShipCity</td>
-                        <td>@order.CreatedAt.ToLocalTime().ToString("d MMM, h:mm tt")</td>
-                        <td class="num">@order.Items.Sum(i => i.Quantity)</td>
-                        <td class="num">@MoneyFormat.Rs(order.Total)</td>
-                        <td class="actions-cell">
-                            <a class="btn btn-primary btn-sm" asp-action="Details" asp-route-id="@order.Id">Open</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <ul class="queue-list">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var order = Model[i];
+            @* data-id lets notifications.js animate only NEW rows after a live reload *@
+            <li class="queue-row" data-id="@order.Id" style="--i: @(i % 8)">
+                <div class="queue-row__main">
+                    <strong class="queue-row__id">Order #@order.Id</strong>
+                    <span class="queue-row__meta">
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i> @order.ShipFullName, @order.ShipCity
+                    </span>
+                    <span class="queue-row__meta">
+                        @order.Items.Sum(item => item.Quantity) @(order.Items.Sum(item => item.Quantity) == 1 ? "item" : "items") &middot; collect @MoneyFormat.Rs(order.Total)
+                        &middot; placed @order.CreatedAt.ToLocalTime().ToString("d MMM, h:mm tt")
+                    </span>
+                </div>
+                <a class="btn btn-primary queue-row__btn" asp-action="Details" asp-route-id="@order.Id">
+                    Open <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </li>
+        }
+    </ul>
 }

@@ -1,4 +1,4 @@
-@model List<AdminUserRow>
+﻿@model List<AdminUserRow>
 @{
     ViewData["Title"] = "Users";
     ViewData["AdminTab"] = "users";
@@ -39,7 +39,17 @@ else
                 {
                     <tr>
                         <td>@user.Email</td>
-                        <td>@string.Join(", ", user.Roles)</td>
+                        <td>
+                            @foreach (var role in user.Roles)
+                            {
+                                @* A small chip per role, with an icon *@
+                                var icon = role == AppRoles.Admin ? "bi-shield-lock"
+                                         : role == AppRoles.Pharmacist ? "bi-prescription2"
+                                         : role == AppRoles.PharmacyStaff ? "bi-truck"
+                                         : "bi-person";
+                                <span class="role-chip"><i class="bi @icon" aria-hidden="true"></i>@role</span>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

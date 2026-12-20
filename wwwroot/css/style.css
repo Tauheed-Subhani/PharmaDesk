@@ -2222,3 +2222,184 @@ h3 { font-size: 16px; }
 .reason-option input { accent-color: var(--danger); width: 18px; height: 18px; flex: 0 0 auto; margin: 0; }
 .reason-option:has(input:checked) { border-color: var(--danger); background: var(--danger-soft); }
 .reason-option:has(input:focus-visible) { outline: 2px solid var(--danger); outline-offset: 2px; }
+
+/* ==========================================================================
+   Pharmacy staff: two lanes ("Ready to send out" and "On the way")
+   ========================================================================== */
+.stat-strip--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.lanes { display: grid; gap: var(--s7); }
+@media (min-width: 992px) { .lanes { grid-template-columns: 1fr 1fr; gap: var(--s6); align-items: start; } }
+
+.lane__title { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s3); }
+.lane__count {
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.lane__dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.lane__dot--ready { background: var(--info); }
+.lane__dot--way { background: var(--brand); }
+
+/* In a lane the rows are narrower, so the button always sits on the right of the text */
+.lane .queue-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main btn"; }
+
+.lane__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--s1);
+  text-align: center;
+  padding: var(--s6) var(--s4);
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+.lane__empty .bi { font-size: 28px; }
+.lane__empty strong { color: var(--text); }
+
+/* Staff order page: stock check under each item */
+.pack-item__stock { display: flex; align-items: center; gap: var(--s1); font-size: 14px; color: var(--success); margin-top: 2px; }
+.pack-item.is-short .pack-item__stock { color: var(--danger); font-weight: 600; }
+.pack-item.is-short { background: var(--danger-soft); margin: 0 calc(var(--s3) * -1); padding-left: var(--s3); padding-right: var(--s3); border-radius: var(--radius-sm); }
+.pack-item__qty { font-size: 18px; }
+
+/* ==========================================================================
+   Admin dashboard
+   ========================================================================== */
+/* One colour per order status (the same family as the status badges) */
+.pipeline--pending    { background: var(--warning); }
+.pipeline--processing { background: var(--info); }
+.pipeline--ontheway   { background: var(--brand); }
+.pipeline--delivered  { background: var(--success); }
+.pipeline--rejected   { background: var(--danger); }
+
+.dash-orders { margin-bottom: var(--s7); }
+.dash-orders__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
+.dash-orders__head .section-link { align-items: baseline; gap: var(--s2); color: var(--text); }
+.dash-orders__head .section-link:hover { color: var(--brand); }
+.dash-big { font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* The bar: its parts grow in from the left when the page opens */
+.pipeline-bar {
+  display: flex;
+  gap: 3px;
+  height: 18px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--border);
+  animation: barIn 1s var(--ease-out) 0.15s both;
+}
+.pipeline-bar__part { flex-basis: 0; min-width: 6px; }
+@keyframes barIn {
+  from { clip-path: inset(0 100% 0 0 round 999px); }
+  to   { clip-path: inset(0 0 0 0 round 999px); }
+}
+
+.pipeline-legend {
+  list-style: none;
+  margin: var(--s4) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+@media (min-width: 768px) { .pipeline-legend { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.pipeline-legend a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "dot count" ". label";
+  column-gap: var(--s2);
+  align-items: center;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+.pipeline-legend a:hover { background: var(--surface); }
+.pipeline-legend__dot { grid-area: dot; width: 10px; height: 10px; border-radius: 50%; }
+.pipeline-legend__count { grid-area: count; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pipeline-legend__label { grid-area: label; font-size: 14px; color: var(--muted); }
+
+/* Four columns, each with a line on top (no boxes) */
+.dash-grid { display: grid; gap: var(--s6); }
+@media (min-width: 768px) { .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .dash-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dash-block { border-top: 2px solid var(--text); padding-top: var(--s4); }
+.dash-block h2 { font-size: 16px; margin-bottom: var(--s3); }
+.dash-block h2 .bi { color: var(--brand); margin-right: var(--s1); }
+.dash-list { margin: 0; }
+.dash-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.dash-list dt { font-weight: 500; color: var(--muted); }
+.dash-list dt a { color: inherit; }
+.dash-list dt a:hover { color: var(--brand); }
+.dash-list dd { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dash-list .is-warning dd { color: var(--warning); }
+.dash-note { font-size: 13px; color: var(--muted); margin: var(--s2) 0 0; }
+
+/* A thin bar that fills to --p (a percentage) when the page opens */
+.mini-bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin-top: var(--s3); }
+.mini-bar span {
+  display: block;
+  height: 100%;
+  width: var(--p);
+  background: var(--success);
+  border-radius: 3px;
+  transform-origin: left;
+  animation: growX 0.9s var(--ease-out) 0.3s both;
+}
+.mini-bar--warning span { background: var(--warning); }
+@keyframes growX {
+  from { transform: scaleX(0); }
+  to   { transform: none; }
+}
+
+/* ==========================================================================
+   Admin lists: small tidy-ups shared by every admin page
+   ========================================================================== */
+/* On a phone the tabs scroll sideways instead of wrapping onto three lines */
+@media (max-width: 767.98px) {
+  .admin-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .admin-tabs__link { white-space: nowrap; }
+}
+.admin-tabs__link { transition: color 0.2s ease, border-color 0.25s var(--ease-out); }
+
+/* Tables rise in once when the page opens; rows highlight gently */
+.table-wrap { animation: rise 0.5s var(--ease-out) 0.1s both; }
+.data-table tbody tr { transition: background-color 0.15s ease; }
+.data-table tbody tr:hover { background: var(--bg); }
+
+/* Rejections by reason: a small bar chart */
+.reason-bars { list-style: none; margin: var(--s3) 0 var(--s7); padding: 0; max-width: 720px; display: grid; gap: var(--s3); }
+.reason-bars__row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: var(--s1) var(--s3); align-items: center; }
+.reason-bars__label { font-size: 14px; }
+.reason-bars__count { grid-row: span 2; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.reason-bars .mini-bar { margin: 0; }
+.reason-bars .mini-bar span { background: var(--danger); }
+
+/* Role chips on the users page */
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.role-chip .bi { color: var(--brand); }
+.stock-low { color: var(--warning); font-weight: 700; }
