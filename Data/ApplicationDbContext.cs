@@ -19,7 +19,6 @@ namespace PharmaDesk.Data
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<PrescriptionReview> PrescriptionReviews => Set<PrescriptionReview>();
-        public DbSet<PasswordResetOtp> PasswordResetOtps => Set<PasswordResetOtp>();
         public DbSet<Notification> Notifications => Set<Notification>();
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -56,13 +55,6 @@ namespace PharmaDesk.Data
 
             builder.Entity<Notification>()
                 .HasIndex(n => new { n.UserId, n.IsRead });
-
-            // Codes belong to a user and go away with the user
-            builder.Entity<PasswordResetOtp>()
-                .HasOne<IdentityUser>()
-                .WithMany()
-                .HasForeignKey(o => o.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
 
             // One review per order. The unique index is a second safety net:
             // even if two pharmacists clicked at the same moment, only one row can exist.

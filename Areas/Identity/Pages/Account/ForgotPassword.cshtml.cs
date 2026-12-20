@@ -1,49 +1,27 @@
-using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using PharmaDesk.Services;
+using PharmaDesk.Models;
 
 namespace PharmaDesk.Areas.Identity.Pages.Account;
 
-// Step 1 of "forgot password": enter your email, we send a 6-digit code.
+// Forgot password: the app sends no emails, so this page shows the admin's email address.
+// The user asks the admin, the admin sets a new password on Admin -> Users -> Manage
+// and gives it to the user outside the app.
 public class ForgotPasswordModel : PageModel
 {
-    private readonly IPasswordResetService _passwordResetService;
+    private readonly UserManager<IdentityUser> _userManager;
 
-    public ForgotPasswordModel(IPasswordResetService passwordResetService)
+    public ForgotPasswordModel(UserManager<IdentityUser> userManager)
     {
-        _passwordResetService = passwordResetService;
+        _userManager = userManager;
     }
 
-    [BindProperty]
-    public InputModel Input { get; set; } = default!;
+    // The admin's email, read from the database (there is exactly one admin account)
+    public string? AdminEmail { get; private set; }
 
-    public class InputModel
+    public async Task OnGetAsync()
     {
-        [Required(ErrorMessage = "Enter your email.")]
-        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
-        public string Email { get; set; } = default!;
-    }
-
-    public async Task<IActionResult> OnPostAsync()
-    {
-        if (!ModelState.IsValid)
-        {
-            return Page();
-        }
-
-        var result = await _passwordResetService.RequestCodeAsync(Input.Email);
-
-        // Only fails when this email asked less than a minute ago
-        if (!result.Success)
-        {
-            ModelState.AddModelError(string.Empty, result.Error!);
-            return Page();
-        }
-
-        // The SAME next page whether the account exists or not.
-        // The email travels in TempData, not in the address bar.
-        TempData["ResetEmail"] = Input.Email.Trim();
-        return RedirectToPage("./VerifyOtp");
+        var admins = await _userManager.GetUsersInRoleAsync(AppRoles.Admin);
+        AdminEmail = admins.FirstOrDefault()?.Email;
     }
 }

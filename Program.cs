@@ -31,8 +31,6 @@ builder.Services.AddControllersWithViews();
 // Our own services (interface -> class)
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ILoginHistoryService, LoginHistoryService>();
-builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
-builder.Services.AddScoped<IEmailService, EmailService>();
 
 // Repositories (data access) and services (business rules)
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
@@ -48,9 +46,6 @@ builder.Services.AddScoped<IPrescriptionReviewRepository, PrescriptionReviewRepo
 builder.Services.AddScoped<ILoginHistoryRepository, LoginHistoryRepository>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IAddressService, AddressService>();
-builder.Services.Configure<PasswordResetSettings>(builder.Configuration.GetSection("PasswordReset"));
-builder.Services.AddScoped<IPasswordResetOtpRepository, PasswordResetOtpRepository>();
-builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 

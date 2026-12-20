@@ -16,7 +16,7 @@ beginner-friendly code with short comments. No clever tricks, no extra abstracti
 
 ## Current state
 - ALL sprints (0 to 9) are built, tested and committed (ticked in `docs/SPRINTS.md`). The app is feature-complete.
-- Changes after Sprint 9: search-first home page (search box, category chips, medicine grid); development tools, DevController and test email page removed from the admin dashboard; cart and "Add to cart" hidden from Pharmacist, PharmacyStaff and Admin, and `/Cart` blocked for them. Admin user management added (Users -> Manage: change role, set password, remove).
+- Changes after Sprint 9: search-first home page (search box, category chips, medicine grid); development tools, DevController and test email page removed from the admin dashboard; cart and "Add to cart" hidden from Pharmacist, PharmacyStaff and Admin, and `/Cart` blocked for them. Admin user management added (Users -> Manage: change role, set password, remove). ALL email removed (see "No email" below).
 - UI refresh decisions: site logo and hero picture come from `Hero/` (copied to `wwwroot/images/site/`); Privacy page renamed "Privacy policy"; Log in and Create account require a ticked "I agree to the privacy policy" box, checked on the server too (no database field is stored); the prescription message lives in the footer; avoid wrapping sections in cards.
 - Current phase: UI refresh and animations before submission. Do not change features, business rules or the database for UI work. Read `.claude/skills/pharmadesk-ui/SKILL.md` and the animation skills (`animate`, `animation-performance`, `find-animation-opportunities`, `improve-animations`) before UI work.
 - `Data/ApplicationUser.cs` is an unused template leftover; `Program.cs` uses the default `IdentityUser`.
@@ -26,7 +26,7 @@ beginner-friendly code with short comments. No clever tricks, no extra abstracti
 - SQL Server (LocalDB in development) with Entity Framework Core migrations
 - ASP.NET Core Identity (default IdentityUser, scaffolded pages in Areas/Identity), 4 roles (add `.AddRoles<IdentityRole>()` in Program.cs)
 - SignalR for notifications and live catalog changes
-- MailKit (SMTP) for email, behind `IEmailService`
+- No email: the app sends no emails at all (MailKit, `IEmailService` and the OTP reset were removed after Sprint 9)
 - Session for the cart
 - Patterns required by the professor: generic repository `IRepository<T>` / `Repository<T>`, specific repositories, interfaces + dependency injection, View Components, AJAX/jQuery
 - NOT used (decided redundant): Dapper, IMemoryCache, IUnitOfWork, custom cookie demos. Azure is an optional last step.
@@ -61,7 +61,7 @@ Statuses (constants in `OrderStatus`, never type the strings elsewhere):
 
 - One rejected prescription rejects the WHOLE order, including non-prescription items. The customer places a new order.
 - ALL status changes go through one method in `OrderService`. It enforces the allowed transitions above, checks the current status first, and uses a concurrency token so two people cannot act on the same order at once. No other code sets `Order.Status`.
-- Emails ONLY for Rejected and On the Way (plus forgot-password OTP). In-app notifications for every change.
+- No emails. In-app notifications for every change. A rejected order shows the reason on the customer's order page.
 
 ## Stock rule
 - Stock is NOT deducted when an order is placed or approved. It is deducted ONLY when staff move the order to On the Way.
@@ -85,13 +85,12 @@ Statuses (constants in `OrderStatus`, never type the strings elsewhere):
 
 ## Data model (EF Core entities)
 Users/Roles (Identity), Category, Medicine, Address, Order, OrderItem, PrescriptionReview,
-LoginHistory, Notification, PasswordResetOtp.
+LoginHistory, Notification.
 - Order: UserId, Status, PaymentMethod ("Cash on Delivery"), Total, copy of the delivery address (name, phone, lines, city, province, postal code), PrescriptionFile, CreatedAt, concurrency token.
 - OrderItem: MedicineId, Quantity, UnitPrice (price at order time).
 - PrescriptionReview: OrderId, PharmacistId, Decision (Approved/Rejected), ReasonCategory, ReasonNote, DecidedAt. Turnaround = DecidedAt - Order.CreatedAt.
 - LoginHistory: UserId/Email, Time, Success, IpAddress, UserAgent. Written on every login attempt (success AND failure) and on registration.
 - Notification: UserId, Message, Link, IsRead, CreatedAt.
-- PasswordResetOtp: UserId, OtpHash (never the plain code), ExpiresAt, Attempts, UsedAt.
 - The cart is NOT a table. It lives in Session as a list of {MedicineId, Quantity}.
 
 ## Architecture and conventions
@@ -101,17 +100,18 @@ Controller (thin) -> Service (business rules) -> Repository -> EF Core -> SQL Se
 Folders: `Controllers/`, `Services/`, `Repositories/` (+ `Repositories/Interfaces/`), `Models/`, `ViewModels/`, `Data/`, `Hubs/`, `Views/Shared/Components/`, `wwwroot/`.
 - `IRepository<T>` / `Repository<T>`: GetByIdAsync, GetAllAsync, FindAsync, AddAsync, Update, Remove, SaveAsync. Specific interfaces extend it for real queries (`IMedicineRepository`, `IOrderRepository`).
 - Repositories hold queries only, no business rules. Services hold rules. Controllers only call services and return views/JSON.
-- Register everything in `Program.cs` with dependency injection. Interfaces: `IEmailService`, `INotificationService`, `IFileStorage`, `ICartService`, `IOrderService`.
+- Register everything in `Program.cs` with dependency injection. Interfaces: `INotificationService`, `IFileStorage`, `ICartService`, `IOrderService`.
 - All data access is async. Use `AsNoTracking()` for read-only lists.
 - Reports (review history, login history, dashboard counts) are normal EF Core queries.
 - View Components: `CartSummary`, `NotificationBell`, `CategoryMenu`. Use `<vc:...>` in the layout.
 - AJAX: use jQuery (`$.get`, `$.post`) returning partial HTML or small JSON. Send the anti-forgery token on every POST.
 - SignalR: two hubs. `CatalogHub` (open to guests) and `NotificationHub` (`[Authorize]`, users join a group per role). Push ONLY small messages (ids and changed fields), never whole pages. Controllers/services send through `IHubContext`.
 - `INotificationService` saves a Notification row FIRST, then pushes over SignalR (so offline users still see it).
-- Email sending is wrapped in try/catch and never breaks the request. Secrets (SMTP password) live in user-secrets, never in Git.
 
-## Forgot password (custom OTP on top of Identity)
-Email entered -> always reply "if the account exists, we sent a code" -> 6-digit OTP from `RandomNumberGenerator`, stored hashed, valid 10 minutes, max 5 wrong attempts, one request per minute per email, older codes cancelled -> on success `GeneratePasswordResetTokenAsync` then `ResetPasswordAsync` (normal password rules apply).
+## No email and forgot password
+- The app sends NO emails. There is no SMTP server, no `IEmailService` and no MailKit.
+- Forgot password shows the admin's email (read from the database: the one user in the Admin role). The user writes to the admin from their own mail app; the admin sets a new password on Admin -> Users -> Manage and gives it to the user outside the app. Resetting a password is outside the app's scope.
+- The migration `RemovePasswordResetOtp` dropped the old reset-code table.
 
 ## Pharmacist rejection reasons (fixed list + Other)
 Prescription unclear or unreadable; Prescription expired; Medicines do not match the prescription; Doctor details or signature missing; Suspected invalid prescription; Other (free text, required). jQuery shows the text box for Other, and the server ALSO requires it.
@@ -155,7 +155,6 @@ Seed medicines (Sprint 2) WITHOUT images. Set `RequireConfirmedAccount = false`.
 - Build: `dotnet build`    Run: `dotnet run` (or F5 in Visual Studio 2022)
 - Migration: `dotnet ef migrations add <Name>`    Apply: `dotnet ef database update`
   (or Package Manager Console: `Add-Migration <Name>`, `Update-Database`)
-- Dev mailbox: smtp4dev or Papercut (SMTP on localhost).
 
 ## How to work (rules for Claude Code)
 1. Work on ONE sprint at a time, the one the student names. Read its section in `docs/SPRINTS.md`.

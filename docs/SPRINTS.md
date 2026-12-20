@@ -1,4 +1,4 @@
-# PharmaDesk sprints and how to test each one
+﻿# PharmaDesk sprints and how to test each one
 
 Tick `[x]` when every test in a sprint passes. Do not start the next sprint before that.
 
@@ -112,6 +112,8 @@ After it builds: run the app, do the **How to test** list yourself, fix failures
 7. A pharmacist, customer or admin calling the staff actions by URL is denied.
 
 ## Sprint 6 - Email and password reset  [x]
+> **Replaced after Sprint 9 (decision):** all email was removed. No MailKit, no `IEmailService`, no OTP reset, and the `PasswordResetOtp` table was dropped (migration `RemovePasswordResetOtp`). Forgot password now shows the admin's email; the admin sets a new password on Admin -> Users -> Manage. A rejected order shows its reason on the customer's order page. The tests below no longer apply.
+
 **Build:** MailKit `EmailService`. Rejection email (with the reason) and On the Way email, wrapped in try/catch. Forgot-password flow: request, verify OTP, reset. `PasswordResetOtp` table with the rules in CLAUDE.md.
 **Done when:** the right emails go out and the OTP flow is secure.
 **How to test**

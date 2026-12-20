@@ -2551,3 +2551,18 @@ h3 { font-size: 16px; }
 .manage-section--danger h2 .bi { color: var(--danger); }
 .manage-inline { display: flex; flex-wrap: wrap; gap: var(--s3); }
 .manage-inline .form-select { flex: 1 1 200px; width: auto; }
+
+/* Forgot password: the admin's email and three short steps */
+.admin-contact {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s4) 0;
+  margin-bottom: var(--s4);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.admin-contact > .bi { font-size: 28px; color: var(--brand); }
+.admin-contact__label { display: block; font-size: 13px; color: var(--muted); }
+.admin-contact__email { font-size: 18px; font-weight: 700; word-break: break-all; }
+.reset-steps { margin: 0 0 var(--s5); padding-left: var(--s5); display: grid; gap: var(--s2); color: var(--muted); }
