@@ -5,51 +5,60 @@
     ViewData["Title"] = "Log in";
 }
 
-<div class="auth-panel">
-    <h1 class="page-title">Log in</h1>
-    <p class="page-lead">Welcome back. Log in to place and follow your orders.</p>
+@* Split page: picture on the left (computer only), the form on the right *@
+<div class="auth">
+    <partial name="_AuthAside" model="@("Welcome back. Your medicines are a few clicks away.")" />
 
-    <form id="account" method="post">
-        <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
+    <div class="auth__form">
+        <h1 class="page-title">Log in</h1>
+        <p class="page-lead">Welcome back. Log in to place and follow your orders.</p>
 
-        <div class="mb-3">
-            <label asp-for="Input.Email" class="form-label">Email</label>
-            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" />
-            <span asp-validation-for="Input.Email" class="text-danger"></span>
-        </div>
+        <form id="account" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
 
-        <div class="mb-3">
-            <label asp-for="Input.Password" class="form-label">Password</label>
-            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" />
-            <span asp-validation-for="Input.Password" class="text-danger"></span>
-        </div>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">Email</label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
 
-        <div class="form-check mb-2">
-            <input class="form-check-input" asp-for="Input.RememberMe" />
-            <label class="form-check-label" asp-for="Input.RememberMe">Remember me</label>
-        </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">Password</label>
+                <div class="password-field">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" />
+                    <button type="button" class="password-field__toggle js-toggle-password" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                </div>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
 
-        @* Privacy policy box: must be ticked. The browser checks it (data-val-required) and the server checks it again. *@
-        <div class="form-check privacy-check mb-4">
-            <input class="form-check-input" asp-for="Input.AcceptPrivacy"
-                   data-val-required="Please tick the box to agree to the privacy policy." />
-            <label class="form-check-label" asp-for="Input.AcceptPrivacy">
-                I have read and agree to the
-                <a asp-area="" asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener">privacy policy</a>
-            </label>
-            <span asp-validation-for="Input.AcceptPrivacy" class="text-danger d-block"></span>
-        </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" asp-for="Input.RememberMe" />
+                <label class="form-check-label" asp-for="Input.RememberMe">Remember me</label>
+            </div>
 
-        <button id="login-submit" type="submit" class="btn btn-primary w-100">Log in</button>
-    </form>
+            @* Privacy policy box: must be ticked. The browser checks it (data-val-required) and the server checks it again. *@
+            <div class="form-check privacy-check mb-4">
+                <input class="form-check-input" asp-for="Input.AcceptPrivacy"
+                       data-val-required="Please tick the box to agree to the privacy policy." />
+                <label class="form-check-label" asp-for="Input.AcceptPrivacy">
+                    I have read and agree to the
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener">privacy policy</a>
+                </label>
+                <span asp-validation-for="Input.AcceptPrivacy" class="text-danger d-block"></span>
+            </div>
 
-    <p class="auth-links">
-        <a id="forgot-password" asp-page="./ForgotPassword">Forgot your password?</a><br />
-        New here? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create account</a>
-    </p>
+            <button id="login-submit" type="submit" class="btn btn-primary w-100">Log in</button>
+        </form>
+
+        <p class="auth-links">
+            <a id="forgot-password" asp-page="./ForgotPassword">Forgot your password?</a><br />
+            New here? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create account</a>
+        </p>
+    </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/privacy-check.js" asp-append-version="true"></script>
+    <script src="~/js/auth.js" asp-append-version="true"></script>
 }

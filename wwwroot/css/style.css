@@ -2403,3 +2403,137 @@ h3 { font-size: 16px; }
 }
 .role-chip .bi { color: var(--brand); }
 .stock-low { color: var(--warning); font-weight: 700; }
+
+/* ==========================================================================
+   Log in and Create account: picture on the left, form on the right
+   ========================================================================== */
+.auth { display: grid; gap: var(--s7); align-items: center; }
+@media (min-width: 992px) {
+  .auth { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s8); min-height: 640px; }
+}
+
+/* The picture side: hidden on phones, where the form is all that matters */
+.auth__aside { display: none; }
+@media (min-width: 992px) {
+  .auth__aside {
+    display: block;
+    position: relative;
+    align-self: stretch;
+    overflow: hidden;
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--brand-dark);
+    animation: wipeIn 1.1s var(--ease-in-out) both;
+  }
+}
+.auth__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 25% center;
+  transform-origin: 30% 40%;
+  animation: kenBurns 18s ease-in-out 1.1s infinite alternate;
+}
+/* dark teal from the bottom, so the white text is easy to read */
+.auth__aside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top,
+    var(--brand-dark) 0%,
+    var(--brand-dark) 30%,
+    color-mix(in srgb, var(--brand-dark) 70%, transparent) 55%,
+    transparent 85%);
+}
+.auth__aside-text {
+  position: absolute;
+  z-index: 1;
+  left: var(--s6);
+  right: var(--s6);
+  bottom: var(--s6);
+  color: #fff;
+}
+.auth__logo { height: 44px; width: auto; margin-bottom: var(--s4); }
+.auth__quote {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--s4);
+  max-width: 18ch;
+}
+.auth__points { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.auth__points li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: color-mix(in srgb, #fff 85%, var(--brand));
+  animation: rise 0.6s var(--ease-out) both;
+}
+.auth__points li:nth-child(1) { animation-delay: 0.7s; }
+.auth__points li:nth-child(2) { animation-delay: 0.82s; }
+.auth__points li:nth-child(3) { animation-delay: 0.94s; }
+
+/* The form side: no box around it, just the form, centred */
+.auth__form { width: 100%; max-width: 420px; justify-self: center; }
+.auth__form .page-title { font-size: 34px; }
+/* the title, text, form and links rise in one after another */
+.auth__form > * { animation: rise 0.6s var(--ease-out) both; }
+.auth__form > :nth-child(2) { animation-delay: 0.08s; }
+.auth__form > :nth-child(3) { animation-delay: 0.16s; }
+.auth__form > :nth-child(4) { animation-delay: 0.24s; }
+.auth__form .form-control { min-height: 48px; }
+.auth__form .btn-primary { min-height: 48px; font-size: 16px; }
+
+/* Password box with the eye button inside it on the right */
+.password-field { position: relative; }
+.password-field .form-control { padding-right: 48px; }
+.password-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  translate: 0 -50%;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.password-field__toggle:hover { color: var(--brand); background: var(--brand-soft); }
+.password-field__toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+/* Password rules: grey dots that turn into green ticks */
+.pw-rules {
+  list-style: none;
+  margin: var(--s2) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px var(--s3);
+  font-size: 13px;
+  color: var(--muted);
+}
+.pw-rules li { display: flex; align-items: center; gap: 6px; transition: color 0.2s ease; }
+.pw-rules li::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-out);
+}
+.pw-rules li.is-met { color: var(--success); }
+.pw-rules li.is-met::before {
+  background: var(--success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2.5' d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E") center / 10px no-repeat;
+  border-color: var(--success);
+  transform: scale(1.15);
+}
+@media (max-width: 400px) { .pw-rules { grid-template-columns: 1fr; } }
