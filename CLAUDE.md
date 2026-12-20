@@ -1,4 +1,4 @@
-# PharmaDesk - project guide for Claude Code
+﻿# PharmaDesk - project guide for Claude Code
 
 Read this file at the start of every session. It is the source of truth.
 If a request conflicts with it, stop and ask before changing anything.
@@ -16,7 +16,7 @@ beginner-friendly code with short comments. No clever tricks, no extra abstracti
 
 ## Current state
 - ALL sprints (0 to 9) are built, tested and committed (ticked in `docs/SPRINTS.md`). The app is feature-complete.
-- Changes after Sprint 9: search-first home page (search box, category chips, medicine grid); development tools, DevController and test email page removed from the admin dashboard; cart and "Add to cart" hidden from Pharmacist, PharmacyStaff and Admin, and `/Cart` blocked for them.
+- Changes after Sprint 9: search-first home page (search box, category chips, medicine grid); development tools, DevController and test email page removed from the admin dashboard; cart and "Add to cart" hidden from Pharmacist, PharmacyStaff and Admin, and `/Cart` blocked for them. Admin user management added (Users -> Manage: change role, set password, remove).
 - UI refresh decisions: site logo and hero picture come from `Hero/` (copied to `wwwroot/images/site/`); Privacy page renamed "Privacy policy"; Log in and Create account require a ticked "I agree to the privacy policy" box, checked on the server too (no database field is stored); the prescription message lives in the footer; avoid wrapping sections in cards.
 - Current phase: UI refresh and animations before submission. Do not change features, business rules or the database for UI work. Read `.claude/skills/pharmadesk-ui/SKILL.md` and the animation skills (`animate`, `animation-performance`, `find-animation-opportunities`, `improve-animations`) before UI work.
 - `Data/ApplicationUser.cs` is an unused template leftover; `Program.cs` uses the default `IdentityUser`.
@@ -38,10 +38,13 @@ beginner-friendly code with short comments. No clever tricks, no extra abstracti
 | Customer | Guest + checkout, address book, own order history, notifications |
 | Pharmacist | Review prescription orders: approve, or reject with a reason. Nothing else |
 | PharmacyStaff | Move Processing orders to On the Way, then Delivered |
-| Admin | Add/edit/remove medicines and set images; create Pharmacist and PharmacyStaff accounts; monitor orders, pharmacist decisions, login history. CANNOT change order statuses or override the pharmacist |
+| Admin | Add/edit/remove medicines and set images; create Pharmacist and PharmacyStaff accounts; change any non-admin user's role (Customer, Pharmacist, PharmacyStaff); set a new password for any account; remove any non-admin account; monitor orders, pharmacist decisions, login history. CANNOT change order statuses or override the pharmacist |
 
 Role names in code: `Customer`, `Pharmacist`, `PharmacyStaff`, `Admin`.
 Only customers can self-register. Internal roles are created by the admin.
+- There is exactly ONE admin account (seeded). Nobody can be made Admin, and the admin account's role can never be changed and it can never be removed.
+- Removing an account: with no orders or prescription decisions it is really deleted; otherwise its roles are taken away and it is locked for ever (Identity lockout), so its history is kept. No database change.
+- A role change, new password or removal signs the user out within a minute (`SecurityStampValidatorOptions.ValidationInterval` = 1 minute in Program.cs).
 
 ## Order flow (exact rules)
 Statuses (constants in `OrderStatus`, never type the strings elsewhere):

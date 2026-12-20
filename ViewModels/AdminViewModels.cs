@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using PharmaDesk.Models;
 
 namespace PharmaDesk.ViewModels;
@@ -106,8 +106,40 @@ public class AdminLoginHistoryViewModel
 
 public class AdminUserRow
 {
+    public string Id { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public List<string> Roles { get; set; } = new();
+}
+
+// The "Manage" page for one user: change role, set a new password, remove
+public class AdminManageUserViewModel
+{
+    public string Id { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+
+    // The role the user has now (every active user has exactly one)
+    public string Role { get; set; } = string.Empty;
+
+    // The admin account: its role can never change and it can never be removed
+    public bool IsAdmin { get; set; }
+
+    // True if the user placed orders or made prescription decisions (that history is always kept)
+    public bool HasHistory { get; set; }
+
+    public AdminSetPasswordViewModel Password { get; set; } = new();
+}
+
+public class AdminSetPasswordViewModel
+{
+    [Required(ErrorMessage = "Choose a new password.")]
+    [DataType(DataType.Password)]
+    [Display(Name = "New password")]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [DataType(DataType.Password)]
+    [Display(Name = "Confirm new password")]
+    [Compare("NewPassword", ErrorMessage = "The two passwords do not match.")]
+    public string? ConfirmPassword { get; set; }
 }
 
 public class CreateInternalUserViewModel

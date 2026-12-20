@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PharmaDesk.Models;
 using PharmaDesk.Repositories.Interfaces;
@@ -181,10 +181,16 @@ public class AdminService : IAdminService
         var rows = new List<AdminUserRow>();
         foreach (var user in users)
         {
+            var roles = (await _users.GetRolesAsync(user)).ToList();
+
+            // A removed account has no role left, so it is not listed
+            if (roles.Count == 0) continue;
+
             rows.Add(new AdminUserRow
             {
+                Id = user.Id,
                 Email = user.Email ?? user.UserName ?? "",
-                Roles = (await _users.GetRolesAsync(user)).ToList()
+                Roles = roles
             });
         }
         return rows;
@@ -216,6 +222,105 @@ public class AdminService : IAdminService
 
         await _users.AddToRoleAsync(user, role);
         return ServiceResult.Ok();
+    }
+
+    // ==================== Managing one account ====================
+
+    // The roles the admin may give. Admin is NOT in this list: there is only one admin account.
+    private static readonly string[] AssignableRoles = { AppRoles.Customer, AppRoles.Pharmacist, AppRoles.PharmacyStaff };
+
+    public async Task<AdminManageUserViewModel?> GetUserForManageAsync(string userId)
+    {
+        var user = await _users.FindByIdAsync(userId);
+        if (user == null) return null;
+
+        var roles = await _users.GetRolesAsync(user);
+        if (roles.Count == 0) return null;   // removed account
+
+        return new AdminManageUserViewModel
+        {
+            Id = user.Id,
+            Email = user.Email ?? user.UserName ?? "",
+            Role = roles.First(),
+            IsAdmin = roles.Contains(AppRoles.Admin),
+            HasHistory = await HasHistoryAsync(user.Id)
+        };
+    }
+
+    public async Task<ServiceResult> ChangeRoleAsync(string userId, string newRole)
+    {
+        // The browser is not trusted: check the role again here
+        if (!AssignableRoles.Contains(newRole))
+            return ServiceResult.Fail("Choose Customer, Pharmacist or Pharmacy staff.");
+
+        var user = await _users.FindByIdAsync(userId);
+        if (user == null) return ServiceResult.Fail("This account does not exist.");
+
+        var oldRoles = await _users.GetRolesAsync(user);
+        if (oldRoles.Contains(AppRoles.Admin))
+            return ServiceResult.Fail("The admin account's role cannot be changed.");
+        if (oldRoles.Count == 0)
+            return ServiceResult.Fail("This account was removed.");
+        if (oldRoles.Contains(newRole))
+            return ServiceResult.Fail("The account already has this role.");
+
+        // Swap the old role for the new one (every user has exactly one role)
+        await _users.RemoveFromRolesAsync(user, oldRoles);
+        await _users.AddToRoleAsync(user, newRole);
+
+        // A new security stamp signs the user out everywhere, so the new role applies at once
+        await _users.UpdateSecurityStampAsync(user);
+        return ServiceResult.Ok();
+    }
+
+    public async Task<ServiceResult> SetPasswordAsync(string userId, string newPassword)
+    {
+        var user = await _users.FindByIdAsync(userId);
+        if (user == null) return ServiceResult.Fail("This account does not exist.");
+
+        // A reset token lets us set the password without knowing the old one.
+        // ResetPasswordAsync checks the normal password rules and signs the user out everywhere.
+        var token = await _users.GeneratePasswordResetTokenAsync(user);
+        var result = await _users.ResetPasswordAsync(user, token, newPassword);
+        if (!result.Succeeded)
+            return ServiceResult.Fail(string.Join(" ", result.Errors.Select(e => e.Description)), "Password.NewPassword");
+
+        return ServiceResult.Ok();
+    }
+
+    public async Task<ServiceResult> RemoveUserAsync(string userId)
+    {
+        var user = await _users.FindByIdAsync(userId);
+        if (user == null) return ServiceResult.Fail("This account does not exist.");
+
+        var roles = await _users.GetRolesAsync(user);
+        if (roles.Contains(AppRoles.Admin))
+            return ServiceResult.Fail("The admin account cannot be removed.");
+        if (roles.Count == 0)
+            return ServiceResult.Fail("This account was already removed.");
+
+        if (!await HasHistoryAsync(user.Id))
+        {
+            // No orders and no decisions: delete the account for real.
+            // The database also deletes their addresses, notifications and reset codes.
+            await _users.DeleteAsync(user);
+            return ServiceResult.Ok();
+        }
+
+        // Orders or decisions point to this account, and that history must be kept.
+        // So the account stays in the database but can never be used again:
+        await _users.RemoveFromRolesAsync(user, roles);                      // 1. no role, so no rights at all
+        await _users.SetLockoutEnabledAsync(user, true);
+        await _users.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);  // 2. locked for ever: login is refused
+        await _users.UpdateSecurityStampAsync(user);                          // 3. signed out everywhere
+        return ServiceResult.Ok();
+    }
+
+    // True if the user placed an order or made a prescription decision
+    private async Task<bool> HasHistoryAsync(string userId)
+    {
+        return await _orders.CountAsync(o => o.UserId == userId) > 0
+            || await _reviews.CountAsync(r => r.PharmacistId == userId) > 0;
     }
 
     // ==================== Helpers ====================

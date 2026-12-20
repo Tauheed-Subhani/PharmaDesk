@@ -1,0 +1,82 @@
+@model AdminManageUserViewModel
+@{
+    ViewData["Title"] = "Manage " + Model.Email;
+    ViewData["AdminTab"] = "users";
+
+    // How each role is shown to the admin
+    string RoleName(string role) => role == AppRoles.PharmacyStaff ? "Pharmacy staff" : role;
+}
+
+<partial name="_AdminNav" />
+
+<a class="back-link" asp-action="Index"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to users</a>
+
+<h1 class="page-title mb-1">@Model.Email</h1>
+<p class="page-lead">Current role: <strong>@RoleName(Model.Role)</strong></p>
+
+<div class="manage-sections">
+    @* ----- Role (not for the admin account: there is only one admin) ----- *@
+    @if (!Model.IsAdmin)
+    {
+        <section class="manage-section" aria-labelledby="roleTitle">
+            <h2 id="roleTitle"><i class="bi bi-person-gear" aria-hidden="true"></i>Change role</h2>
+            <p class="muted">The user is signed out and gets the new role when they log in again.</p>
+            <form asp-action="ChangeRole" asp-route-id="@Model.Id" method="post" class="manage-inline">
+                <label for="role" class="visually-hidden">New role</label>
+                <select id="role" name="role" class="form-select">
+                    @foreach (var role in new[] { AppRoles.Customer, AppRoles.Pharmacist, AppRoles.PharmacyStaff })
+                    {
+                        <option value="@role" selected="@(role == Model.Role)">@RoleName(role)</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-primary">Save role</button>
+            </form>
+        </section>
+    }
+
+    @* ----- Password (any account, also the admin's own) ----- *@
+    <section class="manage-section" aria-labelledby="passwordTitle">
+        <h2 id="passwordTitle"><i class="bi bi-key" aria-hidden="true"></i>Set a new password</h2>
+        <p class="muted">The user is signed out and must log in with the new password. Give it to them yourself.</p>
+        <form asp-action="SetPassword" asp-route-id="@Model.Id" method="post" class="manage-form">
+            <div asp-validation-summary="ModelOnly" class="alert-error" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Password.NewPassword" class="form-label"></label>
+                <input asp-for="Password.NewPassword" class="form-control" autocomplete="new-password" />
+                <div class="form-text">At least 6 characters, with an upper-case letter, a lower-case letter, a number and a symbol.</div>
+                <span asp-validation-for="Password.NewPassword" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password.ConfirmPassword" class="form-label"></label>
+                <input asp-for="Password.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password.ConfirmPassword" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Change password</button>
+        </form>
+    </section>
+
+    @* ----- Remove (never the admin account) ----- *@
+    @if (!Model.IsAdmin)
+    {
+        <section class="manage-section manage-section--danger" aria-labelledby="removeTitle">
+            <h2 id="removeTitle"><i class="bi bi-person-x" aria-hidden="true"></i>Remove account</h2>
+            @if (Model.HasHistory)
+            {
+                <p class="muted">This account has orders or prescription decisions. Those are kept for the records; the account itself can never log in again.</p>
+            }
+            else
+            {
+                <p class="muted">This account has no orders or decisions, so it is deleted completely.</p>
+            }
+            <form asp-action="Remove" asp-route-id="@Model.Id" method="post"
+                  data-name="@Model.Email"
+                  onsubmit="return confirm('Remove ' + this.dataset.name + '? This cannot be undone.');">
+                <button type="submit" class="btn btn-outline-danger">Remove account</button>
+            </form>
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -9,7 +9,7 @@
 <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
     <div>
         <h1 class="page-title mb-1">Users</h1>
-        <p class="page-lead mb-0">Customers register themselves. Create the accounts for pharmacists and pharmacy staff here.</p>
+        <p class="page-lead mb-0">Customers register themselves. Create pharmacy accounts here, or open an account to change its role or password, or remove it.</p>
     </div>
     <a class="btn btn-primary" asp-action="Create"><i class="bi bi-person-plus" aria-hidden="true"></i>Add pharmacy account</a>
 </div>
@@ -32,6 +32,7 @@ else
                 <tr>
                     <th>Email</th>
                     <th>Role</th>
+                    <th><span class="visually-hidden">Actions</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -49,6 +50,9 @@ else
                                          : "bi-person";
                                 <span class="role-chip"><i class="bi @icon" aria-hidden="true"></i>@role</span>
                             }
+                        </td>
+                        <td class="actions-cell">
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Manage" asp-route-id="@user.Id">Manage</a>
                         </td>
                     </tr>
                 }
