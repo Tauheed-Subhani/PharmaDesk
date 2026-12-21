@@ -2744,7 +2744,9 @@ a.chip { text-decoration: none; }
           transparent 60%);
       }
       .hero__text {
-        max-width: 620px;
+        /* as wide as the longest title line, so "delivered with care." is never cut off */
+        width: fit-content;
+        max-width: 64%;
         padding: var(--s6) var(--s6) var(--s5);
         border: 1px solid var(--glass-border);
         border-radius: calc(var(--radius) * 1.5);
