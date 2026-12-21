@@ -2,6 +2,8 @@
 @model RegisterModel
 @{
     ViewData["Title"] = "Create account";
+    // Plain frame without the shop navbar and footer (Views/Shared/_AuthLayout.cshtml)
+    Layout = "/Views/Shared/_AuthLayout.cshtml";
 }
 
 @* Split page: picture on the left (computer only), the form on the right *@

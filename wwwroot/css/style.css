@@ -2690,3 +2690,20 @@ h3 { font-size: 16px; }
   font-size: 28px;
 }
 a.chip { text-decoration: none; }
+
+/* ==========================================================================
+   Sign-in pages frame (_AuthLayout): no shop navbar or footer
+   ========================================================================== */
+.auth-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-top: var(--s4);
+  padding-bottom: var(--s4);
+}
+.auth-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: var(--s6); }
+/* On a computer the picture and form fill the rest of the screen (the top bar is about 80px) */
+@media (min-width: 992px) {
+  .auth-body .auth { min-height: calc(100vh - 80px - var(--s6)); }
+}
