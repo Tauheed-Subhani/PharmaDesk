@@ -1806,10 +1806,13 @@ h3 { font-size: 16px; }
 .rotator__word {
   grid-area: 1 / 1;
   transform: translateY(105%);
-  transition: transform 0.7s var(--ease-in-out);
+  opacity: 0; /* a phrase that is not showing is invisible, so it can never peek through */
+  transition: transform 0.7s var(--ease-in-out), opacity 0.35s ease;
 }
-.rotator__word.is-active { transform: none; }
-.rotator__word.is-leaving { transform: translateY(-105%); }
+.rotator__word.is-active { transform: none; opacity: 1; }
+.rotator__word.is-leaving { transform: translateY(-105%); opacity: 0; }
+/* Used for a moment while a phrase jumps back below the line: no animation for that jump */
+.rotator__word.is-resetting { transition: none; }
 
 /* 5. Faint medical icons drift behind the text, each at its own speed.
       Position, size, speed and tilt come from --x, --y, --s, --t, --r in the view.

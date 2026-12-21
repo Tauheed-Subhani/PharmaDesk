@@ -77,8 +77,14 @@ $(function () {
             $old.removeClass("is-active").addClass("is-leaving").attr("aria-hidden", "true");
             $next.removeClass("is-leaving").addClass("is-active").removeAttr("aria-hidden");
 
-            // Once the old phrase has slid out, put it back below, ready for its next turn
-            setTimeout(function () { $old.removeClass("is-leaving"); }, 700);
+            // Once the old phrase has slid out, put it back below, ready for its next turn.
+            // The jump back happens with no animation ("is-resetting"), so it never slides
+            // down across the new phrase.
+            setTimeout(function () {
+                $old.addClass("is-resetting").removeClass("is-leaving");
+                $old[0].offsetHeight; // makes the browser apply the jump now, before animations come back
+                $old.removeClass("is-resetting");
+            }, 700);
         }, delay);
     });
 
