@@ -43,6 +43,13 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   /* Fonts */
+  /* Frosted glass (used ONLY on the navbar, the home hero text and the login picture panel,
+     always on top of a picture or scrolling content, never on plain forms or tables) */
+  --glass-light: color-mix(in srgb, var(--surface) 62%, transparent);
+  --glass-dark: color-mix(in srgb, var(--brand-dark) 78%, transparent);
+  --glass-border: color-mix(in srgb, #fff 45%, transparent);
+  --glass-blur: blur(16px) saturate(160%);
+
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Figtree", system-ui, sans-serif;
 
@@ -2706,4 +2713,61 @@ a.chip { text-decoration: none; }
 /* On a computer the picture and form fill the rest of the screen (the top bar is about 80px) */
 @media (min-width: 992px) {
   .auth-body .auth { min-height: calc(100vh - 80px - var(--s6)); }
+}
+
+/* ==========================================================================
+   Frosted glass: navbar, home hero text, login picture panel
+   - Only where something (a picture, or the page scrolling by) sits behind the glass.
+   - Browsers without backdrop-filter, and people who ask the system for less
+     transparency, simply keep the normal solid look.
+   ========================================================================== */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-reduced-transparency: no-preference) {
+
+    /* 1. Navbar: see-through white with blur, so the page shows faintly behind it while scrolling */
+    .site-header {
+      background: var(--glass-light);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border-bottom-color: color-mix(in srgb, var(--border) 70%, transparent);
+    }
+    .site-header .cat-bar { border-top-color: color-mix(in srgb, var(--border) 70%, transparent); }
+    /* the search box stays solid, so what you type is always easy to read */
+    .site-header .header-search__input { background: var(--surface); }
+
+    /* 2. Home hero (computer only, where the picture is behind the text) */
+    @media (min-width: 992px) {
+      /* lighter wash than before: the glass panel now keeps the text readable */
+      .hero__bg::after {
+        background: linear-gradient(90deg,
+          color-mix(in srgb, var(--brand-soft) 45%, transparent) 0%,
+          transparent 60%);
+      }
+      .hero__text {
+        max-width: 620px;
+        padding: var(--s6) var(--s6) var(--s5);
+        border: 1px solid var(--glass-border);
+        border-radius: calc(var(--radius) * 1.5);
+        background: var(--glass-light);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        box-shadow: var(--shadow);
+      }
+    }
+
+    /* 3. Login and Create account picture: the words sit on a dark frosted card */
+    .auth__aside::after {
+      /* only a light fade now; the card below does the work */
+      background: linear-gradient(to top, color-mix(in srgb, var(--brand-dark) 55%, transparent) 0%, transparent 55%);
+    }
+    .auth__aside-text {
+      padding: var(--s5);
+      border: 1px solid color-mix(in srgb, #fff 22%, transparent);
+      border-radius: var(--radius);
+      background: var(--glass-dark);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      animation: rise 0.7s var(--ease-out) 0.5s both;
+    }
+  }
 }
