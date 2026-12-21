@@ -130,7 +130,7 @@ Goal: a clean, modern, trustworthy healthcare look. Bootstrap is only the base.
 - Colours, radius, shadows come from CSS variables in `wwwroot/css/style.css`. No hard-coded colours in views.
 - Fonts: Plus Jakarta Sans (page titles and hero only, weight 800, not italic) and Figtree (everything else) from Google Fonts, with fallbacks. Do not use Inter, Roboto or Arial as the visible font.
 - White surfaces on a warm off-white background, one light shadow level, generous spacing. Do not wrap every section in a card.
-- Frosted glass is used in exactly three places: the navbar, the home hero text panel (computer only) and the Log in / Create account picture card. Nowhere else.
+- Frosted glass is used in exactly two places: the navbar and the home hero text panel (computer only). Nowhere else. The Log in / Create account picture has its words written straight on it, with no card.
 - Same wording everywhere ("Log in", "Create account", "Add to cart", "Approve", "Reject").
 - Every list needs an empty state; slow actions need a loading state; failures need a clear message. Buttons show hover/focus states. Use toasts for feedback.
 - Mobile first: no horizontal scrolling at phone width.
