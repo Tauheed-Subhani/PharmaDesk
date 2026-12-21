@@ -35,7 +35,7 @@ Define once in `wwwroot/css/style.css`. Never hard-code colours, fonts or radii 
 
 ## Things that make an app look AI-generated. Do NOT do these
 - Purple/blue gradients, gradient text, glowing blobs.
-- Glassmorphism anywhere except the two agreed places: the navbar and the text panel on the home hero (computer only). Glass only goes on top of a picture or scrolling content, uses the `--glass-*` tokens, and falls back to the solid look (`@supports` and `prefers-reduced-transparency`). Never on forms, tables, cards or order pages.
+- Glassmorphism anywhere except the navbar (the one agreed place). Glass only goes on top of a picture or scrolling content, uses the `--glass-*` tokens, and falls back to the solid look (`@supports` and `prefers-reduced-transparency`). Never on forms, tables, cards or order pages.
 - Emoji used as icons. Use Bootstrap Icons only, one size and style.
 - A row of three identical feature cards with icons in coloured circles as the main page content.
 - Big rounded-everything, huge soft shadows, pill buttons everywhere.

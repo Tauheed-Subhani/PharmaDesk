@@ -42,12 +42,11 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* Fonts */
-  /* Frosted glass (used ONLY on the navbar and the home hero text,
-     always on top of a picture or scrolling content, never on plain forms or tables) */
+  /* Frosted glass: used ONLY on the navbar (never on forms, tables or cards) */
   --glass-light: color-mix(in srgb, var(--surface) 62%, transparent);
-  --glass-border: color-mix(in srgb, #fff 45%, transparent);
   --glass-blur: blur(16px) saturate(160%);
+
+  /* Fonts */
 
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-body: "Figtree", system-ui, sans-serif;
@@ -2720,8 +2719,8 @@ a.chip { text-decoration: none; }
 }
 
 /* ==========================================================================
-   Frosted glass: navbar and home hero text
-   - Only where something (a picture, or the page scrolling by) sits behind the glass.
+   Frosted glass: the navbar only
+   - The page scrolling by shows softly through it.
    - Browsers without backdrop-filter, and people who ask the system for less
      transparency, simply keep the normal solid look.
    ========================================================================== */
@@ -2738,28 +2737,6 @@ a.chip { text-decoration: none; }
     .site-header .cat-bar { border-top-color: color-mix(in srgb, var(--border) 70%, transparent); }
     /* the search box stays solid, so what you type is always easy to read */
     .site-header .header-search__input { background: var(--surface); }
-
-    /* 2. Home hero (computer only, where the picture is behind the text) */
-    @media (min-width: 992px) {
-      /* lighter wash than before: the glass panel now keeps the text readable */
-      .hero__bg::after {
-        background: linear-gradient(90deg,
-          color-mix(in srgb, var(--brand-soft) 45%, transparent) 0%,
-          transparent 60%);
-      }
-      .hero__text {
-        /* as wide as the longest title line, so "delivered with care." is never cut off */
-        width: fit-content;
-        max-width: 64%;
-        padding: var(--s6) var(--s6) var(--s5);
-        border: 1px solid var(--glass-border);
-        border-radius: calc(var(--radius) * 1.5);
-        background: var(--glass-light);
-        -webkit-backdrop-filter: var(--glass-blur);
-        backdrop-filter: var(--glass-blur);
-        box-shadow: var(--shadow);
-      }
-    }
 
   }
 }
