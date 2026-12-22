@@ -18,7 +18,8 @@ public static class DbInitializer
         await context.Database.MigrateAsync();
 
         await SeedRolesAsync(roleManager);
-        await SeedUsersAsync(userManager);
+        await SeedUsersAsync(userManager,
+            services.GetRequiredService<IConfiguration>(), services.GetRequiredService<IWebHostEnvironment>());
         await SeedMedicinesAsync(context);
         await SeedDemoPicturesAsync(context);
         await SeedDemoDataAsync(context, userManager, services.GetRequiredService<IWebHostEnvironment>());
@@ -36,8 +37,12 @@ public static class DbInitializer
         }
     }
 
-    // Demo accounts: email, password, role
-    private static async Task SeedUsersAsync(UserManager<IdentityUser> userManager)
+    // Demo accounts: email, password, role.
+    // The passwords below are only for a developer's computer, because everyone can read them on GitHub.
+    // On the live site the real ones come from the settings SeedPasswords:Admin, SeedPasswords:Pharmacist,
+    // SeedPasswords:PharmacyStaff and SeedPasswords:Customer.
+    private static async Task SeedUsersAsync(
+        UserManager<IdentityUser> userManager, IConfiguration configuration, IWebHostEnvironment env)
     {
         var demoUsers = new[]
         {
@@ -65,6 +70,16 @@ public static class DbInitializer
                 continue;
             }
 
+            var password = configuration["SeedPasswords:" + demo.Role];
+            if (string.IsNullOrEmpty(password))
+            {
+                if (!env.IsDevelopment())
+                {
+                    throw new InvalidOperationException($"Add the setting SeedPasswords:{demo.Role} before starting the live site.");
+                }
+                password = demo.Password;
+            }
+
             var user = new IdentityUser
             {
                 UserName = demo.Email,
@@ -72,11 +87,15 @@ public static class DbInitializer
                 EmailConfirmed = true
             };
 
-            var result = await userManager.CreateAsync(user, demo.Password);
-            if (result.Succeeded)
+            var result = await userManager.CreateAsync(user, password);
+            if (!result.Succeeded)
             {
-                await userManager.AddToRoleAsync(user, demo.Role);
+                // For example: the password is too short or has no number
+                throw new InvalidOperationException($"Could not create {demo.Email}: "
+                    + string.Join(" ", result.Errors.Select(e => e.Description)));
             }
+
+            await userManager.AddToRoleAsync(user, demo.Role);
         }
     }
 

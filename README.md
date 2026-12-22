@@ -34,6 +34,9 @@ You need Visual Studio 2022 (or the .NET 9 SDK) and SQL Server LocalDB (it comes
 | Pharmacy staff | staff@pharmadesk.com | Staff@123 |
 | Customer | ali@pharmadesk.com, sara@pharmadesk.com, zara@pharmadesk.com | Customer@123 |
 
+These passwords only work on your own computer. The live site takes its passwords from its settings,
+see [docs/DEPLOY.md](docs/DEPLOY.md) (how to put the app online with Azure).
+
 ### Start again from zero
 
 Drop the database and run the app. It builds everything again, demo data included.

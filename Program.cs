@@ -12,7 +12,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    // Try again if the database does not answer at once (a free Azure database sleeps when nobody uses it)
+    options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Identity with roles. Customers can log in straight after registering.
@@ -100,6 +101,11 @@ app.UseStatusCodePagesWithReExecute("/Home/StatusCode/{0}");
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+// Serves the pictures the admin uploads while the app is running.
+// (MapStaticAssets below only knows the files that existed when the app was published.)
+app.UseStaticFiles();
+
 app.UseSession();
 
 app.UseAuthentication();
