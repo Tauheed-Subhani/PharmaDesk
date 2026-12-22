@@ -196,3 +196,11 @@ function revealIn(root) {
         revealObserver.observe(this);
     });
 }
+
+// Admin menu on a phone: it scrolls sideways, so bring the current page's link into view
+$(function () {
+    var current = document.querySelector('.admin-nav__link--active');
+    if (current) {
+        current.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+});

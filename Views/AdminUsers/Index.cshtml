@@ -4,59 +4,61 @@
     ViewData["AdminTab"] = "users";
 }
 
-<partial name="_AdminNav" />
-
-<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
-    <div>
-        <h1 class="page-title mb-1">Users</h1>
-        <p class="page-lead mb-0">Customers register themselves. Create pharmacy accounts here, or open an account to change its role or password, or remove it.</p>
-    </div>
+<div class="admin-head">
+    <h1 class="page-title">Users</h1>
     <a class="btn btn-primary" asp-action="Create"><i class="bi bi-person-plus" aria-hidden="true"></i>Add pharmacy account</a>
 </div>
 
-@if (!Model.Any())
-{
-    <div class="table-wrap">
+<section class="admin-card" aria-label="Users">
+    <p class="small-text muted">Customers register themselves. Open an account to change its role or password, or to remove it.</p>
+
+    @if (!Model.Any())
+    {
         <div class="empty-state">
             <i class="bi bi-people" aria-hidden="true"></i>
             <h3>No users yet</h3>
             <p>Accounts will show here once people register.</p>
         </div>
-    </div>
-}
-else
-{
-    <div class="table-wrap">
-        <table class="data-table" id="usersTable">
-            <thead>
-                <tr>
-                    <th>Email</th>
-                    <th>Role</th>
-                    <th><span class="visually-hidden">Actions</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var user in Model)
-                {
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table" id="usersTable">
+                <thead>
                     <tr>
-                        <td>@user.Email</td>
-                        <td>
-                            @foreach (var role in user.Roles)
-                            {
-                                @* A small chip per role, with an icon *@
-                                var icon = role == AppRoles.Admin ? "bi-shield-lock"
-                                         : role == AppRoles.Pharmacist ? "bi-prescription2"
-                                         : role == AppRoles.PharmacyStaff ? "bi-truck"
-                                         : "bi-person";
-                                <span class="role-chip"><i class="bi @icon" aria-hidden="true"></i>@role</span>
-                            }
-                        </td>
-                        <td class="actions-cell">
-                            <a class="btn btn-outline-secondary btn-sm" asp-action="Manage" asp-route-id="@user.Id">Manage</a>
-                        </td>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th><span class="visually-hidden">Actions</span></th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="person">
+                                    <span class="avatar" aria-hidden="true">@(user.Email.Length == 0 ? "?" : user.Email[..1].ToUpper())</span>
+                                    @user.Email
+                                </div>
+                            </td>
+                            <td>
+                                @foreach (var role in user.Roles)
+                                {
+                                    @* A small chip per role, with an icon *@
+                                    var icon = role == AppRoles.Admin ? "bi-shield-lock"
+                                             : role == AppRoles.Pharmacist ? "bi-prescription2"
+                                             : role == AppRoles.PharmacyStaff ? "bi-truck"
+                                             : "bi-person";
+                                    <span class="role-chip"><i class="bi @icon" aria-hidden="true"></i>@(role == AppRoles.PharmacyStaff ? "Pharmacy staff" : role)</span>
+                                }
+                            </td>
+                            <td class="actions-cell">
+                                <a class="btn btn-outline-secondary btn-sm" asp-action="Manage" asp-route-id="@user.Id">Manage</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

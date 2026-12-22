@@ -50,12 +50,32 @@ public class OrderRepository : Repository<Order>, IOrderRepository
             .ToListAsync();
     }
 
-    public async Task<List<Order>> SearchAsync(string? status, DateTime? fromUtc, DateTime? toUtcExclusive)
+    public async Task<List<Order>> GetLatestAsync(int count)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Include(o => o.Items)
+            .OrderByDescending(o => o.CreatedAt)
+            .ThenByDescending(o => o.Id)
+            .Take(count)
+            .ToListAsync();
+    }
+
+    public async Task<List<Order>> SearchAsync(string? status, string? search, DateTime? fromUtc, DateTime? toUtcExclusive)
     {
         var query = _context.Orders.AsNoTracking().Include(o => o.Items).AsQueryable();
 
         if (!string.IsNullOrEmpty(status))
             query = query.Where(o => o.Status == status);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            // "12" or "#12" finds order number 12. Any other text looks in the customer's name.
+            var text = search.Trim().TrimStart('#');
+            if (int.TryParse(text, out var orderId))
+                query = query.Where(o => o.Id == orderId);
+            else
+                query = query.Where(o => o.ShipFullName.Contains(text));
+        }
         if (fromUtc.HasValue)
             query = query.Where(o => o.CreatedAt >= fromUtc.Value);
         if (toUtcExclusive.HasValue)

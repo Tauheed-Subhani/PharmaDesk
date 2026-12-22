@@ -18,7 +18,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
 </head>
-<body>
+@{
+    // Admin pages set ViewData["AdminTab"]. They get the admin menu, a grey background and a short footer.
+    var isAdminPage = ViewData["AdminTab"] != null;
+}
+<body class="@(isAdminPage ? "admin-body" : null)">
     @{
         // Pharmacist and staff never browse medicines, so they get no search box
         var canBrowse = !(User.IsInRole(AppRoles.Pharmacist) || User.IsInRole(AppRoles.PharmacyStaff));
@@ -29,7 +33,11 @@
                 <img class="brand__logo" src="~/images/site/logo.webp" alt="PharmaDesk" width="338" height="128" />
             </a>
 
-            @if (canBrowse)
+            @if (isAdminPage)
+            {
+                <partial name="_AdminNav" />
+            }
+            else if (canBrowse)
             {
                 @* A normal search form that opens the Medicines page.
                    On pages with the medicine grid, catalog.js filters the grid live instead. *@
@@ -57,73 +65,80 @@
         @RenderBody()
     </main>
 
-    @* Footer: the prescription message (for people who shop), then links, then the copyright line *@
-    <footer class="site-footer">
-        <div class="container">
-            @if (AppRoles.CanShop(User))
-            {
-                <section class="footer-rx" aria-labelledby="footerRxTitle">
-                    <div>
-                        <h2 id="footerRxTitle">Have a prescription?</h2>
-                        <p>Add your medicines to the cart and upload a photo or PDF of your prescription at checkout. Our pharmacist reviews it before your order is sent.</p>
-                    </div>
-                    <a class="btn btn-light btn-lg" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="shop">Find your medicine</a>
-                </section>
-            }
-
-            <div class="footer-cols">
-                <div class="footer-about">
-                    <img src="~/images/site/logo-white.webp" alt="PharmaDesk" width="338" height="128" class="footer-logo" loading="lazy" />
-                    <p>Order genuine medicines online. A pharmacist checks every prescription, and you pay in cash when your order arrives.</p>
-                </div>
-
+    @if (isAdminPage)
+    {
+        <footer class="admin-footer container">&copy; @DateTime.Now.Year PharmaDesk</footer>
+    }
+    else
+    {
+        @* Footer: the prescription message (for people who shop), then links, then the copyright line *@
+        <footer class="site-footer">
+            <div class="container">
                 @if (AppRoles.CanShop(User))
                 {
-                    <nav aria-label="Shop">
-                        <h3>Shop</h3>
-                        <ul>
-                            <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="shop">All medicines</a></li>
-                            <li><a asp-area="" asp-controller="Cart" asp-action="Index">Cart</a></li>
-                            <li><a asp-area="" asp-controller="Checkout" asp-action="Index">Checkout</a></li>
-                        </ul>
-                    </nav>
+                    <section class="footer-rx" aria-labelledby="footerRxTitle">
+                        <div>
+                            <h2 id="footerRxTitle">Have a prescription?</h2>
+                            <p>Add your medicines to the cart and upload a photo or PDF of your prescription at checkout. Our pharmacist reviews it before your order is sent.</p>
+                        </div>
+                        <a class="btn btn-light btn-lg" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="shop">Find your medicine</a>
+                    </section>
                 }
 
-                <nav aria-label="Account">
-                    <h3>Account</h3>
-                    <ul>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li><a href="@PharmaDesk.Services.RoleHome.GetUrl(User)">My home</a></li>
-                            @if (User.IsInRole(AppRoles.Customer))
+                <div class="footer-cols">
+                    <div class="footer-about">
+                        <img src="~/images/site/logo-white.webp" alt="PharmaDesk" width="338" height="128" class="footer-logo" loading="lazy" />
+                        <p>Order genuine medicines online. A pharmacist checks every prescription, and you pay in cash when your order arrives.</p>
+                    </div>
+
+                    @if (AppRoles.CanShop(User))
+                    {
+                        <nav aria-label="Shop">
+                            <h3>Shop</h3>
+                            <ul>
+                                <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="shop">All medicines</a></li>
+                                <li><a asp-area="" asp-controller="Cart" asp-action="Index">Cart</a></li>
+                                <li><a asp-area="" asp-controller="Checkout" asp-action="Index">Checkout</a></li>
+                            </ul>
+                        </nav>
+                    }
+
+                    <nav aria-label="Account">
+                        <h3>Account</h3>
+                        <ul>
+                            @if (User.Identity?.IsAuthenticated == true)
                             {
-                                <li><a asp-area="" asp-controller="Orders" asp-action="Index">My orders</a></li>
-                                <li><a asp-area="" asp-controller="Addresses" asp-action="Index">Address book</a></li>
+                                <li><a href="@PharmaDesk.Services.RoleHome.GetUrl(User)">My home</a></li>
+                                @if (User.IsInRole(AppRoles.Customer))
+                                {
+                                    <li><a asp-area="" asp-controller="Orders" asp-action="Index">My orders</a></li>
+                                    <li><a asp-area="" asp-controller="Addresses" asp-action="Index">Address book</a></li>
+                                }
                             }
-                        }
-                        else
-                        {
-                            <li><a asp-area="Identity" asp-page="/Account/Login">Log in</a></li>
-                            <li><a asp-area="Identity" asp-page="/Account/Register">Create account</a></li>
-                        }
-                    </ul>
-                </nav>
+                            else
+                            {
+                                <li><a asp-area="Identity" asp-page="/Account/Login">Log in</a></li>
+                                <li><a asp-area="Identity" asp-page="/Account/Register">Create account</a></li>
+                            }
+                        </ul>
+                    </nav>
 
-                <nav aria-label="Help">
-                    <h3>Help</h3>
-                    <ul>
-                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy policy</a></li>
-                        <li><a asp-area="Identity" asp-page="/Account/ForgotPassword">Forgot password</a></li>
-                    </ul>
-                </nav>
-            </div>
+                    <nav aria-label="Help">
+                        <h3>Help</h3>
+                        <ul>
+                            <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy policy</a></li>
+                            <li><a asp-area="Identity" asp-page="/Account/ForgotPassword">Forgot password</a></li>
+                        </ul>
+                    </nav>
+                </div>
 
-            <div class="footer-bottom">
-                <span>&copy; @DateTime.Now.Year PharmaDesk</span>
-                <span><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash on delivery</span>
+                <div class="footer-bottom">
+                    <span>&copy; @DateTime.Now.Year PharmaDesk</span>
+                    <span><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash on delivery</span>
+                </div>
             </div>
-        </div>
-    </footer>
+        </footer>
+    }
 
     @* Holds the anti-forgery token that jQuery sends with every AJAX POST *@
     <form id="antiForgeryForm" class="d-none">@Html.AntiForgeryToken()</form>

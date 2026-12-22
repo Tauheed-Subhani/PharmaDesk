@@ -8,7 +8,7 @@ public interface IAdminService
 {
     Task<AdminDashboardViewModel> GetDashboardAsync();
 
-    Task<AdminOrdersViewModel> GetOrdersAsync(string? status, DateTime? from, DateTime? to);
+    Task<AdminOrdersViewModel> GetOrdersAsync(string? status, string? search, DateTime? from, DateTime? to);
     Task<AdminOrderDetailsViewModel?> GetOrderDetailsAsync(int orderId);
 
     Task<AdminReviewsViewModel> GetReviewsAsync(string? decision, string? reason, DateTime? from, DateTime? to);

@@ -17,7 +17,7 @@ public class AdminDashboardViewModel
 
     // Catalog
     public int ActiveMedicines { get; set; }
-    public int OutOfStock { get; set; }
+    public List<string> OutOfStockNames { get; set; } = new();
 
     // People
     public int Customers { get; set; }
@@ -32,6 +32,9 @@ public class AdminDashboardViewModel
     // Logins
     public int LoginAttempts { get; set; }
     public int FailedLogins { get; set; }
+
+    // The newest orders, for the table
+    public List<AdminOrderRow> LatestOrders { get; set; } = new();
 }
 
 // ---------- Orders ----------
@@ -46,6 +49,7 @@ public class AdminOrdersViewModel
 {
     public List<AdminOrderRow> Rows { get; set; } = new();
     public string? Status { get; set; }
+    public string? Search { get; set; }   // an order number or a customer name
     public DateTime? From { get; set; }
     public DateTime? To { get; set; }
 }

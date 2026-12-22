@@ -29,6 +29,7 @@ Define once in `wwwroot/css/style.css`. Never hard-code colours, fonts or radii 
 ## Layout and hierarchy
 - One clear focal point per screen. Show hierarchy with size, weight and whitespace, not with boxes and borders everywhere.
 - Use a card only when it groups real content. Do not wrap every section in a card.
+  The one exception is the admin portal: its pages use white `.admin-card` boxes on a grey page (`admin-body`). Never use them on customer pages.
 - One shadow level (`--shadow`). Prefer a 1px border or nothing over extra shadows.
 - Align to a grid. Left-align text and tables. Do not centre every section.
 - Generous whitespace. Never cramped.

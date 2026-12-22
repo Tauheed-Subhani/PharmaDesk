@@ -9,6 +9,7 @@ namespace PharmaDesk.Services;
 public class AdminService : IAdminService
 {
     private const int LoginPageSize = 20;
+    private const int LatestOrdersCount = 8;
 
     private readonly IOrderRepository _orders;
     private readonly IMedicineRepository _medicines;
@@ -34,7 +35,14 @@ public class AdminService : IAdminService
 
     public async Task<AdminDashboardViewModel> GetDashboardAsync()
     {
-        // Plain counts straight from the database
+        // The newest orders, with each customer's email
+        var latest = await _orders.GetLatestAsync(LatestOrdersCount);
+        var emails = await EmailsByIdAsync(latest.Select(o => o.UserId));
+
+        // The medicines nobody can buy right now, so the admin can add stock
+        var outOfStock = await _medicines.FindAsync(m => m.IsActive && m.Stock <= 0);
+
+        // The rest are plain counts straight from the database
         return new AdminDashboardViewModel
         {
             TotalOrders = await _orders.CountAsync(),
@@ -45,7 +53,7 @@ public class AdminService : IAdminService
             Rejected = await _orders.CountByStatusAsync(OrderStatus.Rejected),
 
             ActiveMedicines = await _medicines.CountAsync(m => m.IsActive),
-            OutOfStock = await _medicines.CountAsync(m => m.IsActive && m.Stock <= 0),
+            OutOfStockNames = outOfStock.Select(m => m.Name).OrderBy(name => name).ToList(),
 
             Customers = (await _users.GetUsersInRoleAsync(AppRoles.Customer)).Count,
             Pharmacists = (await _users.GetUsersInRoleAsync(AppRoles.Pharmacist)).Count,
@@ -56,22 +64,29 @@ public class AdminService : IAdminService
             RejectedDecisions = await _reviews.CountAsync(r => r.Decision == ReviewDecision.Rejected),
 
             LoginAttempts = await _logins.CountAsync(),
-            FailedLogins = await _logins.CountAsync(l => !l.Success)
+            FailedLogins = await _logins.CountAsync(l => !l.Success),
+
+            LatestOrders = latest.Select(o => new AdminOrderRow
+            {
+                Order = o,
+                CustomerEmail = emails.GetValueOrDefault(o.UserId)
+            }).ToList()
         };
     }
 
     // ==================== Orders (read-only) ====================
 
-    public async Task<AdminOrdersViewModel> GetOrdersAsync(string? status, DateTime? from, DateTime? to)
+    public async Task<AdminOrdersViewModel> GetOrdersAsync(string? status, string? search, DateTime? from, DateTime? to)
     {
         var (fromUtc, toUtc) = DateRange.ToUtc(from, to);
-        var orders = await _orders.SearchAsync(status, fromUtc, toUtc);
+        var orders = await _orders.SearchAsync(status, search, fromUtc, toUtc);
 
         var emails = await EmailsByIdAsync(orders.Select(o => o.UserId));
 
         return new AdminOrdersViewModel
         {
             Status = status,
+            Search = search,
             From = from,
             To = to,
             Rows = orders.Select(o => new AdminOrderRow

@@ -3,115 +3,178 @@
     ViewData["Title"] = "Admin";
     ViewData["AdminTab"] = "dashboard";
 
-    // The order statuses for the bar: each one with its count, colour and filter link
+    // The order statuses for the bar and the small boxes: each with its count and colour
     var pipeline = new[]
     {
-        new { Status = OrderStatus.PendingReview, Count = Model.PendingReview, Key = "pending",    Stat = "orders-pending" },
-        new { Status = OrderStatus.Processing,    Count = Model.Processing,    Key = "processing", Stat = "orders-processing" },
-        new { Status = OrderStatus.OnTheWay,      Count = Model.OnTheWay,      Key = "ontheway",   Stat = "orders-ontheway" },
-        new { Status = OrderStatus.Delivered,     Count = Model.Delivered,     Key = "delivered",  Stat = "orders-delivered" },
-        new { Status = OrderStatus.Rejected,      Count = Model.Rejected,      Key = "rejected",   Stat = "orders-rejected" }
+        new { Status = OrderStatus.PendingReview, Count = Model.PendingReview, Key = "pending" },
+        new { Status = OrderStatus.Processing,    Count = Model.Processing,    Key = "processing" },
+        new { Status = OrderStatus.OnTheWay,      Count = Model.OnTheWay,      Key = "ontheway" },
+        new { Status = OrderStatus.Delivered,     Count = Model.Delivered,     Key = "delivered" },
+        new { Status = OrderStatus.Rejected,      Count = Model.Rejected,      Key = "rejected" }
     };
 
-    // Percentages for the small bars (never divide by zero)
+    // Percentages (never divide by zero)
+    int Percent(int part, int all) => all == 0 ? 0 : (int)Math.Round(100.0 * part / all);
     var decisions = Model.Approved + Model.RejectedDecisions;
-    var approvedPercent = decisions == 0 ? 0 : (int)Math.Round(100.0 * Model.Approved / decisions);
-    var failedPercent = Model.LoginAttempts == 0 ? 0 : (int)Math.Round(100.0 * Model.FailedLogins / Model.LoginAttempts);
+    var approvedPercent = Percent(Model.Approved, decisions);
+
+    var userCount = Model.Customers + Model.Pharmacists + Model.Staff + Model.Admins;
 }
 
-<partial name="_AdminNav" />
+<div class="admin-head">
+    <h1 class="page-title">Dashboard</h1>
+    <a class="btn btn-primary" asp-controller="AdminMedicines" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add medicine</a>
+</div>
 
-<h1 class="page-title">Admin dashboard</h1>
-<p class="page-lead">A view of everything in the pharmacy. You can watch orders and decisions here, but only the pharmacist and the pharmacy staff can change them.</p>
+<div class="admin-grid">
+    <div class="admin-grid__main">
 
-@* ---------- Orders: one bar split by status ---------- *@
-<section class="dash-orders" aria-labelledby="ordersTitle">
-    <div class="dash-orders__head">
-        <h2 id="ordersTitle" class="mb-0">Orders</h2>
-        <a class="section-link" asp-controller="AdminOrders" asp-action="Index">
-            <span class="dash-big" data-stat="orders-total" data-count-to="@Model.TotalOrders">@Model.TotalOrders</span>
-            <span>all orders</span>
-        </a>
+        @* ---------- Four links to the other pages, each with its real numbers ---------- *@
+        <div class="admin-links">
+            <a class="admin-card admin-link" asp-controller="AdminOrders" asp-action="Index">
+                <i class="bi bi-box-seam" aria-hidden="true"></i>
+                <strong>Orders</strong>
+                <span>@Model.TotalOrders in total</span>
+            </a>
+            <a class="admin-card admin-link" asp-controller="AdminMedicines" asp-action="Index">
+                <i class="bi bi-capsule" aria-hidden="true"></i>
+                <strong>Medicines</strong>
+                <span>@Model.ActiveMedicines on sale</span>
+            </a>
+            <a class="admin-card admin-link" asp-controller="AdminUsers" asp-action="Index">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <strong>Users</strong>
+                <span>@userCount accounts, @Model.Customers @(Model.Customers == 1 ? "customer" : "customers")</span>
+            </a>
+            <a class="admin-card admin-link" asp-controller="AdminLoginHistory" asp-action="Index">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                <strong>Logins</strong>
+                <span>@Model.LoginAttempts attempts, @Model.FailedLogins failed</span>
+            </a>
+        </div>
+
+        @* ---------- The newest orders ---------- *@
+        <section class="admin-card" aria-labelledby="latestTitle">
+            <div class="admin-card__head">
+                <h2 id="latestTitle">Recent orders</h2>
+                <a class="section-link" asp-controller="AdminOrders" asp-action="Index">See all</a>
+            </div>
+
+            @* Searching opens the Orders page with the results *@
+            <form class="admin-toolbar" asp-controller="AdminOrders" asp-action="Index" method="get" role="search">
+                <div class="admin-search">
+                    <label for="search" class="visually-hidden">Order number or customer name</label>
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input id="search" name="search" type="search" class="form-control" placeholder="Order number or customer name" autocomplete="off" />
+                </div>
+                <label for="status" class="visually-hidden">Status</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    @foreach (var status in OrderStatus.All)
+                    {
+                        <option value="@status">@status</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-outline-secondary">Search</button>
+            </form>
+
+            @if (!Model.LatestOrders.Any())
+            {
+                <div class="empty-state">
+                    <i class="bi bi-box-seam" aria-hidden="true"></i>
+                    <h3>No orders yet</h3>
+                    <p>New orders show here as soon as a customer places one.</p>
+                </div>
+            }
+            else
+            {
+                <partial name="~/Views/AdminOrders/_OrdersTable.cshtml" model="Model.LatestOrders" />
+            }
+        </section>
     </div>
 
-    @* Each part of the bar is as wide as its share of all orders (flex-grow = the count) *@
-    <div class="pipeline-bar" role="img"
-         aria-label="Orders by status: @string.Join(", ", pipeline.Select(p => p.Count + " " + p.Status))">
-        @foreach (var part in pipeline.Where(p => p.Count > 0))
-        {
-            <span class="pipeline-bar__part pipeline--@part.Key" style="flex-grow: @part.Count"></span>
-        }
+    <div class="admin-grid__side">
+
+        @* ---------- Orders by status ---------- *@
+        <section class="admin-card" aria-labelledby="statusTitle">
+            <div class="admin-card__head">
+                <h2 id="statusTitle">Orders by status</h2>
+            </div>
+
+            @* Each part is as wide as its share of all orders (flex-grow = the count) *@
+            <div class="pipeline-bar" role="img"
+                 aria-label="@string.Join(", ", pipeline.Select(p => p.Count + " " + p.Status))">
+                @foreach (var part in pipeline.Where(p => p.Count > 0))
+                {
+                    <span class="pipeline-bar__part" style="flex-grow: @part.Count">
+                        <span class="pipeline-bar__label">@Percent(part.Count, Model.TotalOrders)%</span>
+                        <span class="pipeline-bar__line pipeline--@part.Key"></span>
+                    </span>
+                }
+            </div>
+
+            <ul class="status-boxes">
+                @foreach (var part in pipeline)
+                {
+                    <li>
+                        <a asp-controller="AdminOrders" asp-action="Index" asp-route-status="@part.Status">
+                            <strong><span class="status-boxes__dot pipeline--@part.Key" aria-hidden="true"></span>@part.Count</strong>
+                            <span>@part.Status</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+
+            @* Only shown when something really needs the admin *@
+            @if (Model.OutOfStockNames.Any())
+            {
+                <p class="admin-note">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                    <span>
+                        Out of stock: @string.Join(", ", Model.OutOfStockNames).
+                        <a asp-controller="AdminMedicines" asp-action="Index">Add stock</a>
+                    </span>
+                </p>
+            }
+        </section>
+
+        @* ---------- What the pharmacists decided ---------- *@
+        <section class="admin-card admin-card--brand" aria-labelledby="decisionsTitle">
+            <div class="admin-card__head">
+                <h2 id="decisionsTitle">Prescription decisions</h2>
+                <a asp-controller="AdminReviews" asp-action="Index">See all</a>
+            </div>
+
+            <div class="decision-ring">
+                @* pathLength="100" makes the circle 100 units long, so the dash is simply the percentage *@
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="decision-ring__track" cx="60" cy="60" r="52" />
+                    <circle class="decision-ring__value" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="@approvedPercent 100" />
+                </svg>
+                <p class="decision-ring__text">
+                    @if (decisions == 0)
+                    {
+                        <span>No decisions yet</span>
+                    }
+                    else
+                    {
+                        <strong><span data-count-to="@approvedPercent">@approvedPercent</span>%</strong>
+                        <span>approved</span>
+                    }
+                </p>
+                <ul class="decision-ring__list">
+                    <li>
+                        <a asp-controller="AdminReviews" asp-action="Index" asp-route-decision="@ReviewDecision.Approved">
+                            <strong>@Model.Approved</strong><span>Approved</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="AdminReviews" asp-action="Index" asp-route-decision="@ReviewDecision.Rejected">
+                            <strong>@Model.RejectedDecisions</strong><span>Rejected</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </section>
     </div>
-
-    <ul class="pipeline-legend">
-        @foreach (var part in pipeline)
-        {
-            <li>
-                <a asp-controller="AdminOrders" asp-action="Index" asp-route-status="@part.Status">
-                    <span class="pipeline-legend__dot pipeline--@part.Key" aria-hidden="true"></span>
-                    <span class="pipeline-legend__count" data-stat="@part.Stat" data-count-to="@part.Count">@part.Count</span>
-                    <span class="pipeline-legend__label">@part.Status</span>
-                </a>
-            </li>
-        }
-    </ul>
-</section>
-
-@* ---------- The other numbers: four plain columns with a line on top ---------- *@
-<div class="dash-grid">
-    <section class="dash-block" aria-labelledby="catalogTitle">
-        <h2 id="catalogTitle"><i class="bi bi-capsule" aria-hidden="true"></i> Catalog</h2>
-        <dl class="dash-list">
-            <div>
-                <dt><a asp-controller="AdminMedicines" asp-action="Index">Medicines on sale</a></dt>
-                <dd data-stat="medicines-active" data-count-to="@Model.ActiveMedicines">@Model.ActiveMedicines</dd>
-            </div>
-            <div class="@(Model.OutOfStock > 0 ? "is-warning" : "")">
-                <dt>Out of stock</dt>
-                <dd data-stat="medicines-outofstock" data-count-to="@Model.OutOfStock">@Model.OutOfStock</dd>
-            </div>
-        </dl>
-    </section>
-
-    <section class="dash-block" aria-labelledby="peopleTitle">
-        <h2 id="peopleTitle"><i class="bi bi-people" aria-hidden="true"></i> People</h2>
-        <dl class="dash-list">
-            <div><dt><a asp-controller="AdminUsers" asp-action="Index">Customers</a></dt><dd data-stat="users-customers" data-count-to="@Model.Customers">@Model.Customers</dd></div>
-            <div><dt>Pharmacists</dt><dd data-stat="users-pharmacists" data-count-to="@Model.Pharmacists">@Model.Pharmacists</dd></div>
-            <div><dt>Pharmacy staff</dt><dd data-stat="users-staff" data-count-to="@Model.Staff">@Model.Staff</dd></div>
-            <div><dt>Admins</dt><dd data-stat="users-admins" data-count-to="@Model.Admins">@Model.Admins</dd></div>
-        </dl>
-    </section>
-
-    <section class="dash-block" aria-labelledby="decisionsTitle">
-        <h2 id="decisionsTitle"><i class="bi bi-prescription2" aria-hidden="true"></i> Pharmacist decisions</h2>
-        <dl class="dash-list">
-            <div>
-                <dt><a asp-controller="AdminReviews" asp-action="Index" asp-route-decision="@ReviewDecision.Approved">Approved</a></dt>
-                <dd data-stat="reviews-approved" data-count-to="@Model.Approved">@Model.Approved</dd>
-            </div>
-            <div>
-                <dt><a asp-controller="AdminReviews" asp-action="Index" asp-route-decision="@ReviewDecision.Rejected">Rejected</a></dt>
-                <dd data-stat="reviews-rejected" data-count-to="@Model.RejectedDecisions">@Model.RejectedDecisions</dd>
-            </div>
-        </dl>
-        <div class="mini-bar" aria-hidden="true"><span style="--p: @approvedPercent%"></span></div>
-        <p class="dash-note">@approvedPercent% of prescriptions approved</p>
-    </section>
-
-    <section class="dash-block" aria-labelledby="loginsTitle">
-        <h2 id="loginsTitle"><i class="bi bi-shield-lock" aria-hidden="true"></i> Logins</h2>
-        <dl class="dash-list">
-            <div>
-                <dt><a asp-controller="AdminLoginHistory" asp-action="Index">Login attempts</a></dt>
-                <dd data-stat="logins-total" data-count-to="@Model.LoginAttempts">@Model.LoginAttempts</dd>
-            </div>
-            <div class="@(Model.FailedLogins > 0 ? "is-warning" : "")">
-                <dt><a asp-controller="AdminLoginHistory" asp-action="Index" asp-route-result="failed">Failed</a></dt>
-                <dd data-stat="logins-failed" data-count-to="@Model.FailedLogins">@Model.FailedLogins</dd>
-            </div>
-        </dl>
-        <div class="mini-bar mini-bar--warning" aria-hidden="true"><span style="--p: @failedPercent%"></span></div>
-        <p class="dash-note">@failedPercent% of login attempts failed</p>
-    </section>
 </div>

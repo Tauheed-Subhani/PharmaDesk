@@ -19,9 +19,9 @@ namespace PharmaDesk.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> Index(string? status, DateTime? from, DateTime? to)
+        public async Task<IActionResult> Index(string? status, string? search, DateTime? from, DateTime? to)
         {
-            var model = await _adminService.GetOrdersAsync(status, from, to);
+            var model = await _adminService.GetOrdersAsync(status, search, from, to);
             return View(model);
         }
 

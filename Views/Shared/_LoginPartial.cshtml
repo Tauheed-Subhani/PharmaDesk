@@ -8,8 +8,17 @@
 {
     <div class="dropdown account-menu">
         <button class="header-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
-            <i class="bi bi-person-circle" aria-hidden="true"></i>
-            <span class="d-none d-lg-inline">Account</span>
+            @if (ViewData["AdminTab"] != null)
+            {
+                @* Admin pages: the first letter of the email in a circle *@
+                <span class="avatar" aria-hidden="true">@User.Identity?.Name?[..1].ToUpper()</span>
+                <span class="d-none d-lg-inline">Admin</span>
+            }
+            else
+            {
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                <span class="d-none d-lg-inline">Account</span>
+            }
             <i class="bi bi-chevron-down header-icon-btn__chevron d-none d-lg-inline" aria-hidden="true"></i>
         </button>
         <div class="dropdown-menu dropdown-menu-end account-menu__panel">
@@ -30,8 +39,8 @@
         </div>
     </div>
 
-    @* Pharmacist, staff and admin get a direct button to their work pages *@
-    @if (!AppRoles.CanShop(User))
+    @* Pharmacist, staff and admin get a direct button to their work pages (not needed on the admin pages) *@
+    @if (!AppRoles.CanShop(User) && ViewData["AdminTab"] == null)
     {
         <a class="btn btn-primary btn-sm d-none d-md-inline-flex" href="@RoleHome.GetUrl(User)">Dashboard</a>
     }
