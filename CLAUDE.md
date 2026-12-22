@@ -154,9 +154,9 @@ Goal: a clean, modern, trustworthy healthcare look. Bootstrap is only the base.
 | Pharmacist | pharmacist@pharmadesk.com | Pharma@123 |
 | PharmacyStaff | staff@pharmadesk.com | Staff@123 |
 | Customer | ali@, sara@, zara@pharmadesk.com | Customer@123 |
-The demo customers are only created in a brand new database (no users yet), so removed customers do not come back. Admin, Pharmacist and PharmacyStaff are created whenever they are missing.
+The demo customers (and their demo orders) are only created in Development, in a brand new database (no users yet), so removed customers do not come back. Admin, Pharmacist and PharmacyStaff are created whenever they are missing.
 Seed medicines (Sprint 2) get the demo pictures (see "Medicines, prescription label, images"). Set `RequireConfirmedAccount = false`.
-The passwords above only work in Development. On the live site (Production) they come from the settings `SeedPasswords:Admin`, `:Pharmacist`, `:PharmacyStaff`, `:Customer`, and the app refuses to start if one it needs is missing. Never put live passwords in Git. Azure steps: `docs/DEPLOY.md` (App Service on Windows, self-contained .NET 9, Azure SQL).
+The passwords above only work in Development. On the live site (Production) they come from the settings `SeedPasswords:Admin`, `:Pharmacist`, `:PharmacyStaff`, and the app refuses to start if one it needs is missing. Never put live passwords in Git. Azure steps: `docs/DEPLOY.md` (App Service on Windows, self-contained .NET 9, Azure SQL).
 
 ## Commands
 - Build: `dotnet build`    Run: `dotnet run` (or F5 in Visual Studio 2022)

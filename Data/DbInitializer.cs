@@ -39,8 +39,8 @@ public static class DbInitializer
 
     // Demo accounts: email, password, role.
     // The passwords below are only for a developer's computer, because everyone can read them on GitHub.
-    // On the live site the real ones come from the settings SeedPasswords:Admin, SeedPasswords:Pharmacist,
-    // SeedPasswords:PharmacyStaff and SeedPasswords:Customer.
+    // On the live site the real ones come from the settings SeedPasswords:Admin, SeedPasswords:Pharmacist
+    // and SeedPasswords:PharmacyStaff. The live site gets no demo customers: real customers sign up themselves.
     private static async Task SeedUsersAsync(
         UserManager<IdentityUser> userManager, IConfiguration configuration, IWebHostEnvironment env)
     {
@@ -54,13 +54,13 @@ public static class DbInitializer
             (Email: "zara@pharmadesk.com", Password: "Customer@123", Role: AppRoles.Customer)
         };
 
-        // The demo customers are only added to a brand new database (one with no users yet),
-        // so a customer who was removed does not come back at the next start
-        var isNewDatabase = !await userManager.Users.AnyAsync();
+        // The demo customers are only added on a developer's computer, and only to a brand new database
+        // (one with no users yet), so a customer who was removed does not come back at the next start
+        var addDemoCustomers = env.IsDevelopment() && !await userManager.Users.AnyAsync();
 
         foreach (var demo in demoUsers)
         {
-            if (demo.Role == AppRoles.Customer && !isNewDatabase)
+            if (demo.Role == AppRoles.Customer && !addDemoCustomers)
             {
                 continue;
             }

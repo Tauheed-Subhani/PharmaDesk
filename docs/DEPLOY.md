@@ -33,7 +33,7 @@ Never write a real password in this file, in `appsettings.json` or anywhere else
 
 Open the web app -> **Settings** -> **Environment variables**.
 
-**App settings** (add these four, with your own strong passwords: at least 6 characters, with a capital letter,
+**App settings** (add these three, with your own strong passwords: at least 6 characters, with a capital letter,
 a small letter, a number and a symbol):
 
 | Name | Used for |
@@ -41,15 +41,15 @@ a small letter, a number and a symbol):
 | `SeedPasswords:Admin` | admin@pharmadesk.com |
 | `SeedPasswords:Pharmacist` | pharmacist@pharmadesk.com |
 | `SeedPasswords:PharmacyStaff` | staff@pharmadesk.com |
-| `SeedPasswords:Customer` | ali@, sara@ and zara@pharmadesk.com |
 
 **Connection strings** (add one): name `DefaultConnection`, type `SQLAzure`, value = the text from step 2.7.
 
-Add all four BEFORE publishing: the demo customers and demo orders are only created in a completely new database.
+Add all three BEFORE publishing: the app does not start without them.
+The live site starts with the medicines but no customers and no orders. Customers create their own account.
 
 Click **Apply**. Then **Configuration** -> **General settings** -> **Web sockets** = On (for the live updates).
 
-The four passwords are only read when an account is created for the first time. Later, change a password in the
+The three passwords are only read when an account is created for the first time. Later, change a password in the
 website itself: Admin -> Users -> Manage.
 
 ## 5. Publish from Visual Studio
@@ -59,7 +59,7 @@ website itself: Admin -> Users -> Manage.
 3. **Show all settings**: Configuration `Release`, Deployment mode **Self-contained**, Target runtime **win-x86**.
    Self-contained means .NET 9 is sent together with the app.
 4. If Visual Studio asks about the database connection or migrations, leave them off: the app creates its tables itself.
-5. Click **Publish**. The first start takes a minute or two, because the tables and the demo data are created.
+5. Click **Publish**. The first start takes a minute or two, because the tables and the medicines are created.
 
 ## 6. Check the live site
 
