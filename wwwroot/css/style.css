@@ -10,6 +10,7 @@
   --brand: #0f766e;
   --brand-dark: #0b5a54;
   --brand-soft: #e3f1ef;
+  --tile-mint: #ebf7f1;      /* background of the category tiles (same as their pictures) */
   --bg: #f7f6f2;
   --surface: #ffffff;
   --text: #1c2b2a;
@@ -1663,9 +1664,11 @@ h3 { font-size: 16px; }
 .trust-item span { display: block; font-size: 13px; color: var(--muted); }
 
 /* ---------- Category tiles ---------- */
+/* Each tile is a soft mint panel: picture on top, name and count below.
+   The pictures have the same mint background, so they blend into the tile. */
 .cat-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
   gap: var(--s3);
 }
 @media (max-width: 575.98px) {
@@ -1676,15 +1679,23 @@ h3 { font-size: 16px; }
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: var(--s2);
-  padding: var(--s3) var(--s2);
-  background: none;
-  border: 0;
-  border-radius: var(--radius);
+  gap: var(--s1);
+  padding: var(--s3) var(--s2) var(--s4);
+  background: var(--tile-mint);
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) * 2);
   color: var(--text);
   font-family: var(--font-body);
   cursor: pointer;
-  transition: transform 0.3s var(--ease-out);
+  transition: transform 0.3s var(--ease-out), border-color 0.2s ease;
+}
+.cat-tile__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 440 / 388;
+  object-fit: contain;
+  margin-bottom: var(--s2);
+  transition: transform 0.35s var(--ease-out);
 }
 .cat-tile__icon {
   width: 72px;
@@ -1698,14 +1709,16 @@ h3 { font-size: 16px; }
   margin-bottom: var(--s1);
   transition: background-color 0.25s ease, color 0.25s ease, transform 0.35s var(--ease-out);
 }
-.cat-tile__name { font-weight: 600; font-size: 15px; line-height: 1.3; }
+.cat-tile__name { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.25; }
 .cat-tile__count { font-size: 13px; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) {
   .cat-tile:hover { transform: translateY(-4px); }
+  .cat-tile:hover .cat-tile__img { transform: scale(1.04); }
   .cat-tile:hover .cat-tile__icon { background: var(--brand); color: #fff; transform: rotate(-8deg); }
 }
 .cat-tile:active { transform: scale(0.97); }
 /* The tile of the category that is filtering the grid */
+.cat-tile.is-active { border-color: var(--brand); }
 .cat-tile.is-active .cat-tile__name { color: var(--brand-dark); }
 .cat-tile.is-active .cat-tile__icon { box-shadow: 0 0 0 4px var(--brand-soft); }
 .cat-tile.is-active .cat-tile__icon { background: var(--brand); color: #fff; }

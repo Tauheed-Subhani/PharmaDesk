@@ -71,8 +71,17 @@
         @foreach (var category in Model.Categories)
         {
             var count = Model.Medicines.Count(m => m.CategoryId == category.Id);
+            var picture = CategoryIcon.PictureFor(category.Name);
             <button type="button" class="cat-tile reveal js-category-tile @(Model.CategoryId == category.Id ? "is-active" : "")" data-category="@category.Id" style="--i: @(tileIndex++)">
-                <span class="cat-tile__icon"><i class="bi @CategoryIcon.For(category.Name)" aria-hidden="true"></i></span>
+                @* A picture if the category has one, otherwise its icon *@
+                @if (picture != null)
+                {
+                    <img class="cat-tile__img" src="@picture" alt="" width="440" height="388" loading="lazy" />
+                }
+                else
+                {
+                    <span class="cat-tile__icon"><i class="bi @CategoryIcon.For(category.Name)" aria-hidden="true"></i></span>
+                }
                 <span class="cat-tile__name">@category.Name</span>
                 @if (showCounts)
                 {
