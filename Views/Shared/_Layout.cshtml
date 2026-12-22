@@ -67,7 +67,7 @@
                         <h2 id="footerRxTitle">Have a prescription?</h2>
                         <p>Add your medicines to the cart and upload a photo or PDF of your prescription at checkout. Our pharmacist reviews it before your order is sent.</p>
                     </div>
-                    <a class="btn btn-light btn-lg" asp-area="" asp-controller="Catalog" asp-action="Index">Find your medicine</a>
+                    <a class="btn btn-light btn-lg" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="shop">Find your medicine</a>
                 </section>
             }
 
@@ -82,7 +82,7 @@
                     <nav aria-label="Shop">
                         <h3>Shop</h3>
                         <ul>
-                            <li><a asp-area="" asp-controller="Catalog" asp-action="Index">All medicines</a></li>
+                            <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="shop">All medicines</a></li>
                             <li><a asp-area="" asp-controller="Cart" asp-action="Index">Cart</a></li>
                             <li><a asp-area="" asp-controller="Checkout" asp-action="Index">Checkout</a></li>
                         </ul>
