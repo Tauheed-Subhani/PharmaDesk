@@ -48,8 +48,8 @@
 
   /* Fonts */
 
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-body: "Figtree", system-ui, sans-serif;
+  --font-display: "IBM Plex Serif", Georgia, serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
 
   /* Spacing scale */
   --s1: 4px;
@@ -101,12 +101,12 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--font-body); font-weight: 600; color:
 h2 { font-size: 20px; }
 h3 { font-size: 16px; }
 
-/* Page titles and the hero use the display font. Nothing else does. */
+/* Page titles and the hero use the serif display font, at a calm weight (600). */
 .page-title,
 .hero-title {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--text);
 }
 .page-title { font-size: 28px; margin-bottom: var(--s2); }
@@ -333,7 +333,7 @@ h3 { font-size: 16px; }
   border-bottom: 1px solid color-mix(in srgb, #fff 14%, transparent);
 }
 .footer-rx > div { max-width: 620px; }
-.footer-rx h2 { color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 32px; letter-spacing: -0.02em; margin-bottom: var(--s2); }
+.footer-rx h2 { color: #fff; font-family: var(--font-display); font-weight: 600; font-size: 32px; letter-spacing: -0.01em; margin-bottom: var(--s2); }
 .footer-rx p { margin: 0; font-size: 17px; }
 .site-footer .footer-rx .btn-light { color: var(--brand-dark); text-decoration: none; }
 
@@ -2046,7 +2046,7 @@ h3 { font-size: 16px; }
 .stat-strip__number {
   display: block;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 600;
   font-size: clamp(32px, 6vw, 48px);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -2235,7 +2235,7 @@ h3 { font-size: 16px; }
 .dash-orders__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
 .dash-orders__head .section-link { align-items: baseline; gap: var(--s2); color: var(--text); }
 .dash-orders__head .section-link:hover { color: var(--brand); }
-.dash-big { font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.dash-big { font-family: var(--font-display); font-weight: 600; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
 
 /* The bar: its parts grow in from the left when the page opens */
 .pipeline-bar {
@@ -2411,10 +2411,10 @@ h3 { font-size: 16px; }
 }
 .auth__quote {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 34px;
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   margin-bottom: var(--s5);
   max-width: 16ch;
   animation: rise 0.7s var(--ease-out) 0.5s both;

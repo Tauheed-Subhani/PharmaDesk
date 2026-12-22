@@ -128,7 +128,8 @@ Goal: a clean, modern, trustworthy healthcare look. Bootstrap is only the base.
 ```
 (Full token list, component rules and the "avoid AI-template look" checklist are in `.claude/skills/pharmadesk-ui/SKILL.md`. Read it before ANY UI work.)
 - Colours, radius, shadows come from CSS variables in `wwwroot/css/style.css`. No hard-coded colours in views.
-- Fonts: Plus Jakarta Sans (page titles and hero only, weight 800, not italic) and Figtree (everything else) from Google Fonts, with fallbacks. Do not use Inter, Roboto or Arial as the visible font.
+- Fonts: IBM Plex Serif (page titles and hero only, weight 600, not italic) and IBM Plex Sans (everything else) from Google Fonts, with fallbacks. Do not use Inter, Roboto, Arial or other common template fonts (Poppins, DM Sans, Manrope, Plus Jakarta Sans, Figtree) as the visible font.
+- No template giveaways: no spaced-out capital-letter labels, no "->" arrow icons on buttons or "see more" links (back links keep their arrow), no shine sweeps or floating decorative icons.
 - White surfaces on a warm off-white background, one light shadow level, generous spacing. Do not wrap every section in a card.
 - Frosted glass is used in one place only: the navbar. The home hero and the Log in / Create account picture have their words written straight on the picture, with no card.
 - Same wording everywhere ("Log in", "Create account", "Add to cart", "Approve", "Reject").

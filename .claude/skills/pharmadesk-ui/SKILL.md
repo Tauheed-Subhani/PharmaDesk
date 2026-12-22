@@ -18,8 +18,8 @@ Define once in `wwwroot/css/style.css`. Never hard-code colours, fonts or radii 
   --danger: #b42318; --warning: #b54708;     --success: #067647;  --info: #175cd3;
   --radius: 12px;    --radius-sm: 8px;
   --shadow: 0 1px 2px rgba(28,43,42,.06), 0 4px 12px rgba(28,43,42,.04);
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-body: "Figtree", system-ui, sans-serif;
+  --font-display: "IBM Plex Serif", Georgia, serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
 }
 ```
 - Spacing scale only: 4, 8, 12, 16, 24, 32, 48, 64 px.
@@ -41,7 +41,8 @@ Define once in `wwwroot/css/style.css`. Never hard-code colours, fonts or radii 
 - Big rounded-everything, huge soft shadows, pill buttons everywhere.
 - Placeholder content: lorem ipsum, "John Doe", "Feature 1", fake testimonials, fake statistics.
 - Hover animations that bounce or glow. A small, purposeful lift (translateY up to -4px, scale up to 1.03) with ease-out under 300 ms is allowed on cards and tiles; buttons get a press (scale 0.97). Motion uses the `--ease-out` / `--ease-in-out` tokens, transform and opacity only, and every animation is switched off under `prefers-reduced-motion`.
-- Inter/Roboto/Arial as the visible font. Use the fonts above.
+- Inter/Roboto/Arial (or Poppins, DM Sans, Manrope, Plus Jakarta Sans, Figtree) as the visible font. Use the fonts above.
+- Spaced-out capital-letter labels, "->" arrow icons on buttons or "see more" links (back links keep theirs), shine sweeps and floating decorative icons.
 
 ## Content rules
 - Real medicine names, realistic prices (Rs.), real strengths. Plain, human microcopy ("Your order is on the way", not "Operation successful").
