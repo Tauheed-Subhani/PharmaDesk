@@ -48,19 +48,6 @@
                 <vc:cart-summary />
             </div>
         </div>
-
-        @* Second row: the two shop pages. The one that is open is underlined. *@
-        @if (canBrowse)
-        {
-            var controller = ViewContext.RouteData.Values["controller"]?.ToString();
-            var action = ViewContext.RouteData.Values["action"]?.ToString();
-            <nav class="main-nav" aria-label="Main">
-                <div class="container main-nav__inner">
-                    <a class="main-nav__link @(controller == "Home" && action == "Index" ? "is-active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                    <a class="main-nav__link @(controller == "Catalog" && action == "Index" ? "is-active" : "")" asp-area="" asp-controller="Catalog" asp-action="Index">Medicines</a>
-                </div>
-            </nav>
-        }
     </header>
 
     @* Optional edge-to-edge band under the header (the home page hero uses it) *@

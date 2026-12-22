@@ -122,7 +122,7 @@ h3 { font-size: 16px; }
   .hero-title { font-size: 48px; }
 }
 
-/* ---------- Header (two rows) ---------- */
+/* ---------- Header (one row: logo, search, account, cart; on a phone the search goes below) ---------- */
 .site-header {
   position: sticky;
   top: 0;
@@ -260,38 +260,6 @@ h3 { font-size: 16px; }
 .dropdown-item:hover, .dropdown-item:focus { background: var(--brand-soft); color: var(--brand-dark); }
 .dropdown-item:hover .bi { color: var(--brand); }
 .dropdown-item:active { background: var(--brand); color: #fff; }
-
-/* Second row: Home and Medicines. A soft mint band, so it reads as its own row
-   under the white top row (same mint as the home page tiles). */
-.main-nav { background: var(--tile-mint); border-top: 1px solid var(--border); }
-.main-nav__inner { display: flex; gap: var(--s4); padding-top: var(--s2); padding-bottom: var(--s2); }
-.main-nav__link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  color: var(--text);
-  font-weight: 500;
-  font-size: 15px;
-  text-decoration: none;
-}
-/* The underline grows from the middle on hover, and stays on the current page */
-.main-nav__link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--brand);
-  transform: scaleX(0);
-  transition: transform 0.25s var(--ease-out);
-}
-.main-nav__link:hover { color: var(--brand-dark); }
-.main-nav__link:hover::after,
-.main-nav__link.is-active::after { transform: scaleX(1); }
-.main-nav__link.is-active { color: var(--brand-dark); font-weight: 600; }
 
 /* ---------- Footer (dark teal, full width) ---------- */
 .site-footer {
@@ -778,7 +746,7 @@ h3 { font-size: 16px; }
   .cart-layout { grid-template-columns: minmax(0, 1fr) 360px; }
   .cart-layout--checkout { grid-template-columns: minmax(0, 1fr) 400px; }
   /* The summary stays in view while the page scrolls */
-  .cart-layout > .cart-summary { position: sticky; top: 140px; }
+  .cart-layout > .cart-summary { position: sticky; top: 96px; }
 }
 
 .cart-lines { display: flex; flex-direction: column; gap: var(--s3); }
@@ -1546,7 +1514,10 @@ h3 { font-size: 16px; }
    ========================================================================== */
 .home-section { margin-top: var(--s7); }
 /* The header is sticky, so jump links stop below it */
-.home-section, #shop, #categories { scroll-margin-top: 140px; }
+.home-section, #shop, #categories { scroll-margin-top: 140px; }   /* room for the sticky header */
+@media (min-width: 768px) {
+  .home-section, #shop, #categories { scroll-margin-top: 96px; }
+}
 
 .section-head {
   display: flex;
@@ -1600,7 +1571,7 @@ h3 { font-size: 16px; }
     flex-direction: row;
     align-items: center;
     /* Fills most of the screen under the header, but never gets silly on very tall screens */
-    min-height: clamp(540px, calc(100vh - 150px), 740px);
+    min-height: clamp(540px, calc(100vh - 90px), 740px);
   }
   .hero__bg { position: absolute; inset: 0; height: auto; z-index: 0; }
   .hero__img { object-position: right center; }
@@ -2139,7 +2110,7 @@ h3 { font-size: 16px; }
 @media (min-width: 992px) {
   .review-layout { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); align-items: start; }
   /* the decision stays in view while the prescription is scrolled */
-  .review-side { position: sticky; top: 140px; }
+  .review-side { position: sticky; top: 96px; }
 }
 
 .review-doc__bar {
@@ -2694,10 +2665,6 @@ a.chip { text-decoration: none; }
       -webkit-backdrop-filter: var(--glass-blur);
       backdrop-filter: var(--glass-blur);
       border-bottom-color: color-mix(in srgb, var(--border) 70%, transparent);
-    }
-    .site-header .main-nav {
-      background: color-mix(in srgb, var(--tile-mint) 85%, transparent);
-      border-top-color: color-mix(in srgb, var(--border) 70%, transparent);
     }
 
   }
