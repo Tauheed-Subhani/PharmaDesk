@@ -2634,6 +2634,9 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .admin-card .filter-bar__wide { flex: 1 1 240px; max-width: 320px; }
 .admin-card .reason-bars { margin: 0; }
 
+/* In the admin portal a status is plain coloured text, not a pill */
+.admin-body .status-badge { background: none; padding: 0; font-size: 14px; }
+
 /* A person: the first letter in a circle, then the name */
 .person { display: flex; align-items: center; gap: var(--s3); }
 .avatar {

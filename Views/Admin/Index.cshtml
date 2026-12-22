@@ -23,7 +23,6 @@
 
 <div class="admin-head">
     <h1 class="page-title">Dashboard</h1>
-    <a class="btn btn-primary" asp-controller="AdminMedicines" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add medicine</a>
 </div>
 
 <div class="admin-grid">
@@ -95,6 +94,45 @@
 
     <div class="admin-grid__side">
 
+        @* ---------- What the pharmacists decided ---------- *@
+        <section class="admin-card admin-card--brand" aria-labelledby="decisionsTitle">
+            <div class="admin-card__head">
+                <h2 id="decisionsTitle">Prescription decisions</h2>
+                <a asp-controller="AdminReviews" asp-action="Index">See all</a>
+            </div>
+
+            <div class="decision-ring">
+                @* pathLength="100" makes the circle 100 units long, so the dash is simply the percentage *@
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="decision-ring__track" cx="60" cy="60" r="52" />
+                    <circle class="decision-ring__value" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="@approvedPercent 100" />
+                </svg>
+                <p class="decision-ring__text">
+                    @if (decisions == 0)
+                    {
+                        <span>No decisions yet</span>
+                    }
+                    else
+                    {
+                        <strong><span data-count-to="@approvedPercent">@approvedPercent</span>%</strong>
+                        <span>approved</span>
+                    }
+                </p>
+                <ul class="decision-ring__list">
+                    <li>
+                        <a asp-controller="AdminReviews" asp-action="Index" asp-route-decision="@ReviewDecision.Approved">
+                            <strong>@Model.Approved</strong><span>Approved</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="AdminReviews" asp-action="Index" asp-route-decision="@ReviewDecision.Rejected">
+                            <strong>@Model.RejectedDecisions</strong><span>Rejected</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
         @* ---------- Orders by status ---------- *@
         <section class="admin-card" aria-labelledby="statusTitle">
             <div class="admin-card__head">
@@ -136,45 +174,6 @@
                     </span>
                 </p>
             }
-        </section>
-
-        @* ---------- What the pharmacists decided ---------- *@
-        <section class="admin-card admin-card--brand" aria-labelledby="decisionsTitle">
-            <div class="admin-card__head">
-                <h2 id="decisionsTitle">Prescription decisions</h2>
-                <a asp-controller="AdminReviews" asp-action="Index">See all</a>
-            </div>
-
-            <div class="decision-ring">
-                @* pathLength="100" makes the circle 100 units long, so the dash is simply the percentage *@
-                <svg viewBox="0 0 120 120" aria-hidden="true">
-                    <circle class="decision-ring__track" cx="60" cy="60" r="52" />
-                    <circle class="decision-ring__value" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="@approvedPercent 100" />
-                </svg>
-                <p class="decision-ring__text">
-                    @if (decisions == 0)
-                    {
-                        <span>No decisions yet</span>
-                    }
-                    else
-                    {
-                        <strong><span data-count-to="@approvedPercent">@approvedPercent</span>%</strong>
-                        <span>approved</span>
-                    }
-                </p>
-                <ul class="decision-ring__list">
-                    <li>
-                        <a asp-controller="AdminReviews" asp-action="Index" asp-route-decision="@ReviewDecision.Approved">
-                            <strong>@Model.Approved</strong><span>Approved</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a asp-controller="AdminReviews" asp-action="Index" asp-route-decision="@ReviewDecision.Rejected">
-                            <strong>@Model.RejectedDecisions</strong><span>Rejected</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
         </section>
     </div>
 </div>
