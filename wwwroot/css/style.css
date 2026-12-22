@@ -1571,7 +1571,7 @@ h3 { font-size: 16px; }
     flex-direction: row;
     align-items: center;
     /* Fills most of the screen under the header, but never gets silly on very tall screens */
-    min-height: clamp(540px, calc(100vh - 90px), 740px);
+    min-height: clamp(540px, calc(100vh - 90px), 820px);
   }
   .hero__bg { position: absolute; inset: 0; height: auto; z-index: 0; }
   .hero__img { object-position: right center; }
@@ -1755,7 +1755,7 @@ h3 { font-size: 16px; }
 }
 @keyframes kenBurns {
   from { transform: scale(1.04); }
-  to   { transform: scale(1.14); }
+  to   { transform: scale(1.08); }
 }
 
 /* 3. Title lines slide up from behind an invisible edge, one after the other */
