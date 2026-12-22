@@ -2520,8 +2520,6 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .admin-stat strong { font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .admin-stat > span { font-size: 14px; color: var(--muted); }
 
-.live-note { margin: 0; font-size: 14px; color: var(--muted); }
-
 /* The waiting orders: each row slides in, one after the other */
 #liveQueue .table-wrap { animation: none; }
 .queue-table tbody tr { animation: rise 0.5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
