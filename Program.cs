@@ -16,9 +16,23 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Identity with roles. Customers can log in straight after registering.
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+// (AddIdentity, not AddDefaultIdentity: the "Default" one also adds Microsoft's own account pages,
+// for example "delete my account", which this app does not use.)
+builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+    {
+        options.SignIn.RequireConfirmedAccount = false;
+        options.Stores.MaxLengthForKeys = 128; // the key length the database tables were created with
+    })
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders(); // needed when the admin sets a new password
+
+// Where our own login pages are
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Identity/Account/Login";
+    options.LogoutPath = "/Identity/Account/Logout";
+    options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+});
 
 // Every minute, check that each logged-in user's login is still valid.
 // When the admin changes a role or password, or removes an account, that user is signed out
@@ -27,6 +41,7 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.FromMinutes(1));
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages(); // the login pages in Areas/Identity are Razor Pages
 
 // Our own services (interface -> class)
 builder.Services.AddHttpContextAccessor();

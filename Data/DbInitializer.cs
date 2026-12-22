@@ -49,8 +49,17 @@ public static class DbInitializer
             (Email: "zara@pharmadesk.com", Password: "Customer@123", Role: AppRoles.Customer)
         };
 
+        // The demo customers are only added to a brand new database (one with no users yet),
+        // so a customer who was removed does not come back at the next start
+        var isNewDatabase = !await userManager.Users.AnyAsync();
+
         foreach (var demo in demoUsers)
         {
+            if (demo.Role == AppRoles.Customer && !isNewDatabase)
+            {
+                continue;
+            }
+
             if (await userManager.FindByEmailAsync(demo.Email) != null)
             {
                 continue;
@@ -349,7 +358,7 @@ public static class DbInitializer
             ("Diamicron MR", "60 mg, 30 tablets", "Diabetes Care", 680, 30, true),
 
             ("Fucidin Cream", "2%, 15 g", "Skin Care", 620, 28, true),
-            ("Calamine Lotion", "100 ml", "Skin Care", 135, 50, false)
+            ("Calamine Lotion", "120 ml", "Skin Care", 135, 50, false)
         };
 
         foreach (var m in medicines)

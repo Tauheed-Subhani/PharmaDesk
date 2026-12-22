@@ -27,7 +27,7 @@ beginner-friendly code with short comments. No clever tricks, no extra abstracti
 ## Stack
 - C# ASP.NET Core MVC, Razor views, Bootstrap 5, jQuery, AJAX, Bootstrap Icons
 - SQL Server (LocalDB in development) with Entity Framework Core migrations
-- ASP.NET Core Identity (default IdentityUser, scaffolded pages in Areas/Identity), 4 roles (add `.AddRoles<IdentityRole>()` in Program.cs)
+- ASP.NET Core Identity (default IdentityUser, pages in Areas/Identity), 4 roles. Registered with `AddIdentity` (NOT `AddDefaultIdentity`, and no Identity.UI package: those add Microsoft's own account pages). Only these account pages exist: Login, Register, Logout, ForgotPassword, AccessDenied
 - SignalR for notifications and live catalog changes
 - No email: the app sends no emails at all (MailKit, `IEmailService` and the OTP reset were removed after Sprint 9)
 - Session for the cart
@@ -154,6 +154,7 @@ Goal: a clean, modern, trustworthy healthcare look. Bootstrap is only the base.
 | Pharmacist | pharmacist@pharmadesk.com | Pharma@123 |
 | PharmacyStaff | staff@pharmadesk.com | Staff@123 |
 | Customer | ali@, sara@, zara@pharmadesk.com | Customer@123 |
+The demo customers are only created in a brand new database (no users yet), so removed customers do not come back. Admin, Pharmacist and PharmacyStaff are created whenever they are missing.
 Seed medicines (Sprint 2) get the demo pictures (see "Medicines, prescription label, images"). Set `RequireConfirmedAccount = false`.
 
 ## Commands
