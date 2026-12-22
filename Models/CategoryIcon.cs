@@ -1,6 +1,6 @@
 namespace PharmaDesk.Models;
 
-// Picks a Bootstrap Icon (category bar) and a picture (home page tiles) for a category name.
+// Picks a Bootstrap Icon (medicine page) and a picture (category tiles) for a category name.
 // A new category the admin adds just gets the capsule icon.
 public static class CategoryIcon
 {
@@ -19,7 +19,7 @@ public static class CategoryIcon
         };
     }
 
-    // Picture for a category tile on the home page (files in wwwroot/images/categories).
+    // Picture for a category tile (files in wwwroot/images/categories).
     // A new category the admin adds has no picture (null), so its tile shows the icon instead.
     public static string? PictureFor(string categoryName)
     {

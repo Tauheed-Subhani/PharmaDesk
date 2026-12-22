@@ -6,7 +6,13 @@
 <h1 class="page-title">Medicines</h1>
 <p class="page-lead">Search with the bar at the top, or choose a category. Prices are in rupees and you pay in cash when your order arrives.</p>
 
-<partial name="_CatalogBrowser" model="Model" />
+<div class="cat-tiles-row">
+    <vc:category-menu selected-id="Model.CategoryId" />
+</div>
+
+<section id="shop" aria-label="Medicines">
+    <partial name="_CatalogBrowser" model="Model" />
+</section>
 
 @section Scripts {
     <script src="~/js/catalog.js" asp-append-version="true"></script>

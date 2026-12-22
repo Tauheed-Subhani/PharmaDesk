@@ -1,48 +1,27 @@
-@* Second header row: "All categories" menu, then Home, Medicines and one link per category.
-   On a phone the links scroll sideways inside the bar (the page itself never scrolls sideways). *@
-@model List<Category>
-@{
-    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
-    var action = ViewContext.RouteData.Values["action"]?.ToString();
-    var currentCategory = Context.Request.Query["categoryId"].ToString();
+@* The category tiles: the only category filter in the app (home page and Medicines page).
+   Clicking one filters the medicines below, clicking it again shows all (catalog.js). *@
+@model CatalogViewModel
 
-    var onHome = controller == "Home" && action == "Index";
-    var onAllMedicines = controller == "Catalog" && action == "Index" && string.IsNullOrEmpty(currentCategory);
-}
-
-<nav class="cat-bar" aria-label="Categories">
-    <div class="container cat-bar__inner">
-        <div class="dropdown">
-            <button class="btn btn-primary btn-sm cat-bar__all" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>
-                <span class="d-none d-sm-inline">All categories</span>
-                <i class="bi bi-chevron-down small" aria-hidden="true"></i>
-            </button>
-            <ul class="dropdown-menu cat-bar__menu">
-                <li><a class="dropdown-item" asp-area="" asp-controller="Catalog" asp-action="Index"><i class="bi bi-grid" aria-hidden="true"></i>All medicines</a></li>
-                @if (Model.Any())
-                {
-                    <li><hr class="dropdown-divider" /></li>
-                    @foreach (var category in Model)
-                    {
-                        <li>
-                            <a class="dropdown-item" asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-categoryId="@category.Id">
-                                <i class="bi @CategoryIcon.For(category.Name)" aria-hidden="true"></i>@category.Name
-                            </a>
-                        </li>
-                    }
-                }
-            </ul>
-        </div>
-
-        <div class="cat-bar__links">
-            <a class="cat-bar__link @(onHome ? "is-active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-            <a class="cat-bar__link @(onAllMedicines ? "is-active" : "")" asp-area="" asp-controller="Catalog" asp-action="Index">Medicines</a>
-            @foreach (var category in Model)
+<div class="cat-tiles">
+    @{ var tileIndex = 0; }
+    @foreach (var category in Model.Categories)
+    {
+        var count = Model.Medicines.Count(m => m.CategoryId == category.Id);
+        var isChosen = Model.CategoryId == category.Id;
+        var picture = CategoryIcon.PictureFor(category.Name);
+        <button type="button" class="cat-tile reveal js-category-tile @(isChosen ? "is-active" : "")" data-category="@category.Id" data-name="@category.Name"
+                aria-pressed="@(isChosen ? "true" : "false")" style="--i: @(tileIndex++)">
+            @* A picture if the category has one, otherwise its icon *@
+            @if (picture != null)
             {
-                var active = controller == "Catalog" && currentCategory == category.Id.ToString();
-                <a class="cat-bar__link @(active ? "is-active" : "")" asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-categoryId="@category.Id">@category.Name</a>
+                <img class="cat-tile__img" src="@picture" alt="" width="440" height="388" loading="lazy" />
             }
-        </div>
-    </div>
-</nav>
+            else
+            {
+                <span class="cat-tile__icon"><i class="bi @CategoryIcon.For(category.Name)" aria-hidden="true"></i></span>
+            }
+            <span class="cat-tile__name">@category.Name</span>
+            <span class="cat-tile__count">@count @(count == 1 ? "medicine" : "medicines")</span>
+        </button>
+    }
+</div>

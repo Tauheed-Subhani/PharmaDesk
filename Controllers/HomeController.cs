@@ -25,7 +25,6 @@ namespace PharmaDesk.Controllers
             {
                 Search = q,
                 CategoryId = categoryId,
-                Categories = await _medicineService.GetCategoriesAsync(),
                 Medicines = await _medicineService.GetCatalogAsync(q, categoryId)
             };
             return View(model);

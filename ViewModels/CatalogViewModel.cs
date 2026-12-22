@@ -2,7 +2,7 @@ using PharmaDesk.Models;
 
 namespace PharmaDesk.ViewModels;
 
-// Everything the catalog page needs
+// Everything the catalog page needs (the CategoryMenu view component fills Categories for its tiles)
 public class CatalogViewModel
 {
     public string? Search { get; set; }

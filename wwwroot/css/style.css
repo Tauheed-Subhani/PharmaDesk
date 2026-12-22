@@ -261,48 +261,26 @@ h3 { font-size: 16px; }
 .dropdown-item:hover .bi { color: var(--brand); }
 .dropdown-item:active { background: var(--brand); color: #fff; }
 
-/* Second row: category bar. A soft mint band, so it reads as its own row
+/* Second row: Home and Medicines. A soft mint band, so it reads as its own row
    under the white top row (same mint as the home page tiles). */
-.cat-bar { background: var(--tile-mint); border-top: 1px solid var(--border); }
-.cat-bar__inner {
-  display: flex;
-  align-items: center;
-  gap: var(--s4);
-  padding-top: var(--s2);
-  padding-bottom: var(--s2);
-}
-.cat-bar__all { flex: 0 0 auto; white-space: nowrap; }
-.cat-bar__menu { min-width: 240px; }
-.cat-bar__links {
-  display: flex;
-  gap: var(--s1);
-  overflow-x: auto;          /* scrolls inside the bar on a phone */
-  scrollbar-width: none;
-  min-width: 0;
-  /* fade the right edge so it is clear there is more to scroll */
-  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
-}
-.cat-bar__links::-webkit-scrollbar { display: none; }
-.cat-bar__link {
+.main-nav { background: var(--tile-mint); border-top: 1px solid var(--border); }
+.main-nav__inner { display: flex; gap: var(--s4); padding-top: var(--s2); padding-bottom: var(--s2); }
+.main-nav__link {
   position: relative;
-  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  padding: 0 var(--s3);
   color: var(--text);
   font-weight: 500;
   font-size: 15px;
   text-decoration: none;
-  white-space: nowrap;
 }
-.cat-bar__link:last-child { margin-right: var(--s5); }
 /* The underline grows from the middle on hover, and stays on the current page */
-.cat-bar__link::after {
+.main-nav__link::after {
   content: "";
   position: absolute;
-  left: var(--s3);
-  right: var(--s3);
+  left: 0;
+  right: 0;
   bottom: 2px;
   height: 2px;
   border-radius: 2px;
@@ -310,10 +288,10 @@ h3 { font-size: 16px; }
   transform: scaleX(0);
   transition: transform 0.25s var(--ease-out);
 }
-.cat-bar__link:hover { color: var(--brand-dark); }
-.cat-bar__link:hover::after,
-.cat-bar__link.is-active::after { transform: scaleX(1); }
-.cat-bar__link.is-active { color: var(--brand-dark); font-weight: 600; }
+.main-nav__link:hover { color: var(--brand-dark); }
+.main-nav__link:hover::after,
+.main-nav__link.is-active::after { transform: scaleX(1); }
+.main-nav__link.is-active { color: var(--brand-dark); font-weight: 600; }
 
 /* ---------- Footer (dark teal, full width) ---------- */
 .site-footer {
@@ -717,7 +695,7 @@ h3 { font-size: 16px; }
   border-radius: var(--radius);
 }
 
-/* Category chips: one is always chosen ("All" at the start) */
+/* Filter chips (order lists): one is always chosen ("All" at the start) */
 .chip-row { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
 .chip {
   min-height: 44px;
@@ -736,6 +714,9 @@ h3 { font-size: 16px; }
 .chip--active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); font-weight: 600; }
 
 .catalog-note { margin-bottom: var(--s5); }
+/* "Showing Antibiotics - Show all medicines", while a category tile is chosen */
+.chosen-category { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1); margin-bottom: var(--s2); }
+.chosen-category .btn-link { padding: 0 var(--s2); }
 
 /* While a search request is running, fade the old results */
 #medicineGrid { transition: opacity 0.15s ease; }
@@ -1565,7 +1546,7 @@ h3 { font-size: 16px; }
    ========================================================================== */
 .home-section { margin-top: var(--s7); }
 /* The header is sticky, so jump links stop below it */
-.home-section, #shop, #categories, #categoryChips { scroll-margin-top: 140px; }
+.home-section, #shop, #categories { scroll-margin-top: 140px; }
 
 .section-head {
   display: flex;
@@ -1688,6 +1669,13 @@ h3 { font-size: 16px; }
 }
 @media (max-width: 575.98px) {
   .cat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Medicines page: the tiles sit above the list. On a phone they are one row that
+   scrolls sideways, so the medicines are not pushed far down. */
+.cat-tiles-row { margin-bottom: var(--s5); }
+@media (max-width: 575.98px) {
+  .cat-tiles-row .cat-tiles { display: flex; overflow-x: auto; scrollbar-width: thin; padding-bottom: var(--s2); }
+  .cat-tiles-row .cat-tile { flex: 0 0 136px; }
 }
 .cat-tile {
   display: flex;
@@ -2707,7 +2695,7 @@ a.chip { text-decoration: none; }
       backdrop-filter: var(--glass-blur);
       border-bottom-color: color-mix(in srgb, var(--border) 70%, transparent);
     }
-    .site-header .cat-bar {
+    .site-header .main-nav {
       background: color-mix(in srgb, var(--tile-mint) 85%, transparent);
       border-top-color: color-mix(in srgb, var(--border) 70%, transparent);
     }

@@ -97,13 +97,13 @@ function showAdded($btn) {
 }
 
 // Opens the cart page after a medicine was added.
-// It waits until the animations are over: dot flies (650 ms) + number bumps (350 ms).
+// It waits 700 ms, so the flying dot (650 ms) reaches the cart first.
 var openCartTimer = null;
 function openCartSoon() {
     clearTimeout(openCartTimer);
     openCartTimer = setTimeout(function () {
         window.location.href = $("#cartLink").attr("href");
-    }, prefersLessMotion() ? 0 : 1100);
+    }, prefersLessMotion() ? 0 : 700);
 }
 
 $(function () {

@@ -1,4 +1,4 @@
-﻿@* The category chips and the medicine grid (the search box is in the header).
+﻿@* The medicine grid (the search box is in the header, the category tiles are above it).
    Used by the home page and by the Medicines page, so both work the same way.
    catalog.js makes it update without reloading the page. Model = CatalogViewModel. *@
 @model CatalogViewModel
@@ -7,16 +7,11 @@
    hidden box, and catalog.js sends both with every search. *@
 <input id="categoryFilter" type="hidden" value="@Model.CategoryId" />
 
-<div class="chip-row" id="categoryChips" role="group" aria-label="Categories">
-    <button type="button" class="chip @(Model.CategoryId == null ? "chip--active" : "")" data-category=""
-            aria-pressed="@(Model.CategoryId == null ? "true" : "false")">All</button>
-    @foreach (var category in Model.Categories)
-    {
-        var active = Model.CategoryId == category.Id;
-        <button type="button" class="chip @(active ? "chip--active" : "")" data-category="@category.Id"
-                aria-pressed="@(active ? "true" : "false")">@category.Name</button>
-    }
-</div>
+@* Shown by catalog.js while a category tile is chosen *@
+<p id="chosenCategory" class="chosen-category d-none">
+    Showing <strong id="chosenCategoryName"></strong>
+    <button type="button" class="btn btn-link" id="showAllMedicines">Show all medicines</button>
+</p>
 
 <p class="small-text muted catalog-note">
     <i class="bi bi-prescription2" aria-hidden="true"></i>

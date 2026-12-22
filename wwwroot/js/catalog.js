@@ -1,11 +1,10 @@
-// Home and Medicines pages: search and category chips without reloading the page (AJAX).
+// Home and Medicines pages: search and category tiles without reloading the page (AJAX).
 // The search box is the one in the header (#headerSearch).
 $(function () {
     var $grid = $("#medicineGrid");
     var $search = $("#headerSearch");
-    var $tiles = $(".js-category-tile");    // the big category tiles on the home page
+    var $tiles = $(".js-category-tile");    // the category tiles with pictures
     var $category = $("#categoryFilter");   // a hidden box that holds the chosen category id
-    var $chips = $("#categoryChips .chip");
     var timer = null;
     var latestRequest = 0;
 
@@ -32,23 +31,29 @@ $(function () {
             });
     }
 
-    // Marks one chip as the chosen one
-    function chooseChip(categoryId) {
+    // Marks one tile as the chosen one ("" = no category, show all medicines)
+    function chooseCategory(categoryId) {
+        var chosenName = "";
         $category.val(categoryId);
-        $chips.each(function () {
-            var isChosen = String($(this).data("category")) === String(categoryId);
-            $(this).toggleClass("chip--active", isChosen).attr("aria-pressed", isChosen ? "true" : "false");
-        });
         $tiles.each(function () {
-            $(this).toggleClass("is-active", String($(this).data("category")) === String(categoryId));
+            var isChosen = String($(this).data("category")) === String(categoryId);
+            $(this).toggleClass("is-active", isChosen).attr("aria-pressed", isChosen ? "true" : "false");
+            if (isChosen) chosenName = $(this).data("name");
         });
+
+        // The line "Showing Antibiotics - Show all medicines" above the grid
+        $("#chosenCategoryName").text(chosenName);
+        $("#chosenCategory").toggleClass("d-none", chosenName === "");
     }
+
+    // A link can open the page with a category already chosen
+    chooseCategory($category.val());
 
     // Scrolls down to the medicines, unless they are already on the screen
     function showGrid() {
         var top = $grid[0].getBoundingClientRect().top;
         if (top > window.innerHeight * 0.6 || top < 0) {
-            $("#shop, #categoryChips").first()[0].scrollIntoView({ block: "start" });
+            $("#shop")[0].scrollIntoView({ block: "start" });
         }
     }
 
@@ -69,15 +74,15 @@ $(function () {
         showGrid();
     });
 
-    $chips.on("click", function () {
-        chooseChip($(this).data("category"));
+    $("#showAllMedicines").on("click", function () {
+        chooseCategory("");
         loadMedicines();
     });
 
-    // A category tile on the home page: choose that category (click again to show all)
+    // A category tile: choose that category (click again to show all)
     $tiles.on("click", function () {
         var id = $(this).data("category");
-        chooseChip(String($category.val()) === String(id) ? "" : id);
+        chooseCategory(String($category.val()) === String(id) ? "" : id);
         loadMedicines();
         showGrid();
     });
@@ -85,14 +90,14 @@ $(function () {
     // The "Clear search" button in the empty state (the grid is replaced, so use a delegated handler)
     $grid.on("click", "#clearFilters", function () {
         $search.val("");
-        chooseChip("");
+        chooseCategory("");
         loadMedicines();
     });
 
     // On a computer, the cursor is already in the search box, so the visitor can just type.
     // (Not on a phone: that would pop the keyboard open and hide the medicines.)
     // (Not on the home page either: it starts with the welcome banner.)
-    if ($tiles.length === 0 && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !$search.val()) {
+    if ($("#hero").length === 0 && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !$search.val()) {
         $search.trigger("focus");
     }
 

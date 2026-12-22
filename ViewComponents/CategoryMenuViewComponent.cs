@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using PharmaDesk.Models;
 using PharmaDesk.Services;
+using PharmaDesk.ViewModels;
 
 namespace PharmaDesk.ViewComponents
 {
-    // The category bar under the header: "All categories" menu plus one link per category
+    // The category tiles with a picture and the number of medicines (home page and Medicines page)
     public class CategoryMenuViewComponent : ViewComponent
     {
         private readonly IMedicineService _medicineService;
@@ -14,16 +14,17 @@ namespace PharmaDesk.ViewComponents
             _medicineService = medicineService;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync()
+        // selectedId = the category that is filtering the medicines now (null = all)
+        public async Task<IViewComponentResult> InvokeAsync(int? selectedId)
         {
-            // The pharmacist and staff never browse medicines
-            if (UserClaimsPrincipal.IsInRole(AppRoles.Pharmacist) || UserClaimsPrincipal.IsInRole(AppRoles.PharmacyStaff))
+            var model = new CatalogViewModel
             {
-                return Content(string.Empty);
-            }
-
-            var categories = await _medicineService.GetCategoriesAsync();
-            return View(categories);
+                CategoryId = selectedId,
+                Categories = await _medicineService.GetCategoriesAsync(),
+                // All medicines, so the number on each tile is right even while a filter is on
+                Medicines = await _medicineService.GetCatalogAsync(null, null)
+            };
+            return View(model);
         }
     }
 }
