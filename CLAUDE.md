@@ -156,6 +156,7 @@ Seed medicines (Sprint 2) get the demo pictures (see "Medicines, prescription la
 
 ## Commands
 - Build: `dotnet build`    Run: `dotnet run` (or F5 in Visual Studio 2022)
+- Unit tests: `dotnet test` (or Test -> Run All Tests in Visual Studio). They are in `PharmaDesk.Tests/` (xUnit, EF Core InMemory database, small hand-written fakes in `TestHelpers.cs`). A changed business rule needs its test changed too.
 - Migration: `dotnet ef migrations add <Name>`    Apply: `dotnet ef database update`
   (or Package Manager Console: `Add-Migration <Name>`, `Update-Database`)
 

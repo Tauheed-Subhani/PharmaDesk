@@ -44,6 +44,14 @@ dotnet ef database drop --force
 
 (or drop `aspnet-PharmaDesk-...` in SQL Server Management Studio, connected to `(localdb)\MSSQLLocalDB`)
 
+## Unit tests
+
+`PharmaDesk.Tests` holds the unit tests (xUnit). They check the order status rules, the cart, the
+prescription rule, the stock rule and the price format. In Visual Studio: Test -> Run All Tests.
+Or run `dotnet test`.
+
+They use a pretend database in memory, so they never touch the real one.
+
 ## No email
 
 The app sends no emails, so there is no mail server to set up. Every order change shows up as an

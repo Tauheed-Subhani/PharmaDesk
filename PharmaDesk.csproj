@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>aspnet-PharmaDesk-87309a6d-6fec-4c81-9caf-29f687ee4049</UserSecretsId>
+    <!-- The unit tests are their own project in this folder, so they are not part of the website -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);PharmaDesk.Tests\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

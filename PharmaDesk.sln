@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.37906.3 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PharmaDesk", "PharmaDesk.csproj", "{7B225A3D-4858-4AB5-A6D5-C41500568A29}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PharmaDesk.Tests", "PharmaDesk.Tests\PharmaDesk.Tests.csproj", "{AC146919-3492-4B09-8067-BF44FE24355B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{7B225A3D-4858-4AB5-A6D5-C41500568A29}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7B225A3D-4858-4AB5-A6D5-C41500568A29}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7B225A3D-4858-4AB5-A6D5-C41500568A29}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AC146919-3492-4B09-8067-BF44FE24355B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AC146919-3492-4B09-8067-BF44FE24355B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AC146919-3492-4B09-8067-BF44FE24355B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AC146919-3492-4B09-8067-BF44FE24355B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
