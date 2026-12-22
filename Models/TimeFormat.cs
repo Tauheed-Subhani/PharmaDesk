@@ -24,4 +24,15 @@ public static class TimeFormat
         if (span.TotalDays < 1) return (int)span.TotalHours + " h " + span.Minutes + " min";
         return (int)span.TotalDays + " d " + span.Hours + " h";
     }
+
+    // How long something has been waiting, in short words: "12 min", "3 h 5 min", "2 days"
+    public static string Wait(DateTime utcTime)
+    {
+        var wait = DateTime.UtcNow - utcTime;
+
+        if (wait.TotalMinutes < 1) return "under 1 min";
+        if (wait.TotalHours < 1) return (int)wait.TotalMinutes + " min";
+        if (wait.TotalDays < 1) return (int)wait.TotalHours + " h " + wait.Minutes + " min";
+        return (int)wait.TotalDays + ((int)wait.TotalDays == 1 ? " day" : " days");
+    }
 }

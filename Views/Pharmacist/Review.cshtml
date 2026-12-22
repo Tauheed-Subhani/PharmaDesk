@@ -1,6 +1,7 @@
 @model ReviewPageViewModel
 @{
     ViewData["Title"] = "Review order #" + Model.Order.Id;
+    ViewData["WorkPage"] = "Pharmacist";
     var order = Model.Order;
     var prescriptionUrl = Url.Action("Show", "Prescriptions", new { orderId = order.Id });
 

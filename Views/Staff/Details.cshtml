@@ -1,6 +1,7 @@
 @model Order
 @{
     ViewData["Title"] = "Order #" + Model.Id;
+    ViewData["WorkPage"] = "Pharmacy staff";
     var anyShort = Model.Items.Any(i => i.Medicine == null || i.Medicine.Stock < i.Quantity);
     var isProcessing = Model.Status == OrderStatus.Processing;
 }

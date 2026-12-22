@@ -19,10 +19,12 @@
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
 </head>
 @{
-    // Admin pages set ViewData["AdminTab"]. They get the admin menu, a grey background and a short footer.
+    // Admin pages set ViewData["AdminTab"] and get the admin menu in the header.
+    // Pharmacist and staff pages set ViewData["WorkPage"]. All three get a grey background and a short footer.
     var isAdminPage = ViewData["AdminTab"] != null;
+    var isWorkPage = isAdminPage || ViewData["WorkPage"] != null;
 }
-<body class="@(isAdminPage ? "admin-body" : null)">
+<body class="@(isWorkPage ? "admin-body" : null)">
     @{
         // Pharmacist and staff never browse medicines, so they get no search box
         var canBrowse = !(User.IsInRole(AppRoles.Pharmacist) || User.IsInRole(AppRoles.PharmacyStaff));
@@ -65,7 +67,7 @@
         @RenderBody()
     </main>
 
-    @if (isAdminPage)
+    @if (isWorkPage)
     {
         <footer class="admin-footer container">&copy; @DateTime.Now.Year PharmaDesk</footer>
     }

@@ -4,15 +4,19 @@
 
 @* The account area in the header.
    Guest: "Log in" and "Create account". Logged in: an Account menu. *@
+@{
+    // The role name to show on the admin, pharmacist and staff pages (null on every other page)
+    var workRole = ViewData["AdminTab"] != null ? "Admin" : ViewData["WorkPage"] as string;
+}
 @if (SignInManager.IsSignedIn(User))
 {
     <div class="dropdown account-menu">
         <button class="header-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
-            @if (ViewData["AdminTab"] != null)
+            @if (workRole != null)
             {
-                @* Admin pages: the first letter of the email in a circle *@
+                @* Work pages: the first letter of the email in a circle *@
                 <span class="avatar" aria-hidden="true">@User.Identity?.Name?[..1].ToUpper()</span>
-                <span class="d-none d-lg-inline">Admin</span>
+                <span class="d-none d-lg-inline">@workRole</span>
             }
             else
             {
@@ -39,8 +43,8 @@
         </div>
     </div>
 
-    @* Pharmacist, staff and admin get a direct button to their work pages (not needed on the admin pages) *@
-    @if (!AppRoles.CanShop(User) && ViewData["AdminTab"] == null)
+    @* Pharmacist, staff and admin get a direct button to their work pages (not needed when they are already there) *@
+    @if (!AppRoles.CanShop(User) && workRole == null)
     {
         <a class="btn btn-primary btn-sm d-none d-md-inline-flex" href="@RoleHome.GetUrl(User)">Dashboard</a>
     }

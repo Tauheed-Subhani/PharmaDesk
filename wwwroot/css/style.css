@@ -13,7 +13,7 @@
   --tile-mint: #ebf7f1;      /* background of the category tiles (same as their pictures) */
   --bg: #f7f6f2;
   --surface: #ffffff;
-  --admin-bg: #eff1ed;       /* page background of the admin portal only */
+  --admin-bg: #eff1ed;       /* page background of the admin, pharmacist and staff pages */
   --text: #1c2b2a;
   --muted: #61706e;
   --border: #e3e6e2;
@@ -1995,30 +1995,6 @@ h3 { font-size: 16px; }
 .order-side h2 { font-size: 16px; margin-bottom: var(--s2); }
 .order-side h2 .bi { color: var(--brand); margin-right: var(--s1); }
 
-/* ==========================================================================
-   Dashboards: a strip of numbers (no cards, lines between them)
-   ========================================================================== */
-.stat-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-bottom: var(--s7);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.stat-strip__item { padding: var(--s4) var(--s3); }
-.stat-strip__item + .stat-strip__item { border-left: 1px solid var(--border); }
-@media (min-width: 768px) { .stat-strip__item { padding: var(--s5) var(--s5); } }
-.stat-strip__number {
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(32px, 6vw, 48px);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.stat-strip__item--main .stat-strip__number { color: var(--brand); }
-.stat-strip__label { display: block; font-size: 14px; color: var(--muted); margin-top: var(--s1); }
-
 /* A small green dot that breathes: "this page is live" */
 .live-dot {
   display: inline-block;
@@ -2034,52 +2010,6 @@ h3 { font-size: 16px; }
   0%, 100% { opacity: 1; transform: scale(1); }
   50%      { opacity: 0.4; transform: scale(0.8); }
 }
-
-/* ==========================================================================
-   Pharmacist queue: one row per order
-   ========================================================================== */
-.queue-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
-.queue-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: "main btn" "wait btn";
-  align-items: center;
-  gap: var(--s1) var(--s4);
-  padding: var(--s4) var(--s2);
-  border-bottom: 1px solid var(--border);
-  /* each row slides in, one after the other */
-  animation: rise 0.5s var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
-  transition: background-color 0.2s ease;
-}
-/* after a live reload, rows that were already there stay still */
-.queue-row.is-old { animation: none; }
-@media (min-width: 768px) {
-  .queue-row {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "main wait btn";
-    padding: var(--s4);
-  }
-}
-.queue-row:hover { background: var(--surface); }
-.queue-row__main { grid-area: main; min-width: 0; }
-.queue-row__id { display: flex; align-items: center; gap: var(--s2); font-size: 17px; }
-.queue-row__meta { display: block; font-size: 14px; color: var(--muted); }
-.queue-row__next {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--brand-dark);
-  background: var(--brand-soft);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-.queue-row__wait { grid-area: wait; font-size: 14px; color: var(--muted); white-space: nowrap; }
-.queue-row__wait.is-late { color: var(--warning); font-weight: 600; }
-.queue-row__btn { grid-area: btn; }
-.queue-row__btn .bi { transition: transform 0.2s var(--ease-out); }
-.queue-row__btn:hover .bi { transform: translateX(3px); }
-
-.empty-hero__icon--done { background: var(--success-soft); color: var(--success); }
 
 /* ==========================================================================
    Pharmacist review page
@@ -2139,46 +2069,6 @@ h3 { font-size: 16px; }
 .reason-option input { accent-color: var(--danger); width: 18px; height: 18px; flex: 0 0 auto; margin: 0; }
 .reason-option:has(input:checked) { border-color: var(--danger); background: var(--danger-soft); }
 .reason-option:has(input:focus-visible) { outline: 2px solid var(--danger); outline-offset: 2px; }
-
-/* ==========================================================================
-   Pharmacy staff: two lanes ("Ready to send out" and "On the way")
-   ========================================================================== */
-.stat-strip--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-.lanes { display: grid; gap: var(--s7); }
-@media (min-width: 992px) { .lanes { grid-template-columns: 1fr 1fr; gap: var(--s6); align-items: start; } }
-
-.lane__title { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s3); }
-.lane__count {
-  margin-left: auto;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 2px 10px;
-}
-.lane__dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
-.lane__dot--ready { background: var(--info); }
-.lane__dot--way { background: var(--brand); }
-
-/* In a lane the rows are narrower, so the button always sits on the right of the text */
-.lane .queue-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main btn"; }
-
-.lane__empty {
-  display: grid;
-  justify-items: center;
-  gap: var(--s1);
-  text-align: center;
-  padding: var(--s6) var(--s4);
-  color: var(--muted);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-}
-.lane__empty .bi { font-size: 28px; }
-.lane__empty strong { color: var(--text); }
 
 /* Staff order page: stock check under each item */
 .pack-item__stock { display: flex; align-items: center; gap: var(--s1); font-size: 14px; color: var(--success); margin-top: 2px; }
@@ -2558,9 +2448,9 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 }
 
 /* ==========================================================================
-   Admin portal
+   Admin, pharmacist and staff pages
    White cards on a grey page. Cards are used ONLY here, not on the customer pages.
-   _Layout adds the class "admin-body" when a page sets ViewData["AdminTab"].
+   _Layout adds the class "admin-body" when a page sets ViewData["AdminTab"] or ViewData["WorkPage"].
    ========================================================================== */
 .admin-body { --bg: var(--admin-bg); background: var(--bg); }
 .admin-body .site-main { padding-top: var(--s5); padding-bottom: var(--s6); }
@@ -2585,7 +2475,7 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .admin-nav__link--active { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); font-weight: 600; }
 .admin-nav__link:focus-visible { outline-offset: -2px; } /* the menu cuts off anything outside it */
 @media (min-width: 768px) and (max-width: 1099.98px) {
-  .admin-body .header-main { grid-template-columns: auto 1fr; grid-template-areas: "brand actions" "search search"; gap: var(--s2) var(--s4); }
+  .header-main:has(.admin-nav) { grid-template-columns: auto 1fr; grid-template-areas: "brand actions" "search search"; gap: var(--s2) var(--s4); }
 }
 @media (min-width: 1100px) { .admin-nav { justify-content: center; } }
 
@@ -2618,6 +2508,37 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .admin-link:hover .bi { color: var(--brand); }
 @media (min-width: 768px) { .admin-link { padding: var(--s4); } }
 
+/* Pharmacist and staff: three numbers at the top */
+.admin-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+.admin-stats > :last-child { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .admin-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-stats > :last-child { grid-column: auto; }
+}
+.admin-stat { display: flex; flex-direction: column; }
+.admin-stat .bi { font-size: 22px; line-height: 1; color: var(--muted); margin-bottom: var(--s4); }
+.admin-stat strong { font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.admin-stat > span { font-size: 14px; color: var(--muted); }
+
+.live-note { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* The waiting orders: each row slides in, one after the other */
+#liveQueue .table-wrap { animation: none; }
+.queue-table tbody tr { animation: rise 0.5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.queue-table tbody tr.is-old { animation: none; } /* after a live reload, old rows stay still */
+.queue-table .actions-cell { text-align: right; }
+@media (max-width: 575.98px) { /* room for the button on a phone */
+  .queue-table .avatar { display: none; }
+  .queue-table th, .queue-table td { padding-left: var(--s2); padding-right: var(--s2); }
+}
+.queue-table .is-late { color: var(--warning); font-weight: 600; }
+
+/* Staff: the short list of orders on the way */
+.way-list { list-style: none; margin: 0; padding: 0; }
+.way-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; border-top: 1px solid var(--border); }
+.way-list li:first-child { border-top: 0; padding-top: 0; }
+.way-list li:last-child { padding-bottom: 0; }
+
 /* Search box and status list above the recent orders */
 .admin-toolbar { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
 .admin-search { position: relative; flex: 1 1 220px; }
@@ -2633,7 +2554,7 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .admin-card .filter-bar__wide { flex: 1 1 240px; max-width: 320px; }
 .admin-card .reason-bars { margin: 0; }
 
-/* In the admin portal a status is plain coloured text, not a pill */
+/* On these pages a status is plain coloured text, not a pill */
 .admin-body .status-badge { background: none; padding: 0; font-size: 14px; }
 
 /* A person: the first letter in a circle, then the name */
@@ -2682,7 +2603,7 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .admin-note { display: flex; gap: var(--s2); margin: var(--s4) 0 0; padding: var(--s3); border-radius: var(--radius-sm); background: var(--warning-soft); font-size: 14px; }
 .admin-note .bi { color: var(--warning); }
 
-/* Prescription decisions: one teal card with a ring */
+/* One teal card with a ring (prescription decisions, open orders) */
 .admin-card--brand { background: var(--brand-dark); color: var(--surface); }
 .admin-card--brand h2, .admin-card--brand a { color: inherit; }
 .admin-card--brand .admin-card__head a { font-weight: 600; text-decoration: none; }
@@ -2695,7 +2616,8 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .decision-ring__text { grid-area: 1 / 1; margin: 0; text-align: center; font-size: 14px; line-height: 1.3; }
 .decision-ring__text strong { display: block; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .decision-ring__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
-.decision-ring__list a {
+.decision-ring__list a,
+.decision-ring__list div {
   display: block;
   padding: var(--s2) var(--s3);
   border: 1px solid color-mix(in srgb, var(--surface) 30%, transparent);
@@ -2710,12 +2632,15 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 /* The other admin pages: their sections become the same white cards */
 .admin-body .order-progress { border: 0; margin-bottom: var(--s4); }
 .admin-body .order-body { gap: var(--s4); align-items: start; }
+.admin-body .review-layout { gap: var(--s4); }
 .admin-body .order-body > * { min-width: 0; } /* a long email must not widen the page */
 .admin-body .dash-list dt { margin-right: var(--s3); }
 .admin-body .dash-list dd { min-width: 0; overflow-wrap: anywhere; text-align: right; }
 @media (max-width: 575.98px) { .admin-body .dash-list dd { font-size: 14px; } }
 .admin-body .order-body > section,
 .admin-body .order-side,
+.admin-body .review-doc,
+.admin-body .review-side,
 .admin-body .manage-section,
 .admin-body .form-section,
 .admin-body .medicine-form {
@@ -2727,6 +2652,8 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 @media (min-width: 768px) {
   .admin-body .order-body > section,
   .admin-body .order-side,
+  .admin-body .review-doc,
+  .admin-body .review-side,
   .admin-body .manage-section,
   .admin-body .form-section,
   .admin-body .medicine-form { padding: var(--s5); }

@@ -1,76 +1,119 @@
-﻿@* The counters and the queue. Reloaded live when a prescription order arrives or is decided.
+﻿@* The numbers and the queue. Reloaded live when a prescription order arrives or is decided.
    The numbers count up when the page opens (site.js, data-count-to). *@
 @model PharmacistQueueViewModel
-@functions {
-    // How long an order has been waiting, in short words: "12 min", "3 h 5 min", "2 days"
-    string WaitText(DateTime createdAtUtc)
-    {
-        var wait = DateTime.UtcNow - createdAtUtc;
-        if (wait.TotalMinutes < 1) return "under 1 min";
-        if (wait.TotalHours < 1) return (int)wait.TotalMinutes + " min";
-        if (wait.TotalDays < 1) return (int)wait.TotalHours + " h " + wait.Minutes + " min";
-        return (int)wait.TotalDays + ((int)wait.TotalDays == 1 ? " day" : " days");
-    }
+@{
+    // The queue is sorted oldest first, so the first order has waited longest
+    var longestWait = Model.Orders.Any() ? TimeFormat.Wait(Model.Orders[0].CreatedAt) : "None";
+
+    // Today's decisions and the approved share (never divide by zero)
+    var decidedToday = Model.Counters.ApprovedToday + Model.Counters.RejectedToday;
+    var approvedPercent = decidedToday == 0 ? 0 : (int)Math.Round(100.0 * Model.Counters.ApprovedToday / decidedToday);
 }
 
-@* Three numbers in a row, with lines between them (no cards) *@
-<div class="stat-strip">
-    <div class="stat-strip__item stat-strip__item--main">
-        <span class="stat-strip__number" data-count-to="@Model.Counters.WaitingForReview">@Model.Counters.WaitingForReview</span>
-        <span class="stat-strip__label">Waiting for review</span>
+<div class="admin-grid">
+    <div class="admin-grid__main">
+        <div class="admin-stats">
+            <div class="admin-card admin-stat">
+                <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>
+                <strong data-count-to="@Model.Counters.WaitingForReview">@Model.Counters.WaitingForReview</strong>
+                <span>Waiting for review</span>
+            </div>
+            <div class="admin-card admin-stat">
+                <i class="bi bi-clock" aria-hidden="true"></i>
+                <strong>@longestWait</strong>
+                <span>Longest wait</span>
+            </div>
+            <div class="admin-card admin-stat">
+                <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
+                <strong data-count-to="@decidedToday">@decidedToday</strong>
+                <span>Decided today</span>
+            </div>
+        </div>
+
+        <section class="admin-card" aria-labelledby="queueTitle">
+            <div class="admin-card__head">
+                <h2 id="queueTitle">Waiting for review</h2>
+                <span class="small-text muted">Oldest first</span>
+            </div>
+
+            @if (!Model.Orders.Any())
+            {
+                <div class="empty-state">
+                    <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
+                    <h3>All caught up</h3>
+                    <p>New prescription orders show here as soon as customers place them.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="data-table queue-table">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th class="num d-none d-md-table-cell">Items</th>
+                                <th class="num d-none d-md-table-cell">Total</th>
+                                <th>Waiting</th>
+                                <th><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < Model.Orders.Count; i++)
+                            {
+                                var order = Model.Orders[i];
+                                var isLate = (DateTime.UtcNow - order.CreatedAt).TotalHours >= 2;
+
+                                @* data-id lets notifications.js animate only NEW rows after a live reload *@
+                                <tr data-id="@order.Id" style="--i: @(i % 8)">
+                                    <td><a class="order-link" asp-action="Review" asp-route-id="@order.Id">#@order.Id</a></td>
+                                    <td>
+                                        <div class="person">
+                                            <span class="avatar" aria-hidden="true">@(string.IsNullOrEmpty(order.ShipFullName) ? "?" : order.ShipFullName[..1].ToUpper())</span>
+                                            @order.ShipFullName
+                                        </div>
+                                    </td>
+                                    <td class="num d-none d-md-table-cell">@order.Items.Sum(item => item.Quantity)</td>
+                                    <td class="num d-none d-md-table-cell">@MoneyFormat.Rs(order.Total)</td>
+                                    @* Waiting 2 hours or more shows in amber, so the pharmacist sees it first *@
+                                    <td class="nowrap @(isLate ? "is-late" : "")" title="Placed @order.CreatedAt.ToLocalTime().ToString("d MMM, h:mm tt")">@TimeFormat.Wait(order.CreatedAt)</td>
+                                    <td class="actions-cell"><a class="btn btn-primary btn-sm" asp-action="Review" asp-route-id="@order.Id">Review</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
     </div>
-    <div class="stat-strip__item">
-        <span class="stat-strip__number" data-count-to="@Model.Counters.ApprovedToday">@Model.Counters.ApprovedToday</span>
-        <span class="stat-strip__label"><i class="bi bi-check2-circle" aria-hidden="true"></i> Approved today</span>
-    </div>
-    <div class="stat-strip__item">
-        <span class="stat-strip__number" data-count-to="@Model.Counters.RejectedToday">@Model.Counters.RejectedToday</span>
-        <span class="stat-strip__label"><i class="bi bi-x-circle" aria-hidden="true"></i> Rejected today</span>
+
+    <div class="admin-grid__side">
+        <section class="admin-card admin-card--brand" aria-labelledby="ringTitle">
+            <div class="admin-card__head">
+                <h2 id="ringTitle">Today's decisions</h2>
+            </div>
+            <div class="decision-ring">
+                @* pathLength="100" makes the circle 100 units long, so the dash is simply the percentage (100% = no dash, a closed circle) *@
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="decision-ring__track" cx="60" cy="60" r="52" />
+                    <circle class="decision-ring__value" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="@(approvedPercent == 100 ? "none" : approvedPercent + " 100")" />
+                </svg>
+                <p class="decision-ring__text">
+                    @if (decidedToday == 0)
+                    {
+                        <span>None yet today</span>
+                    }
+                    else
+                    {
+                        <strong><span data-count-to="@approvedPercent">@approvedPercent</span>%</strong>
+                        <span>approved</span>
+                    }
+                </p>
+                <ul class="decision-ring__list">
+                    <li><div><strong>@Model.Counters.ApprovedToday</strong><span>Approved</span></div></li>
+                    <li><div><strong>@Model.Counters.RejectedToday</strong><span>Rejected</span></div></li>
+                </ul>
+            </div>
+        </section>
     </div>
 </div>
-
-<h2 class="mb-3">Waiting for review</h2>
-@if (!Model.Orders.Any())
-{
-    <div class="empty-hero">
-        <div class="empty-hero__icon empty-hero__icon--done"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></div>
-        <h2>All caught up</h2>
-        <p>New prescription orders will show up here as soon as customers place them.</p>
-    </div>
-}
-else
-{
-    <ul class="queue-list">
-        @for (var i = 0; i < Model.Orders.Count; i++)
-        {
-            var order = Model.Orders[i];
-            var waitedHours = (DateTime.UtcNow - order.CreatedAt).TotalHours;
-
-            @* data-id lets notifications.js animate only NEW rows after a live reload *@
-            <li class="queue-row" data-id="@order.Id" style="--i: @(i % 8)">
-                <div class="queue-row__main">
-                    <strong class="queue-row__id">
-                        Order #@order.Id
-                        @if (i == 0)
-                        {
-                            <span class="queue-row__next">Next up</span>
-                        }
-                    </strong>
-                    <span class="queue-row__meta">
-                        @order.ShipFullName &middot; @order.Items.Sum(item => item.Quantity) @(order.Items.Sum(item => item.Quantity) == 1 ? "item" : "items")
-                        &middot; @MoneyFormat.Rs(order.Total)
-                    </span>
-                </div>
-
-                @* Waiting more than 2 hours shows in amber, so the pharmacist sees it first *@
-                <span class="queue-row__wait @(waitedHours >= 2 ? "is-late" : "")" title="Placed @order.CreatedAt.ToLocalTime().ToString("d MMM, h:mm tt")">
-                    <i class="bi bi-clock" aria-hidden="true"></i> Waiting @WaitText(order.CreatedAt)
-                </span>
-
-                <a class="btn btn-primary queue-row__btn" asp-action="Review" asp-route-id="@order.Id">
-                    Review
-                </a>
-            </li>
-        }
-    </ul>
-}

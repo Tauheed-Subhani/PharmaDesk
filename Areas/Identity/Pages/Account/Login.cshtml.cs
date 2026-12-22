@@ -40,9 +40,6 @@ public class LoginModel : PageModel
 
         [Display(Name = "Remember me")]
         public bool RememberMe { get; set; }
-
-        // Must be ticked. Checked on the server in OnPostAsync (never trust the browser alone).
-        public bool AcceptPrivacy { get; set; }
     }
 
     public async Task OnGetAsync(string? returnUrl = null)
@@ -56,12 +53,6 @@ public class LoginModel : PageModel
     {
         returnUrl ??= Url.Content("~/");
         ReturnUrl = returnUrl;
-
-        // The privacy policy box must be ticked
-        if (!Input.AcceptPrivacy)
-        {
-            ModelState.AddModelError("Input.AcceptPrivacy", "Please tick the box to agree to the privacy policy.");
-        }
 
         if (!ModelState.IsValid)
         {

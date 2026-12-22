@@ -102,10 +102,10 @@
             </div>
 
             <div class="decision-ring">
-                @* pathLength="100" makes the circle 100 units long, so the dash is simply the percentage *@
+                @* pathLength="100" makes the circle 100 units long, so the dash is simply the percentage (100% = no dash, a closed circle) *@
                 <svg viewBox="0 0 120 120" aria-hidden="true">
                     <circle class="decision-ring__track" cx="60" cy="60" r="52" />
-                    <circle class="decision-ring__value" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="@approvedPercent 100" />
+                    <circle class="decision-ring__value" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="@(approvedPercent == 100 ? "none" : approvedPercent + " 100")" />
                 </svg>
                 <p class="decision-ring__text">
                     @if (decisions == 0)

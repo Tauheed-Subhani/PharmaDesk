@@ -1,10 +1,13 @@
 @model StaffQueueViewModel
 @{
     ViewData["Title"] = "Orders to send out";
+    ViewData["WorkPage"] = "Pharmacy staff";
 }
 
-<h1 class="page-title">Orders to send out</h1>
-<p class="page-lead">Approved orders and orders without a prescription wait here. Stock is taken out when you send an order. <span class="live-dot" aria-hidden="true"></span> This page updates by itself.</p>
+<div class="admin-head">
+    <h1 class="page-title">Orders to send out</h1>
+    <p class="live-note"><span class="live-dot" aria-hidden="true"></span> Updates by itself</p>
+</div>
 
 @* data-live-url: notifications.js reloads this area when a queue changes *@
 <div id="liveQueue" data-live-url="@Url.Action("QueueBody", "Staff")">
