@@ -71,39 +71,52 @@ public static class DbInitializer
         }
     }
 
-    // Demo pictures (committed in wwwroot/images/demo), one for each demo medicine
+    // Demo pictures: real product photos (1200 x 900 WebP, committed in wwwroot/images/demo),
+    // one for each demo medicine
     private static readonly Dictionary<string, string> DemoPictures = new()
     {
-        ["Panadol"] = "/images/demo/panadol.svg",
-        ["Brufen"] = "/images/demo/brufen.svg",
-        ["Zyrtec"] = "/images/demo/zyrtec.svg",
-        ["Augmentin"] = "/images/demo/augmentin.svg",
-        ["Vitamin C"] = "/images/demo/vitamin-c.svg",
-        ["Gaviscon Liquid"] = "/images/demo/gaviscon-liquid.svg",
-        ["Glucophage"] = "/images/demo/glucophage.svg",
-        ["Calamine Lotion"] = "/images/demo/calamine-lotion.svg",
-        ["Disprin"] = "/images/demo/disprin.svg",
-        ["Ponstan Forte"] = "/images/demo/ponstan-forte.svg",
-        ["Amoxil"] = "/images/demo/amoxil.svg",
-        ["Flagyl"] = "/images/demo/flagyl.svg",
-        ["Ciproxin"] = "/images/demo/ciproxin.svg",
-        ["Telfast"] = "/images/demo/telfast.svg",
-        ["Benadryl Syrup"] = "/images/demo/benadryl-syrup.svg",
-        ["ORS Sachet"] = "/images/demo/ors-sachet.svg",
-        ["Calcium with Vitamin D3"] = "/images/demo/calcium-vitamin-d3.svg",
-        ["Diamicron MR"] = "/images/demo/diamicron-mr.svg",
-        ["Fucidin Cream"] = "/images/demo/fucidin-cream.svg"
+        ["Panadol"] = "/images/demo/panadol.webp",
+        ["Brufen"] = "/images/demo/brufen.webp",
+        ["Zyrtec"] = "/images/demo/zyrtec.webp",
+        ["Augmentin"] = "/images/demo/augmentin.webp",
+        ["Vitamin C"] = "/images/demo/vitamin-c.webp",
+        ["Gaviscon Liquid"] = "/images/demo/gaviscon-liquid.webp",
+        ["Glucophage"] = "/images/demo/glucophage.webp",
+        ["Calamine Lotion"] = "/images/demo/calamine-lotion.webp",
+        ["Disprin"] = "/images/demo/disprin.webp",
+        ["Ponstan Forte"] = "/images/demo/ponstan-forte.webp",
+        ["Amoxil"] = "/images/demo/amoxil.webp",
+        ["Flagyl"] = "/images/demo/flagyl.webp",
+        ["Ciproxin"] = "/images/demo/ciproxin.webp",
+        ["Telfast"] = "/images/demo/telfast.webp",
+        ["Benadryl Syrup"] = "/images/demo/benadryl-syrup.webp",
+        ["ORS Sachet"] = "/images/demo/ors-sachet.webp",
+        ["Calcium with Vitamin D3"] = "/images/demo/calcium-vitamin-d3.webp",
+        ["Diamicron MR"] = "/images/demo/diamicron-mr.webp",
+        ["Fucidin Cream"] = "/images/demo/fucidin-cream.webp"
     };
 
-    // Gives each demo medicine its picture, but ONLY if it has no picture yet.
+    // Gives each demo medicine its photo if it has no picture yet, or still has an old drawing.
     // A picture the admin uploaded is never replaced. Runs on every startup, so an
-    // existing database also gets the pictures.
+    // existing database also gets the photos.
     private static async Task SeedDemoPicturesAsync(ApplicationDbContext context)
     {
         var medicines = await context.Medicines.ToListAsync();
         foreach (var medicine in medicines)
         {
-            if (string.IsNullOrEmpty(medicine.ImagePath) && DemoPictures.TryGetValue(medicine.Name, out var picture))
+            if (!DemoPictures.TryGetValue(medicine.Name, out var picture))
+            {
+                continue; // not a demo medicine
+            }
+
+            // The demo pictures used to be drawings (.svg). A medicine that still has one gets the photo.
+            // A picture the admin uploaded (in /images/medicines) is never replaced.
+            var hasNoPicture = string.IsNullOrEmpty(medicine.ImagePath);
+            var hasOldDrawing = medicine.ImagePath != null
+                                && medicine.ImagePath.StartsWith("/images/demo/")
+                                && medicine.ImagePath.EndsWith(".svg");
+
+            if (hasNoPicture || hasOldDrawing)
             {
                 medicine.ImagePath = picture;
             }
