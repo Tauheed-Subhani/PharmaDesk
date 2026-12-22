@@ -2282,11 +2282,10 @@ h3 { font-size: 16px; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 25% center;
-  transform-origin: 30% 40%;
+  object-position: 90% bottom; /* keeps the whole bag in view on a narrow panel */
+  transform-origin: 85% 90%;
   animation: kenBurns 18s ease-in-out 1.1s infinite alternate;
 }
-/* a soft light fade at the bottom, the same colours as the picture */
 /* The top of the picture is soft, pale green. A light wash there makes it a little
    paler still, so the dark text written straight on the picture is easy to read. */
 .auth__aside::after {
@@ -2299,7 +2298,7 @@ h3 { font-size: 16px; }
     transparent 60%);
 }
 /* The words sit on the picture itself (no card), in the top-left corner,
-   away from the bottle in the bottom-right */
+   above the bottle and the bag */
 .auth__aside-text {
   position: absolute;
   z-index: 1;
