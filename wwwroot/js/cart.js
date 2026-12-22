@@ -96,10 +96,23 @@ function showAdded($btn) {
     }, 0);
 }
 
+// Opens the cart page after a medicine was added.
+// It waits until the animations are over: dot flies (650 ms) + number bumps (350 ms).
+var openCartTimer = null;
+function openCartSoon() {
+    clearTimeout(openCartTimer);
+    openCartTimer = setTimeout(function () {
+        window.location.href = $("#cartLink").attr("href");
+    }, prefersLessMotion() ? 0 : 1100);
+}
+
 $(function () {
     // "Add to cart" on cards and on the details page
     $(document).on("click", ".js-add-to-cart", function () {
         var $btn = $(this);
+
+        // A second medicine clicked quickly: wait for that one too before opening the cart
+        clearTimeout(openCartTimer);
 
         // The details page has a quantity box. Cards always add 1.
         var quantity = 1;
@@ -109,7 +122,10 @@ $(function () {
 
         postCart("/Cart/Add", { medicineId: $btn.data("id"), quantity: quantity }, $btn, function (result) {
             showToast(result.message, result.success ? "success" : "danger");
-            if (result.success) showAdded($btn);
+            if (result.success) {
+                showAdded($btn);
+                openCartSoon();
+            }
         });
     });
 
