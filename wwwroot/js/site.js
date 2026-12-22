@@ -88,22 +88,16 @@ $(function () {
         }, delay);
     });
 
-    // ----- Hero: the picture and icons follow the mouse a little, and the picture scrolls slower -----
+    // ----- Hero: the picture follows the mouse a little, and scrolls slower -----
     // We change the CSS "translate" property, so the zoom animation (which uses "transform") keeps running.
     var hero = document.getElementById("hero");
     if (hero && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         var heroImg = hero.querySelector(".hero__img");
-        var floaters = hero.querySelectorAll(".floater");
         var mouseX = 0, mouseY = 0, scrollY = 0;
 
         function moveHero() {
             // Picture: up to 12px with the mouse (opposite way), plus a slow scroll effect
             heroImg.style.translate = (mouseX * -12) + "px " + (mouseY * -12 + scrollY * 0.25) + "px";
-            // Icons: each moves by its own data-depth
-            floaters.forEach(function (icon) {
-                var depth = parseInt(icon.dataset.depth, 10) || 10;
-                icon.style.translate = (mouseX * depth) + "px " + (mouseY * depth) + "px";
-            });
         }
 
         // Only on a computer with a mouse

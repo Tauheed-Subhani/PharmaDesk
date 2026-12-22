@@ -15,15 +15,6 @@
         <img class="hero__img" src="~/images/site/hero-bg.webp" alt="" width="1740" height="904" fetchpriority="high" />
     </div>
 
-    @* Faint medical icons that float behind the text. data-depth = how much they follow the mouse. *@
-    <div class="hero__floaters" aria-hidden="true">
-        <i class="bi bi-capsule floater" data-depth="18" style="--x: 4%;  --y: 16%; --s: 38px; --t: 9s;  --r: -20deg"></i>
-        <i class="bi bi-plus-lg floater" data-depth="30" style="--x: 38%; --y: 10%; --s: 24px; --t: 7s;  --r: 0deg"></i>
-        <i class="bi bi-heart-pulse floater" data-depth="12" style="--x: 30%; --y: 80%; --s: 34px; --t: 11s; --r: 10deg"></i>
-        <i class="bi bi-capsule-pill floater" data-depth="24" style="--x: 2%;  --y: 72%; --s: 28px; --t: 8s;  --r: 25deg"></i>
-        <i class="bi bi-droplet floater" data-depth="36" style="--x: 44%; --y: 52%; --s: 22px; --t: 10s; --r: 0deg"></i>
-    </div>
-
     <div class="container hero__inner">
         <div class="hero__text">
             @* Each line slides up from behind an invisible edge ("mask") *@
@@ -42,7 +33,7 @@
                 Order genuine medicines online from PharmaDesk. Pay in cash when your order arrives at your door.
             </p>
             <div class="hero__actions anim-rise" style="--d: 5">
-                <a href="#shop" class="btn btn-primary btn-lg btn-sheen">Shop medicines <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <a href="#shop" class="btn btn-primary btn-lg">Shop medicines</a>
                 <a href="#categories" class="btn btn-outline-secondary btn-lg">Browse categories</a>
             </div>
         </div>
@@ -96,7 +87,7 @@
 <section id="shop" class="home-section" aria-labelledby="shopTitle">
     <div class="section-head">
         <h2 id="shopTitle" class="section-title">All medicines</h2>
-        <a asp-controller="Catalog" asp-action="Index" class="section-link">Open the full catalog <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        <a asp-controller="Catalog" asp-action="Index" class="section-link">Open the full catalog</a>
     </div>
     <partial name="_CatalogBrowser" model="Model" />
 </section>

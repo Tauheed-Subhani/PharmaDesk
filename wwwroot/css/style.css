@@ -349,10 +349,8 @@ h3 { font-size: 16px; }
 .footer-about p { max-width: 38ch; margin: 0; }
 .site-footer h3 {
   color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
   margin-bottom: var(--s3);
 }
 .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
@@ -384,8 +382,6 @@ h3 { font-size: 16px; }
 /* Press feedback: the button gives a little under the finger */
 .btn:active:not(:disabled) { transform: scale(0.97); }
 .btn-lg { min-height: 52px; padding: var(--s3) var(--s5); font-size: 17px; border-radius: var(--radius-sm); }
-.btn-lg .bi-arrow-right { transition: transform 0.2s var(--ease-out); }
-.btn-lg:hover .bi-arrow-right { transform: translateX(3px); }
 .btn-sm { min-height: 36px; padding: var(--s1) var(--s3); font-size: 14px; }
 /* On phones every button is at least 44 px tall so it is easy to tap */
 @media (max-width: 767px) {
@@ -550,13 +546,11 @@ h3 { font-size: 16px; }
   gap: 2px;
   flex: 1;
 }
+/* The category is a quiet grey line in normal letters (no shouting capitals) */
 .med-card__category {
   margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--brand);
+  font-size: 13px;
+  color: var(--muted);
 }
 .med-card__name { font-size: 17px; font-weight: 600; margin: 0; }
 .med-card__meta { color: var(--muted); font-size: 14px; margin: 0; }
@@ -993,11 +987,9 @@ h3 { font-size: 16px; }
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--brand);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
   margin-bottom: var(--s2);
 }
 .details__strength { color: var(--muted); font-size: 18px; margin-bottom: var(--s4); }
@@ -1601,8 +1593,6 @@ h3 { font-size: 16px; }
   background: var(--brand);
 }
 .section-link { font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: var(--s1); }
-.section-link .bi { transition: transform 0.2s var(--ease-out); }
-.section-link:hover .bi { transform: translateX(3px); }
 
 /* ---------- Hero: a full-width band under the header ---------- */
 .hero {
@@ -1813,50 +1803,6 @@ h3 { font-size: 16px; }
 .rotator__word.is-leaving { transform: translateY(-105%); opacity: 0; }
 /* Used for a moment while a phrase jumps back below the line: no animation for that jump */
 .rotator__word.is-resetting { transition: none; }
-
-/* 5. Faint medical icons drift behind the text, each at its own speed.
-      Position, size, speed and tilt come from --x, --y, --s, --t, --r in the view.
-      site.js moves them a little with the mouse (deeper icons move more). */
-.hero__floaters { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.floater {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  font-size: var(--s);
-  color: var(--brand);
-  opacity: 0.18;
-  rotate: var(--r);
-  animation: floatAround var(--t) ease-in-out infinite;
-  transition: translate 0.8s var(--ease-out);
-}
-.floater:nth-child(even) { animation-direction: reverse; }
-@keyframes floatAround {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  33%      { transform: translate(8px, -18px) rotate(8deg); }
-  66%      { transform: translate(-8px, 10px) rotate(-6deg); }
-}
-@media (max-width: 991.98px) {
-  .hero__floaters { display: none; }
-}
-
-/* 6. A light shine sweeps across the main button every few seconds */
-.btn-sheen { position: relative; overflow: hidden; }
-.btn-sheen::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  transform: translateX(-150%) skewX(-20deg);
-  animation: sheen 4.5s var(--ease-in-out) 2s infinite;
-  pointer-events: none;
-}
-@keyframes sheen {
-  0%       { transform: translateX(-150%) skewX(-20deg); }
-  35%, 100% { transform: translateX(350%) skewX(-20deg); }
-}
 
 /* Scroll reveal. The "js" class is added in the <head>, so without JavaScript
    everything simply shows. site.js adds "is-visible" when an element scrolls into view.
@@ -2155,10 +2101,8 @@ h3 { font-size: 16px; }
 .queue-row__id { display: flex; align-items: center; gap: var(--s2); font-size: 17px; }
 .queue-row__meta { display: block; font-size: 14px; color: var(--muted); }
 .queue-row__next {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--brand-dark);
   background: var(--brand-soft);
   padding: 2px 8px;
@@ -2602,8 +2546,6 @@ h3 { font-size: 16px; }
 .account-active:hover { background: color-mix(in srgb, var(--brand-soft) 70%, var(--brand) 12%); color: var(--text); }
 .account-active__text { flex: 1 1 auto; }
 .account-active__go { font-weight: 600; color: var(--brand); white-space: nowrap; }
-.account-active__go .bi { transition: transform 0.2s var(--ease-out); }
-.account-active:hover .account-active__go .bi { transform: translateX(3px); }
 
 /* Quick links: rows with a line between them */
 .account-links { list-style: none; margin: 0; padding: 0; max-width: 640px; border-top: 1px solid var(--border); }
