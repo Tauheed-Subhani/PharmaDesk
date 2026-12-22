@@ -1644,24 +1644,38 @@ h3 { font-size: 16px; }
 .hero__lead { font-size: 18px; color: var(--text); opacity: 0.8; max-width: 46ch; margin-bottom: var(--s5); }
 .hero__actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
 
-/* ---------- Trust strip: a plain row of facts (no box around it) ---------- */
+/* ---------- Our promises: four mint panels, each with a picture and a short line.
+   Same mint as the category tiles, so the home page feels like one set. ---------- */
 .trust-strip {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s5) var(--s4);
+  grid-template-columns: minmax(0, 1fr);   /* phone: one under the other */
+  gap: var(--s3);
   padding: var(--s6) 0;
-  border-bottom: 1px solid var(--border);
 }
-@media (min-width: 992px) {
+@media (min-width: 576px) {
+  .trust-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
   .trust-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.trust-item { display: flex; align-items: center; gap: var(--s3); }
-@media (max-width: 575.98px) {
-  .trust-item { flex-direction: column; align-items: flex-start; gap: var(--s1); }
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2);
+  background: var(--tile-mint);
+  border-radius: calc(var(--radius) * 2);
 }
-.trust-item > .bi { font-size: 28px; color: var(--brand); flex: 0 0 auto; }
-.trust-item strong { display: block; font-size: 15px; }
-.trust-item span { display: block; font-size: 13px; color: var(--muted); }
+.trust-item__img {
+  width: 88px;
+  height: auto;
+  aspect-ratio: 232 / 256;
+  object-fit: cover;
+  border-radius: var(--radius);
+  flex: 0 0 auto;
+}
+.trust-item strong { display: block; font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.25; margin-bottom: 2px; }
+.trust-item span { display: block; font-size: 14px; color: var(--muted); }
 
 /* ---------- Category tiles ---------- */
 /* Each tile is a soft mint panel: picture on top, name and count below.
