@@ -261,8 +261,9 @@ h3 { font-size: 16px; }
 .dropdown-item:hover .bi { color: var(--brand); }
 .dropdown-item:active { background: var(--brand); color: #fff; }
 
-/* Second row: category bar */
-.cat-bar { border-top: 1px solid var(--border); }
+/* Second row: category bar. A soft mint band, so it reads as its own row
+   under the white top row (same mint as the home page tiles). */
+.cat-bar { background: var(--tile-mint); border-top: 1px solid var(--border); }
 .cat-bar__inner {
   display: flex;
   align-items: center;
@@ -2706,9 +2707,10 @@ a.chip { text-decoration: none; }
       backdrop-filter: var(--glass-blur);
       border-bottom-color: color-mix(in srgb, var(--border) 70%, transparent);
     }
-    .site-header .cat-bar { border-top-color: color-mix(in srgb, var(--border) 70%, transparent); }
-    /* the search box stays solid, so what you type is always easy to read */
-    .site-header .header-search__input { background: var(--surface); }
+    .site-header .cat-bar {
+      background: color-mix(in srgb, var(--tile-mint) 85%, transparent);
+      border-top-color: color-mix(in srgb, var(--border) 70%, transparent);
+    }
 
   }
 }
